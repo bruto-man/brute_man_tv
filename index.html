@@ -3638,7 +3638,7 @@
             </div>
 
             <form className="hb-wsform shrink-0" onSubmit={(e) => { e.preventDefault(); const v = webDraft.trim(); if (v) setWebQ(v); setWebOpen(true); }}>
-              <input value={webDraft} onChange={(e) => setWebDraft(e.target.value)} placeholder="Pesquisar no YouTube…" aria-label="Pesquisar no YouTube" enterKeyHint="search" />
+              <input value={webDraft} onChange={(e) => setWebDraft(e.target.value)} placeholder="Pesquisar conteúdo..." aria-label="Pesquisar no YouTube" enterKeyHint="search" />
               <button type="submit" className="hb-ib cy" data-tip="Pesquisar|Busca no YouTube e toca no monitor" aria-label="Pesquisar no YouTube">
                 <Ico size={14}><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></Ico>
               </button>
