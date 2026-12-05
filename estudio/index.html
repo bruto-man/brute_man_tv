@@ -34,7 +34,13 @@
     background-image: linear-gradient(rgba(0,240,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(0,240,255,.07) 1px, transparent 1px);
     background-size: 36px 36px;
   }
-  main { max-width: 1260px; margin: 0 auto; padding: 10px; display: grid; gap: 10px; grid-template-columns: 345px 1fr 345px; }
+  main { max-width: 1360px; margin: 0 auto; padding: 10px; display: grid; gap: 10px; grid-template-columns: 340px minmax(0, 1fr) 340px; }
+  main.hide-L { grid-template-columns: minmax(0, 1fr) 340px; }
+  main.hide-R { grid-template-columns: 340px minmax(0, 1fr); }
+  main.hide-L.hide-R { grid-template-columns: minmax(0, 1fr); }
+  .col-collapsed { display: none !important; }
+  .dock-btn { padding: 3px 9px; font-size: 11px; border-radius: 14px; border: 1px solid var(--g); background: rgba(2,10,18,0.92); color: var(--g); cursor: pointer; font-weight: 800; width: auto; }
+  .dock-btn.off { border-color: var(--l); color: var(--mt); }
   @media (max-width: 1020px) { main { grid-template-columns: 1fr; } }
   .mob-tabs { display: none; }
   @media (max-width: 760px) {
@@ -73,7 +79,9 @@
   body[data-skin="matrix"] #topBanner { background: linear-gradient(120deg, #021206, #072911 55%, #020603); }
   body[data-skin="luxury"] #topBanner { background: linear-gradient(120deg, #12110e, #242018 55%, #070708); }
 
-  #bannerImg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.85; display: none; }
+  #bannerImg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; opacity: 0.85; display: none; user-select: none; -webkit-user-drag: none; }
+  #topBanner.has-banner { cursor: grab; touch-action: none; }
+  #topBanner.has-banner.dragging { cursor: grabbing; }
   .banner-ov { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.78) 0%, rgba(0,0,0,.05) 65%); pointer-events: none; }
 
   @keyframes neonBreath {
@@ -110,6 +118,9 @@
   .banner-logo-wrap.fx-corners { border-radius: 2px; border: 1px dashed var(--logo-c); }
   .banner-logo-wrap.fx-glow { border: 1px solid transparent; }
   .banner-logo-wrap.fx-none { border: 1px solid var(--l); animation: none; box-shadow: none; }
+  .banner-logo-wrap.fx-orbital { border-radius: 50%; border: 1.5px dashed var(--logo-c); }
+  .banner-logo-wrap.fx-plasma { border: 2px solid var(--logo-c); box-shadow: 0 0 12px var(--logo-c), inset 0 0 8px #ff9d3b; }
+  .banner-logo-wrap.fx-holoscan { border: 1px solid var(--logo-c); background-image: repeating-linear-gradient(0deg, rgba(0,240,255,0.16) 0 1px, transparent 1px 3px); }
   .banner-logo-wrap.has-laser::after {
     content: ""; position: absolute; top: 0; left: 0; width: 45%; height: 100%;
     background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
@@ -204,6 +215,8 @@
     </div>
 
     <div class="top-ctrl">
+      <button type="button" id="btnDockL" class="dock-btn" onclick="toggleSide('L')" title="Recolher/Expandir Painel Esquerdo ([)">⟨ Mídia</button>
+      <button type="button" id="btnDockR" class="dock-btn" onclick="toggleSide('R')" title="Recolher/Expandir Painel Direito (])">Texto ⟩</button>
       <div class="hud-drawer closed" id="hudDrawer">
         <div class="pill">
           <label for="inBanner" class="pill-lbl">🖼 Banner</label>
@@ -287,6 +300,9 @@
         <select id="logoFx" onchange="saveSnap();upd()">
           <option value="banner_hud">HUD Neon + Laser</option>
           <option value="corners">Cantoneiras Hi-Tech</option>
+          <option value="orbital">Mira Orbital (Radar)</option>
+          <option value="plasma_dual">Pulso Duplo Plasma</option>
+          <option value="holo_scan">Selo Holográfico 3D</option>
           <option value="glow">Brilho Suave</option>
           <option value="none">Simples</option>
         </select>
@@ -307,6 +323,9 @@
           <option value="contrast(1.25) hue-rotate(185deg) saturate(1.4)">Cyber Azul</option>
           <option value="grayscale(1) contrast(1.35)">P&amp;B Dramático</option>
           <option value="sepia(0.35) contrast(1.18)">35mm Blues</option>
+          <option value="contrast(1.42) saturate(0.45) brightness(0.95) hue-rotate(195deg)">Noir Espionagem</option>
+          <option value="contrast(1.28) saturate(1.45) sepia(0.22)">Ouro &amp; Brasa</option>
+          <option value="grayscale(1) contrast(1.5) sepia(1) hue-rotate(75deg) saturate(3.2)">Visão Noturna Tática</option>
         </select>
       </div>
       <div>
@@ -316,6 +335,9 @@
           <option value="holo">Visor Holograma J.A.R.V.I.S.</option>
           <option value="starwars">Holograma Star Wars (Azul)</option>
           <option value="tactical_hud">Sala de Comando Tática</option>
+          <option value="sniper_drone">Mira Sniper / Drone Recon</option>
+          <option value="vhs_pirate">Transmissão VHS / Satélite</option>
+          <option value="cyber_portal">Portal Cyberpunk Neon</option>
           <option value="matrix">Chuva Matrix + Neon</option>
           <option value="shine">Brilho Passando (Shine)</option>
           <option value="none">Limpo (Sem Moldura)</option>
@@ -323,13 +345,20 @@
       </div>
     </div>
 
-    <label class="lbl">✨ Comando Livre no Vídeo (Grátis • Tempo Real)</label>
-    <input id="fxPrompt" placeholder="Ex: raio laser rosa corta a tela..." oninput="upd()">
+    <label class="lbl">✨ Comando Livre no Vídeo (Local Grátis ou Turbinado por API)</label>
+    <div style="display:flex;gap:5px;align-items:center">
+      <input id="fxPrompt" style="flex:1;min-width:0;width:auto" placeholder="Ex: tempestade cyberpunk com raios roxos..." oninput="clearAiFxRecipe();upd()" onkeydown="if(event.key==='Enter'){event.preventDefault();aiPromptFxRun();}">
+      <button type="button" id="btnAiFx" class="g-btn" style="flex:0 0 auto;width:auto;white-space:nowrap;padding:6px 10px" onclick="aiPromptFxRun()" title="Interpretar frase com sua Chave API Gemini">✨ IA FX</button>
+    </div>
     <div class="row" style="margin-top:4px">
-      <button type="button" class="mini-tag" onclick="addFxWord('raio laser rosa corta a tela')">+ Laser Rosa</button>
+      <button type="button" class="mini-tag" onclick="addFxWord('raio laser rosa corta a tela')">+ Laser</button>
       <button type="button" class="mini-tag" onclick="addFxWord('brasas laranja subindo')">+ Brasas</button>
       <button type="button" class="mini-tag" onclick="addFxWord('pulso radar azul')">+ Radar</button>
       <button type="button" class="mini-tag" onclick="addFxWord('glitch rapido')">+ Glitch</button>
+      <button type="button" class="mini-tag" onclick="addFxWord('chuva')">+ Chuva</button>
+      <button type="button" class="mini-tag" onclick="addFxWord('relampago')">+ Raio</button>
+      <button type="button" class="mini-tag" onclick="addFxWord('equalizador som')">+ Som</button>
+      <button type="button" class="mini-tag" onclick="clearFxAll()" title="Limpar efeitos">× Limpar</button>
     </div>
   </section>
 
@@ -390,6 +419,15 @@
       <div><label class="lbl">Pos X (<span id="vTX">50%</span>)</label><input id="txtX" type="range" min="10" max="90" value="50" onchange="saveSnap()" oninput="upd()"></div>
       <div><label class="lbl">Pos Y (<span id="vTY">80%</span>)</label><input id="txtY" type="range" min="10" max="92" value="80" onchange="saveSnap()" oninput="upd()"></div>
     </div>
+
+    <label class="lbl">Animação do Título Principal</label>
+    <select id="txtAnim" onchange="saveSnap();upd();if(!app.playing && this.value!=='none')togglePlay();">
+      <option value="none">Fixo (Estático)</option>
+      <option value="typewriter">Digitação Hacker (Typewriter)</option>
+      <option value="pulse">Pulso Neon (Respiração)</option>
+      <option value="slide">Entrada Impacto (Slide + Zoom)</option>
+      <option value="glitch">Glitch Elétrico</option>
+    </select>
 
     <label class="lbl">Selo de Transmissão</label>
     <input id="txtBadge" value="● AO VIVO • SMARTBOX" onchange="saveSnap()" oninput="upd()">
@@ -456,7 +494,47 @@ const el = id => document.getElementById(id);
     fmt: '9:16', img: null, vid: null, logo: null,
     playing: false, recording: false, raf: null, t0: 0,
     hist: [], apiKey: '', outUrl: null,
-    isPrivate: false, presets: []
+    isPrivate: false, presets: [],
+    sideL: true, sideR: true, aiFxRecipe: null,
+    defaultBrand: {
+      skin: 'tactical',
+      bannerSrc: './midias/banner_bruto.png',
+      bannerPos: '44% 25.8%',
+      logoSrc: './midias/logo_hb.png',
+      defaultPresetId: ''
+    }
+  };
+
+  window.toggleSide = function(side) {
+    const m = document.querySelector('main');
+    if (side === 'L') {
+      app.sideL = !app.sideL;
+      el('colMidia').classList.toggle('col-collapsed', !app.sideL);
+      el('btnDockL').classList.toggle('off', !app.sideL);
+      el('btnDockL').textContent = app.sideL ? '⟨ Mídia' : '⟩ Mídia';
+      m.classList.toggle('hide-L', !app.sideL);
+    } else {
+      app.sideR = !app.sideR;
+      el('colShare').classList.toggle('col-collapsed', !app.sideR);
+      el('btnDockR').classList.toggle('off', !app.sideR);
+      el('btnDockR').textContent = app.sideR ? 'Texto ⟩' : 'Texto ⟨';
+      m.classList.toggle('hide-R', !app.sideR);
+    }
+  };
+
+  document.addEventListener('keydown', e => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
+    if (e.key === '[') window.toggleSide('L');
+    if (e.key === ']') window.toggleSide('R');
+  });
+
+  window.clearAiFxRecipe = function() { app.aiFxRecipe = null; };
+  window.clearFxAll = function() {
+    el('fxPrompt').value = '';
+    app.aiFxRecipe = null;
+    window.upd();
+    setMsg('✨ Efeitos livres limpos.');
   };
 
   function setMsg(m) { el('stMsg').textContent = m; }
@@ -541,18 +619,196 @@ const el = id => document.getElementById(id);
 
   const DEFAULT_PRESETS = [
     {
-      id: "smartbox_live", name: "🔥 Smartbox Ao Vivo (Raiz)", skin: "", fmt: "9:16",
-      filter: "contrast(1.22) saturate(1.25)", fxMode: "smartbox", fxPrompt: "brasas laranja subindo",
-      logoPos: "tr", logoSize: "16", logoFx: "banner_hud", logoBright: "140", logoColor: "#ff9d3b",
-      txtFont: "Barlow Condensed", txtColor: "#ffffff", txtSize: "34", txtBadge: "● AO VIVO • SMARTBOX"
+        "id": "smartbox_live",
+        "name": "1. 🔥 Smartbox Ao Vivo (Raiz)",
+        "skin": "",
+        "fmt": "9:16",
+        "filter": "contrast(1.22) saturate(1.25)",
+        "fxMode": "smartbox",
+        "fxPrompt": "brasas laranja subindo",
+        "logoPos": "tr",
+        "logoSize": "16",
+        "logoFx": "banner_hud",
+        "logoBright": "140",
+        "logoColor": "#ff9d3b",
+        "txtFont": "Barlow Condensed",
+        "txtColor": "#ffffff",
+        "txtSize": "34",
+        "txtAnim": "pulse",
+        "txtBadge": "● AO VIVO • SMARTBOX"
     },
     {
-      id: "jarvis_laser_rosa", name: "⚡ Visor J.A.R.V.I.S. + Laser Rosa", skin: "tactical", fmt: "16:9",
-      filter: "none", fxMode: "holo", fxPrompt: "raio laser rosa corta a tela",
-      logoPos: "tr", logoSize: "18", logoFx: "banner_hud", logoBright: "145", logoColor: "#00f0ff",
-      txtFont: "Barlow Condensed", txtColor: "#ffffff", txtSize: "34", txtBadge: "● TRANSMISSÃO TÁTICA"
+        "id": "jarvis_laser_rosa",
+        "name": "2. ⚡ Visor J.A.R.V.I.S. + Laser Rosa",
+        "skin": "tactical",
+        "fmt": "16:9",
+        "filter": "none",
+        "fxMode": "holo",
+        "fxPrompt": "raio laser rosa corta a tela",
+        "logoPos": "tr",
+        "logoSize": "18",
+        "logoFx": "orbital",
+        "logoBright": "145",
+        "logoColor": "#00f0ff",
+        "txtFont": "Barlow Condensed",
+        "txtColor": "#ffffff",
+        "txtSize": "34",
+        "txtAnim": "typewriter",
+        "txtBadge": "● TRANSMISSÃO TÁTICA"
+    },
+    {
+        "id": "starwars_azul",
+        "name": "3. 🛸 Holograma Star Wars Azul",
+        "skin": "cyber",
+        "fmt": "16:9",
+        "filter": "none",
+        "fxMode": "starwars",
+        "fxPrompt": "pulso radar azul",
+        "logoPos": "tr",
+        "logoSize": "16",
+        "logoFx": "holo_scan",
+        "logoBright": "140",
+        "logoColor": "#2fa8ff",
+        "txtFont": "Bebas Neue",
+        "txtColor": "#dff9ff",
+        "txtSize": "36",
+        "txtAnim": "glitch",
+        "txtBadge": "● SINAL INTERCEPTADO"
+    },
+    {
+        "id": "drone_sniper",
+        "name": "4. 🎯 Mira Drone / Recon Noturno",
+        "skin": "tactical",
+        "fmt": "16:9",
+        "filter": "grayscale(1) contrast(1.5) sepia(1) hue-rotate(75deg) saturate(3.2)",
+        "fxMode": "sniper_drone",
+        "fxPrompt": "pulso radar verde, relampago",
+        "logoPos": "tl",
+        "logoSize": "15",
+        "logoFx": "orbital",
+        "logoBright": "150",
+        "logoColor": "#19e06b",
+        "txtFont": "JetBrains Mono",
+        "txtColor": "#19e06b",
+        "txtSize": "26",
+        "txtAnim": "typewriter",
+        "txtBadge": "● RECON SATÉLITE • 24/7"
+    },
+    {
+        "id": "cyberpunk_portal",
+        "name": "5. 🌆 Portal Cyberpunk 2077",
+        "skin": "cyber",
+        "fmt": "9:16",
+        "filter": "contrast(1.25) hue-rotate(185deg) saturate(1.4)",
+        "fxMode": "cyber_portal",
+        "fxPrompt": "raio laser rosa corta a tela, chuva",
+        "logoPos": "tr",
+        "logoSize": "17",
+        "logoFx": "plasma_dual",
+        "logoBright": "155",
+        "logoColor": "#ff2a85",
+        "txtFont": "Oswald",
+        "txtColor": "#00f0ff",
+        "txtSize": "36",
+        "txtAnim": "slide",
+        "txtBadge": "⚡ NIGHT CITY • BRUTE_MAN"
+    },
+    {
+        "id": "vhs_pirata",
+        "name": "6. 📼 Sinal VHS / TV Pirata",
+        "skin": "",
+        "fmt": "1:1",
+        "filter": "contrast(1.3) saturate(1.2)",
+        "fxMode": "vhs_pirate",
+        "fxPrompt": "glitch rapido, relampago roxo",
+        "logoPos": "br",
+        "logoSize": "16",
+        "logoFx": "holo_scan",
+        "logoBright": "135",
+        "logoColor": "#ff9d3b",
+        "txtFont": "Bebas Neue",
+        "txtColor": "#ffffff",
+        "txtSize": "38",
+        "txtAnim": "glitch",
+        "txtBadge": "● SINAL PIRATA • REC"
+    },
+    {
+        "id": "shopee_oferta_ouro",
+        "name": "7. 🛍️ Shopee Oferta Relâmpago",
+        "skin": "luxury",
+        "fmt": "9:16",
+        "filter": "contrast(1.28) saturate(1.45) sepia(0.22)",
+        "fxMode": "smartbox",
+        "fxPrompt": "brasas laranja subindo, holofote ouro",
+        "logoPos": "tr",
+        "logoSize": "18",
+        "logoFx": "plasma_dual",
+        "logoBright": "150",
+        "logoColor": "#ff9d3b",
+        "txtFont": "Montserrat",
+        "txtColor": "#ffd88e",
+        "txtSize": "34",
+        "txtAnim": "pulse",
+        "txtBadge": "🔥 OFERTA RELÂMPAGO"
+    },
+    {
+        "id": "noir_espionagem",
+        "name": "8. 🕵️ Noir Espionagem (Cinema)",
+        "skin": "tactical",
+        "fmt": "16:9",
+        "filter": "contrast(1.42) saturate(0.45) brightness(0.95) hue-rotate(195deg)",
+        "fxMode": "tactical_hud",
+        "fxPrompt": "chuva, holofote azul",
+        "logoPos": "tl",
+        "logoSize": "15",
+        "logoFx": "corners",
+        "logoBright": "130",
+        "logoColor": "#00f0ff",
+        "txtFont": "Playfair Display",
+        "txtColor": "#e6f3ff",
+        "txtSize": "32",
+        "txtAnim": "slide",
+        "txtBadge": "● ARQUIVO CONFIDENCIAL"
+    },
+    {
+        "id": "matrix_hacker",
+        "name": "9. 🟢 Código Matrix / Terminal",
+        "skin": "matrix",
+        "fmt": "1:1",
+        "filter": "contrast(1.32) saturate(1.2)",
+        "fxMode": "matrix",
+        "fxPrompt": "pulso radar verde, glitch rapido",
+        "logoPos": "tr",
+        "logoSize": "16",
+        "logoFx": "orbital",
+        "logoBright": "150",
+        "logoColor": "#19e06b",
+        "txtFont": "JetBrains Mono",
+        "txtColor": "#19e06b",
+        "txtSize": "28",
+        "txtAnim": "typewriter",
+        "txtBadge": "● SYSTEM OVERRIDE"
+    },
+    {
+        "id": "blues_raiz_35mm",
+        "name": "10. 🎸 Blues Raiz & Som Pesado",
+        "skin": "luxury",
+        "fmt": "9:16",
+        "filter": "sepia(0.35) contrast(1.18)",
+        "fxMode": "shine",
+        "fxPrompt": "equalizador som laranja, poeira ouro",
+        "logoPos": "br",
+        "logoSize": "17",
+        "logoFx": "banner_hud",
+        "logoBright": "140",
+        "logoColor": "#e8c782",
+        "txtFont": "Oswald",
+        "txtColor": "#f5f2eb",
+        "txtSize": "36",
+        "txtAnim": "pulse",
+        "txtBadge": "🔊 SOM RAIZ • 35MM"
     }
-  ];
+];
 
   function renderPresetDropdown() {
     const sel = el('presetSel');
@@ -561,20 +817,62 @@ const el = id => document.getElementById(id);
     el('presetCount').textContent = app.presets.length;
   }
 
+  function applyRemoteBanner(src, pos) {
+    if (!src) return;
+    const probe = new Image();
+    probe.onload = () => {
+      el('bannerImg').src = src;
+      el('bannerImg').style.display = 'block';
+      el('bannerImg').style.objectPosition = pos || '44% 25.8%';
+      el('topBanner').classList.add('has-banner');
+    };
+    probe.src = src;
+  }
+
+  function applyRemoteLogo(src) {
+    if (!src) return;
+    const probe = new Image();
+    probe.crossOrigin = 'anonymous';
+    probe.onload = () => {
+      el('topLogoImg').src = src;
+      el('bannerLogoWrap').style.display = 'block';
+      app.logo = probe;
+      window.upd();
+    };
+    probe.src = src;
+  }
+
   async function initPresetsFromGithub() {
-    try {
-      const r = await fetch('../studiodata/estudio_presets.json?v=' + Date.now(), { cache: 'no-store' });
-      if (r.ok) {
-        const j = await r.json();
-        if (j && Array.isArray(j.presets) && j.presets.length) {
-          app.presets = j.presets;
-          renderPresetDropdown();
-          return;
+    let loaded = null;
+    const paths = ['../studiodata/estudio_presets.json', './studiodata/estudio_presets.json'];
+    for (const p of paths) {
+      try {
+        const r = await fetch(p + '?v=' + Date.now(), { cache: 'no-store' });
+        if (r.ok) {
+          const j = await r.json();
+          if (j) {
+            if (j.defaultBrand) app.defaultBrand = { ...app.defaultBrand, ...j.defaultBrand };
+            if (Array.isArray(j) && j.length) { loaded = j; break; }
+            if (Array.isArray(j.presets) && j.presets.length) { loaded = j.presets; break; }
+          }
         }
-      }
-    } catch (e) {}
-    app.presets = DEFAULT_PRESETS.slice();
+      } catch (e) {}
+    }
+    const localSaved = await DB.get('custom_presets_v1');
+    app.presets = (Array.isArray(localSaved) && localSaved.length) ? localSaved : (loaded || DEFAULT_PRESETS.slice());
     renderPresetDropdown();
+  }
+
+  function syncDefaultBrandFromCurrent() {
+    const curSkin = document.body.getAttribute('data-skin') || '';
+    const curPos = el('bannerImg').style.objectPosition || app.defaultBrand.bannerPos || '44% 25.8%';
+    const curSel = el('presetSel') ? el('presetSel').value : '';
+    app.defaultBrand = {
+      ...app.defaultBrand,
+      skin: curSkin,
+      bannerPos: curPos,
+      defaultPresetId: curSel || app.defaultBrand.defaultPresetId || ''
+    };
   }
 
   window.applyPresetById = function(id) {
@@ -585,7 +883,11 @@ const el = id => document.getElementById(id);
       const btn = document.querySelector(`#fmtGroup button[data-f="${p.fmt}"]`);
       if (btn) window.setFmt(p.fmt, btn, true);
     }
-    ['filter','fxMode','fxPrompt','logoPos','logoSize','logoFx','logoBright','logoColor','txtFont','txtColor','txtSize','txtBadge']
+    if (p.bannerSrc) applyRemoteBanner(p.bannerSrc, p.bannerPos || app.defaultBrand.bannerPos || '44% 25.8%');
+    else if (p.bannerPos && el('bannerImg').style.display !== 'none') {
+      el('bannerImg').style.objectPosition = p.bannerPos;
+    }
+    ['filter','fxMode','fxPrompt','logoPos','logoSize','logoFx','logoBright','logoColor','txtFont','txtColor','txtSize','txtAnim','txtBadge']
       .forEach(k => { if (p[k] !== undefined && el(k)) el(k).value = p[k]; });
     window.saveSnap();
     window.upd();
@@ -595,11 +897,14 @@ const el = id => document.getElementById(id);
   window.saveNewPreset = function() {
     const name = prompt('Nome do novo Preset (ex: Laser Rosa Cyber):');
     if (!name || !name.trim()) return;
+    syncDefaultBrandFromCurrent();
     const item = {
       id: 'hb_' + Date.now().toString(36),
       name: name.trim(),
       skin: document.body.getAttribute('data-skin') || '',
       fmt: app.fmt,
+      bannerSrc: '',
+      bannerPos: el('bannerImg').style.objectPosition || '',
       filter: el('filter').value,
       fxMode: el('fxMode').value,
       fxPrompt: el('fxPrompt').value,
@@ -611,19 +916,23 @@ const el = id => document.getElementById(id);
       txtFont: el('txtFont').value,
       txtColor: el('txtColor').value,
       txtSize: el('txtSize').value,
+      txtAnim: el('txtAnim').value,
       txtBadge: el('txtBadge').value
     };
     app.presets.unshift(item);
+    DB.set('custom_presets_v1', app.presets);
     renderPresetDropdown();
     el('presetSel').value = item.id;
-    setMsg(`✅ Preset "${item.name}" salvo na lista! Clique em "⬇ Baixar .json" para arquivar.`);
+    setMsg(`✅ Preset "${item.name}" salvo! Clique em "⬇ Baixar .json" para atualizar no GitHub.`);
   };
 
   window.downloadPresetsJson = function() {
+    syncDefaultBrandFromCurrent();
     const payload = {
       owner: 'BRUTE_MAN_MASTER',
-      version: '1.0',
+      version: '2.1',
       updated: new Date().toISOString().slice(0, 10),
+      defaultBrand: app.defaultBrand,
       presets: app.presets
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -632,7 +941,7 @@ const el = id => document.getElementById(id);
     a.href = u; a.download = 'estudio_presets.json';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(u), 1500);
-    setMsg('⬇ Arquivo estudio_presets.json baixado! Suba na pasta dados/ do GitHub para atualizar.');
+    setMsg('⬇ estudio_presets.json baixado com banner, posição e presets! Suba em studiodata/.');
   };
 
   el('inPresetJson').onchange = async function(e) {
@@ -643,9 +952,15 @@ const el = id => document.getElementById(id);
       const list = Array.isArray(j) ? j : (j && Array.isArray(j.presets) ? j.presets : null);
       if (!list || !list.length) return setMsg('⚠️ Arquivo JSON inválido ou vazio.');
       if (j.owner && j.owner !== 'BRUTE_MAN_MASTER') return setMsg('⚠️ Assinatura do JSON não reconhecida.');
+      if (j.defaultBrand) {
+        app.defaultBrand = { ...app.defaultBrand, ...j.defaultBrand };
+        if (app.defaultBrand.bannerSrc) applyRemoteBanner(app.defaultBrand.bannerSrc, app.defaultBrand.bannerPos);
+        if (app.defaultBrand.logoSrc) applyRemoteLogo(app.defaultBrand.logoSrc);
+        if (app.defaultBrand.skin !== undefined) window.setSkin(app.defaultBrand.skin);
+      }
       app.presets = list;
       renderPresetDropdown();
-      setMsg(`✅ ${list.length} presets carregados do arquivo ${f.name}!`);
+      setMsg(`✅ ${list.length} presets e identidade visual carregados de ${f.name}!`);
     } catch (err) {
       setMsg('⚠️ Erro ao ler o arquivo JSON.');
     }
@@ -664,7 +979,7 @@ const el = id => document.getElementById(id);
       logoBright: el('logoBright').value, logoColor: el('logoColor').value, filter: el('filter').value,
       fxMode: el('fxMode').value, fxPrompt: el('fxPrompt').value, txtMain: el('txtMain').value,
       txtFont: el('txtFont').value, txtColor: el('txtColor').value, txtSize: el('txtSize').value,
-      txtX: el('txtX').value, txtY: el('txtY').value, txtBadge: el('txtBadge').value
+      txtX: el('txtX').value, txtY: el('txtY').value, txtAnim: el('txtAnim').value, txtBadge: el('txtBadge').value
     };
     app.hist.push(JSON.stringify(snap));
     if (app.hist.length > 20) app.hist.shift();
@@ -701,7 +1016,11 @@ const el = id => document.getElementById(id);
 
   window.clearAsset = function(type) {
     DB.set(type, null);
-    if (type === 'banner') el('bannerImg').style.display = 'none';
+    if (type === 'banner') {
+      el('bannerImg').style.display = 'none';
+      el('topBanner').classList.remove('has-banner');
+      DB.set('banner_pos', null);
+    }
     if (type === 'logo') { el('bannerLogoWrap').style.display = 'none'; app.logo = null; window.upd(); }
   };
 
@@ -716,7 +1035,10 @@ const el = id => document.getElementById(id);
     const data = await readData(f); e.target.value = '';
     DB.set('banner', data);
     el('bannerImg').src = data; el('bannerImg').style.display = 'block';
-    setMsg('✅ Banner carregado!');
+    el('bannerImg').style.objectPosition = '50% 25%';
+    el('topBanner').classList.add('has-banner');
+    DB.set('banner_pos', '50% 25%');
+    setMsg('✅ Banner carregado! Arraste a imagem no topo para ajustar a posição.');
   };
 
   el('inLogo').onchange = async function(e) {
@@ -801,9 +1123,12 @@ const el = id => document.getElementById(id);
     document.documentElement.style.setProperty('--logo-b', bright);
 
     const wrap = el('bannerLogoWrap');
-    wrap.classList.remove('fx-corners', 'fx-glow', 'fx-none', 'has-laser');
+    wrap.classList.remove('fx-corners', 'fx-glow', 'fx-none', 'has-laser', 'fx-orbital', 'fx-plasma', 'fx-holoscan');
     if (style === 'banner_hud') wrap.classList.add('has-laser');
     else if (style === 'corners') wrap.classList.add('fx-corners');
+    else if (style === 'orbital') wrap.classList.add('fx-orbital');
+    else if (style === 'plasma_dual') wrap.classList.add('fx-plasma', 'has-laser');
+    else if (style === 'holo_scan') wrap.classList.add('fx-holoscan', 'has-laser');
     else if (style === 'glow') wrap.classList.add('fx-glow');
     else if (style === 'none') wrap.classList.add('fx-none');
   }
@@ -843,16 +1168,25 @@ const el = id => document.getElementById(id);
     return { hex: '#00f0ff', rgb: '0,240,255' };
   }
 
+  function hexToRgbStr(hex) {
+    const h = String(hex || '').replace('#', '');
+    if (h.length !== 6) return '0,240,255';
+    return `${parseInt(h.slice(0,2),16)},${parseInt(h.slice(2,4),16)},${parseInt(h.slice(4,6),16)}`;
+  }
+
   function drawPromptFx(x, W, H, t) {
-    const p = el('fxPrompt').value.toLowerCase();
-    if (!p) return;
-    const c = parseNaturalColor(p);
-    const spd = /rapid|rápid|veloz|frenet/.test(p) ? 1.85 : (/lent|suav/.test(p) ? 0.5 : 1.0);
+    const rec = app.aiFxRecipe;
+    const p = (rec && rec.fx ? rec.fx + ' ' + el('fxPrompt').value : el('fxPrompt').value).toLowerCase();
+    if (!p.trim() && !rec) return;
+    const c = (rec && rec.cor) ? { hex: rec.cor, rgb: hexToRgbStr(rec.cor) } : parseNaturalColor(p);
+    const c2 = (rec && rec.cor2) ? { hex: rec.cor2, rgb: hexToRgbStr(rec.cor2) } : { hex: '#ffffff', rgb: '255,255,255' };
+    const spd = (rec && rec.velocidade) ? +rec.velocidade : (/rapid|rápid|veloz|frenet/.test(p) ? 1.85 : (/lent|suav/.test(p) ? 0.5 : 1.0));
+    const dens = (rec && rec.intensidade) ? +rec.intensidade : 1.0;
 
     if (/laser|raio|feixe|luz|corta/.test(p)) {
       const horiz = /corta|horizontal|lado/.test(p);
       const vert = /vertical|cima|baixo/.test(p);
-      const count = /duplo|cruz|show|muito|varios|vários/.test(p) ? 4 : 2;
+      const count = /duplo|cruz|show|muito|varios|vários/.test(p) ? 4 : Math.max(2, Math.round(2 * dens));
       x.save();
       x.globalCompositeOperation = 'screen';
       for (let i = 0; i < count; i++) {
@@ -865,9 +1199,10 @@ const el = id => document.getElementById(id);
           x1 = ((prog + i * 0.25) % 1) * W;
           y1 = 0; x2 = x1; y2 = H;
         }
-        x.shadowColor = c.hex;
+        const colUse = (i % 2 === 1 && rec && rec.cor2) ? c2.hex : c.hex;
+        x.shadowColor = colUse;
         x.shadowBlur = 10;
-        x.strokeStyle = c.hex;
+        x.strokeStyle = colUse;
         x.lineWidth = Math.max(2.5, W * 0.009);
         x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke();
 
@@ -879,15 +1214,16 @@ const el = id => document.getElementById(id);
       x.restore();
     }
 
-    if (/brasa|faisca|faísca|fogo|particula|estrela/.test(p)) {
+    if (/brasa|faisca|faísca|fogo|particula|estrela|poeira/.test(p)) {
+      const nPart = Math.min(42, Math.round(24 * dens));
       x.save();
       x.globalCompositeOperation = 'screen';
-      for (let i = 0; i < 24; i++) {
+      for (let i = 0; i < nPart; i++) {
         const seed = i * 37.3;
         const px = ((Math.sin(seed) * 0.5 + 0.5) * W + Math.sin(t * 2 + i) * 14 + W) % W;
         const py = H - ((t * spd * (55 + (i % 5) * 18) + i * 41) % H);
         const r = 1.5 + (i % 3);
-        x.fillStyle = i % 2 ? c.hex : '#ffffff';
+        x.fillStyle = i % 2 ? c.hex : c2.hex;
         x.beginPath(); x.arc(px, py, r, 0, Math.PI * 2); x.fill();
       }
       x.restore();
@@ -898,7 +1234,7 @@ const el = id => document.getElementById(id);
       const maxR = Math.hypot(W, H) * 0.55;
       for (let i = 0; i < 2; i++) {
         const pr = ((t * spd * 0.45 + i * 0.5) % 1);
-        x.strokeStyle = `rgba(${c.rgb}, ${(1 - pr) * 0.5})`;
+        x.strokeStyle = `rgba(${c.rgb}, ${(1 - pr) * 0.55})`;
         x.lineWidth = 2.2;
         x.beginPath(); x.arc(W / 2, H / 2, pr * maxR, 0, Math.PI * 2); x.stroke();
       }
@@ -906,16 +1242,73 @@ const el = id => document.getElementById(id);
     }
 
     if (/glitch|sinal|interfer/.test(p)) {
-      if (Math.sin(t * 38 * spd) > 0.62) {
+      if (Math.sin(t * 38 * spd) > 0.58) {
         x.save();
         x.globalCompositeOperation = 'screen';
         const gy = ((t * 310) % H);
-        x.fillStyle = `rgba(${c.rgb}, 0.28)`;
+        x.fillStyle = `rgba(${c.rgb}, 0.3)`;
         x.fillRect(0, gy, W, 6);
-        x.fillStyle = 'rgba(255, 255, 255, 0.22)';
+        x.fillStyle = `rgba(${c2.rgb}, 0.24)`;
         x.fillRect(0, (gy + 24) % H, W, 3);
         x.restore();
       }
+    }
+
+    if (/chuva|tempestade|gota/.test(p)) {
+      x.save();
+      x.strokeStyle = `rgba(${c.rgb}, 0.42)`;
+      x.lineWidth = 1.2;
+      const drops = Math.min(45, Math.round(28 * dens));
+      for (let i = 0; i < drops; i++) {
+        const rx = ((i * 53 + t * 90 * spd) % (W + 40)) - 20;
+        const ry = ((i * 97 + t * 420 * spd) % (H + 40)) - 20;
+        x.beginPath(); x.moveTo(rx, ry); x.lineTo(rx - 5, ry + 16); x.stroke();
+      }
+      x.restore();
+    }
+
+    if (/relampago|relâmpago|trovao|trovão|eletrico|elétrico/.test(p)) {
+      const flash = Math.sin(t * 19 * spd) * Math.cos(t * 7.3);
+      if (flash > 0.84) {
+        x.save();
+        x.fillStyle = `rgba(${c.rgb}, 0.16)`;
+        x.fillRect(0, 0, W, H);
+        x.strokeStyle = '#ffffff';
+        x.shadowColor = c.hex;
+        x.shadowBlur = 12;
+        x.lineWidth = 2;
+        let bx = W * (0.25 + (Math.sin(Math.floor(t * 8)) * 0.5 + 0.5) * 0.5), by = 0;
+        x.beginPath(); x.moveTo(bx, by);
+        for (let s = 0; s < 5; s++) {
+          bx += Math.sin(t * 50 + s * 9) * 26;
+          by += H * 0.14;
+          x.lineTo(bx, by);
+        }
+        x.stroke();
+        x.restore();
+      }
+    }
+
+    if (/equalizador|som|musica|música|grave|audio|áudio/.test(p)) {
+      x.save();
+      const bars = 22, bw = (W * 0.72) / bars, startX = W * 0.14;
+      for (let i = 0; i < bars; i++) {
+        const bh = (0.2 + 0.8 * Math.abs(Math.sin(t * 6 * spd + i * 0.55))) * (H * 0.08);
+        x.fillStyle = i % 2 ? c.hex : c2.hex;
+        x.globalAlpha = 0.75;
+        x.fillRect(startX + i * bw, H - Math.round(W * 0.075) - bh, bw * 0.65, bh);
+      }
+      x.restore();
+    }
+
+    if (/holofote|foco|vinheta/.test(p)) {
+      x.save();
+      const vg = x.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.2, W / 2, H / 2, Math.max(W, H) * 0.7);
+      vg.addColorStop(0, 'rgba(0,0,0,0)');
+      vg.addColorStop(1, 'rgba(0,0,0,0.62)');
+      x.fillStyle = vg;
+      x.fillRect(0, 0, W, H);
+      x.restore();
     }
   }
 
@@ -926,7 +1319,7 @@ const el = id => document.getElementById(id);
     const lw = Math.round(W * (+el('logoSize').value / 100));
     const lh = Math.round(lw * (app.logo.height / app.logo.width));
     const pad = Math.round(W * 0.04);
-    let lx = W - lw - pad, ly = pad + (fx === 'tactical_hud' ? Math.round(W * 0.045) : 0);
+    let lx = W - lw - pad, ly = pad + (fx === 'tactical_hud' || fx === 'sniper_drone' ? Math.round(W * 0.045) : 0);
     if (lPos === 'tl') { lx = pad; ly = pad + Math.round(W * 0.07); }
     if (lPos === 'br') { lx = W - lw - pad; ly = H - lh - pad - Math.round(W * 0.05); }
     if (lPos === 'bl') { lx = pad; ly = H - lh - pad - Math.round(W * 0.05); }
@@ -938,12 +1331,12 @@ const el = id => document.getElementById(id);
 
     x.save();
 
-    if (style === 'banner_hud') {
+    if (style === 'banner_hud' || style === 'plasma_dual') {
       x.fillStyle = 'rgba(3, 9, 15, 0.82)';
       x.shadowColor = col;
-      x.shadowBlur = Math.round(6 + 6 * pulse);
+      x.shadowBlur = Math.round(6 + 7 * pulse);
       x.strokeStyle = col;
-      x.lineWidth = 1.4;
+      x.lineWidth = style === 'plasma_dual' ? 2 : 1.4;
       x.beginPath();
       if (x.roundRect) x.roundRect(lx - 4, ly - 4, lw + 8, lh + 8, 6);
       else x.rect(lx - 4, ly - 4, lw + 8, lh + 8);
@@ -951,8 +1344,17 @@ const el = id => document.getElementById(id);
       x.stroke();
       x.shadowBlur = 0;
 
-      x.fillStyle = '#ff9d3b';
-      x.fillRect(lx - 4, ly - 2, 2.5, lh + 4);
+      if (style === 'plasma_dual') {
+        x.strokeStyle = '#ff9d3b';
+        x.lineWidth = 1;
+        x.setLineDash([8, 6]);
+        x.lineDashOffset = -t * 36;
+        x.strokeRect(lx - 7, ly - 7, lw + 14, lh + 14);
+        x.setLineDash([]);
+      } else {
+        x.fillStyle = '#ff9d3b';
+        x.fillRect(lx - 4, ly - 2, 2.5, lh + 4);
+      }
     }
 
     x.filter = `brightness(${bright}%) contrast(${bright > 105 ? 112 : 100}%)`;
@@ -960,7 +1362,11 @@ const el = id => document.getElementById(id);
     x.drawImage(app.logo, lx, ly, lw, lh);
     x.filter = 'none';
 
-    if (style === 'banner_hud') {
+    if (style === 'banner_hud' || style === 'plasma_dual' || style === 'holo_scan') {
+      if (style === 'holo_scan') {
+        x.fillStyle = 'rgba(0, 240, 255, 0.16)';
+        for (let sy = ly; sy < ly + lh; sy += 4) x.fillRect(lx, sy, lw, 1.5);
+      }
       x.save();
       x.beginPath();
       x.rect(lx, ly, lw, lh);
@@ -969,7 +1375,7 @@ const el = id => document.getElementById(id);
       const sx = lx + sweep * lw;
       const lg = x.createLinearGradient(sx - 12, ly, sx + 12, ly + lh);
       lg.addColorStop(0, 'rgba(255,255,255,0)');
-      lg.addColorStop(0.5, 'rgba(255,255,255,0.34)');
+      lg.addColorStop(0.5, 'rgba(255,255,255,0.38)');
       lg.addColorStop(1, 'rgba(255,255,255,0)');
       x.globalCompositeOperation = 'screen';
       x.fillStyle = lg;
@@ -987,6 +1393,17 @@ const el = id => document.getElementById(id);
       x.moveTo(lx - 3, ly + lh + 3 - cL); x.lineTo(lx - 3, ly + lh + 3); x.lineTo(lx - 3 + cL, ly + lh + 3);
       x.moveTo(lx + lw + 3 - cL, ly + lh + 3); x.lineTo(lx + lw + 3, ly + lh + 3); x.lineTo(lx + lw + 3, ly + lh + 3 - cL);
       x.stroke();
+    } else if (style === 'orbital') {
+      const cx = lx + lw / 2, cy = ly + lh / 2, r = Math.hypot(lw, lh) * 0.56;
+      x.translate(cx, cy);
+      x.rotate(t * 1.1);
+      x.strokeStyle = col;
+      x.lineWidth = 1.6;
+      x.setLineDash([6, 5]);
+      x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.stroke();
+      x.setLineDash([]);
+      x.fillStyle = '#ff9d3b';
+      x.beginPath(); x.arc(r, 0, 3, 0, Math.PI * 2); x.arc(-r, 0, 3, 0, Math.PI * 2); x.fill();
     } else if (style === 'glow') {
       x.strokeStyle = col;
       x.globalAlpha = 0.45 * pulse;
@@ -1068,6 +1485,50 @@ const el = id => document.getElementById(id);
         x.moveTo(m, H - m - L); x.lineTo(m, H - m); x.lineTo(m + L, H - m);
         x.moveTo(W - m - L, H - m); x.lineTo(W - m, H - m); x.lineTo(W - m, H - m - L);
         x.stroke();
+      } else if (fx === 'sniper_drone') {
+        const cx = W / 2, cy = H / 2, r = Math.min(W, H) * 0.22;
+        x.strokeStyle = 'rgba(25, 224, 107, 0.65)';
+        x.lineWidth = 1.4;
+        x.beginPath();
+        x.arc(cx, cy, r, 0, Math.PI * 2);
+        x.moveTo(cx - r * 1.4, cy); x.lineTo(cx - r * 0.4, cy);
+        x.moveTo(cx + r * 0.4, cy); x.lineTo(cx + r * 1.4, cy);
+        x.moveTo(cx, cy - r * 1.4); x.lineTo(cx, cy - r * 0.4);
+        x.moveTo(cx, cy + r * 0.4); x.lineTo(cx, cy + r * 1.4);
+        x.stroke();
+        // Réguas laterais de altitude
+        for (let k = -4; k <= 4; k++) {
+          const yy = cy + k * (H * 0.07);
+          x.fillStyle = k === 0 ? '#ff3b30' : 'rgba(25,224,107,0.6)';
+          x.fillRect(W * 0.05, yy, k % 2 === 0 ? 14 : 7, 1.5);
+          x.fillRect(W * 0.95 - (k % 2 === 0 ? 14 : 7), yy, k % 2 === 0 ? 14 : 7, 1.5);
+        }
+        x.font = `700 ${Math.round(W * 0.022)}px "JetBrains Mono", monospace`;
+        x.fillStyle = '#19e06b'; x.textAlign = 'right';
+        x.fillText(`ALT ${(120 + Math.sin(t)*4).toFixed(1)}m · LOCK`, W - Math.round(W * 0.04), Math.round(W * 0.055));
+      } else if (fx === 'vhs_pirate') {
+        x.fillStyle = 'rgba(255, 255, 255, 0.05)';
+        for (let y = 0; y < H; y += 4) x.fillRect(0, y, W, 1.5);
+        const barY = (t * 95) % H;
+        x.fillStyle = 'rgba(255, 255, 255, 0.12)';
+        x.fillRect(0, barY, W, 14);
+        x.strokeStyle = 'rgba(255, 59, 48, 0.45)';
+        x.lineWidth = 2;
+        x.strokeRect(4, 4, W - 8, H - 8);
+        x.font = `700 ${Math.round(W * 0.024)}px "JetBrains Mono", monospace`;
+        x.fillStyle = '#ff4d3b'; x.textAlign = 'right';
+        x.fillText(Math.sin(t * 5) > 0 ? '● REC VHS' : '  REC VHS', W - Math.round(W * 0.045), Math.round(W * 0.058));
+      } else if (fx === 'cyber_portal') {
+        const m = Math.round(W * 0.03), cut = Math.round(W * 0.06);
+        x.strokeStyle = '#ff2a85'; x.shadowColor = '#ff2a85'; x.shadowBlur = 8; x.lineWidth = 2.2;
+        x.beginPath();
+        x.moveTo(m + cut, m); x.lineTo(W - m - cut, m); x.lineTo(W - m, m + cut);
+        x.lineTo(W - m, H - m - cut); x.lineTo(W - m - cut, H - m); x.lineTo(m + cut, H - m);
+        x.lineTo(m, H - m - cut); x.lineTo(m, m + cut); x.closePath();
+        x.stroke();
+        x.shadowBlur = 0;
+        x.strokeStyle = '#00f0ff'; x.lineWidth = 1;
+        x.strokeRect(m + 6, m + 6, W - (m + 6) * 2, H - (m + 6) * 2);
       }
     }
 
@@ -1084,11 +1545,36 @@ const el = id => document.getElementById(id);
 
     drawStyledLogo(x, W, H, t, fx);
 
-    const txt = el('txtMain').value.trim();
+    let txt = el('txtMain').value.trim();
     if (txt) {
+      const anim = el('txtAnim') ? el('txtAnim').value : 'none';
       const font = el('txtFont').value;
-      const size = Math.round(+el('txtSize').value * (W / GD[app.fmt][0]));
-      const px = (+el('txtX').value / 100) * W, py = (+el('txtY').value / 100) * H;
+      let size = Math.round(+el('txtSize').value * (W / GD[app.fmt][0]));
+      let px = (+el('txtX').value / 100) * W, py = (+el('txtY').value / 100) * H;
+
+      x.save();
+      if (isAnim && anim === 'typewriter') {
+        const prog = Math.min(1, (t % 4.5) / 1.8);
+        const chars = Math.max(1, Math.floor(txt.length * prog));
+        txt = txt.slice(0, chars) + (prog < 1 && Math.sin(t * 16) > 0 ? '_' : '');
+      } else if (isAnim && anim === 'pulse') {
+        const sc = 1 + 0.045 * Math.sin(t * 4.2);
+        x.translate(px, py); x.scale(sc, sc); x.translate(-px, -py);
+        x.shadowColor = el('txtColor').value;
+        x.shadowBlur = 10 + 8 * Math.sin(t * 4.2);
+      } else if (isAnim && anim === 'slide') {
+        const p = Math.min(1, (t % 4.5) / 0.75);
+        const ease = 1 - Math.pow(1 - p, 3);
+        py += (1 - ease) * (H * 0.08);
+        x.globalAlpha = ease;
+      } else if (isAnim && anim === 'glitch') {
+        if (Math.sin(t * 14) > 0.78) {
+          px += Math.sin(t * 95) * 5;
+          x.shadowColor = '#ff2a85';
+          x.shadowBlur = 8;
+        }
+      }
+
       x.font = `800 ${size}px "${font}", Impact, sans-serif`;
       x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = el('txtColor').value;
       x.lineWidth = Math.max(2, size * 0.09); x.strokeStyle = 'rgba(0,0,0,0.88)';
@@ -1100,6 +1586,7 @@ const el = id => document.getElementById(id);
       if (cur) lines.push(cur);
       const lh = size * 1.12, sy = py - ((lines.length - 1) * lh) / 2;
       lines.forEach((ln, i) => { x.strokeText(ln, px, sy + i * lh); x.fillText(ln, px, sy + i * lh); });
+      x.restore();
     }
 
     const url = el('shareUrl').value.trim();
@@ -1271,10 +1758,12 @@ Responda APENAS um JSON válido sem markdown com as chaves:
 {"badge":"SELO CURTO MAIÚSCULO","titulo":"TÍTULO CURTO IMPACTO","legenda":"texto envolvente de 2 linhas com emojis para redes sociais","fx":"comando visual curto como: raio laser rosa corta a tela, brasas laranja subindo, pulso radar azul"}
 Pedido do usuário: ${topic || el('txtMain').value}`;
 
+      const seedVar = Math.floor(Math.random() * 9999);
+      const sysVar = sys + `\nVarie o estilo visual (semente #${seedVar}) e inclua também "anim" ("typewriter", "pulse", "slide" ou "glitch") e "cor":"#hex".`;
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${encodeURIComponent(app.apiKey)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: sys }] }] })
+        body: JSON.stringify({ contents: [{ parts: [{ text: sysVar }] }] })
       });
       const data = await res.json();
       const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
@@ -1283,13 +1772,55 @@ Pedido do usuário: ${topic || el('txtMain').value}`;
       if (parsed.badge) el('txtBadge').value = parsed.badge;
       if (parsed.titulo) el('txtMain').value = parsed.titulo.toUpperCase();
       if (parsed.fx) el('fxPrompt').value = parsed.fx;
+      if (parsed.anim && el('txtAnim')) el('txtAnim').value = parsed.anim;
+      if (parsed.cor) {
+        app.aiFxRecipe = { fx: parsed.fx || '', cor: parsed.cor, cor2: '#ff9d3b', velocidade: 1.35, intensidade: 1.1 };
+      }
       el('postCopy').value = `${parsed.legenda}\n\n👉 *${el('txtMain').value}*\n🔗 Acesse direto: ${url}`;
       window.saveSnap(); window.upd();
-      setMsg('✅ Chefe de Projetos Gemini atualizou título, efeito e legenda!');
+      if (!app.playing) window.togglePlay();
+      setMsg('✅ Chefe de Projetos Gemini gerou variação única de título, FX e legenda!');
     } catch (err) {
       setMsg('⚠️ Falha na chave Gemini (verifique em 🔑 API Gemini). Usando modo local.');
     } finally {
       btn.disabled = false; btn.textContent = '🧠 Chefe IA';
+    }
+  };
+
+
+  window.aiPromptFxRun = async function() {
+    const promptTxt = el('fxPrompt').value.trim();
+    if (!promptTxt) return setMsg('Digite uma ideia no campo acima (ex: tempestade neon com raios).');
+    if (!app.apiKey) {
+      window.upd();
+      if (!app.playing) window.togglePlay();
+      return setMsg('⚡ Efeito local aplicado! (Conecte sua 🔑 API Gemini para interpretações avançadas)');
+    }
+    const btn = el('btnAiFx');
+    btn.disabled = true; btn.textContent = '⏳';
+    setMsg('✨ Traduzindo seu prompt para receita visual leve...');
+    try {
+      const q = `Converta o pedido visual abaixo em uma receita JSON leve para Canvas 2D (sem markdown):
+{"fx":"palavras-chave entre: laser, brasas, radar, glitch, chuva, relampago, equalizador, holofote","cor":"#hex","cor2":"#hex","velocidade":1.3,"intensidade":1.1,"anim":"none|typewriter|pulse|slide|glitch"}
+Pedido: ${promptTxt}`;
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${encodeURIComponent(app.apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: q }] }] })
+      });
+      const data = await res.json();
+      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const rec = JSON.parse(raw.replace(/```json|```/g, '').trim());
+      app.aiFxRecipe = rec;
+      if (rec.anim && el('txtAnim')) el('txtAnim').value = rec.anim;
+      window.upd();
+      if (!app.playing) window.togglePlay();
+      setMsg('✨ Receita IA aplicada em tempo real! (Super leve)');
+    } catch (e) {
+      window.upd();
+      setMsg('⚠️ Erro na API; aplicado interpretador local.');
+    } finally {
+      btn.disabled = false; btn.textContent = '✨ IA FX';
     }
   };
 
@@ -1589,14 +2120,84 @@ Pedido do usuário: ${topic || el('txtMain').value}`;
     } catch (e) {}
   }
 
+  (function initBannerDrag() {
+    const tb = el('topBanner'), bi = el('bannerImg');
+    let dragB = false, sx = 0, sy = 0, px = 50, py = 25;
+
+    function parsePos() {
+      const cur = (bi.style.objectPosition || '50% 25%').trim().split(/\s+/);
+      px = parseFloat(cur[0]); if (isNaN(px)) px = 50;
+      py = parseFloat(cur[1]); if (isNaN(py)) py = 25;
+    }
+
+    tb.addEventListener('pointerdown', e => {
+      if (bi.style.display === 'none') return;
+      if (e.target && e.target.closest && (e.target.closest('.top-ctrl') || e.target.closest('.brand-plate'))) return;
+      e.preventDefault();
+      parsePos();
+      dragB = true;
+      sx = e.clientX;
+      sy = e.clientY;
+      tb.classList.add('dragging');
+      try { tb.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+
+    tb.addEventListener('pointermove', e => {
+      if (!dragB) return;
+      const r = tb.getBoundingClientRect();
+      const dx = ((e.clientX - sx) / Math.max(1, r.width)) * 100;
+      const dy = ((e.clientY - sy) / Math.max(1, r.height)) * 100;
+      const nx = Math.min(100, Math.max(0, +(px - dx).toFixed(1)));
+      const ny = Math.min(100, Math.max(0, +(py - dy).toFixed(1)));
+      bi.style.objectPosition = `${nx}% ${ny}%`;
+    });
+
+    function endBannerDrag() {
+      if (!dragB) return;
+      dragB = false;
+      tb.classList.remove('dragging');
+      const finalPos = bi.style.objectPosition || '50% 25%';
+      DB.set('banner_pos', finalPos);
+      setMsg(`✅ Posição do banner salva (${finalPos})`);
+    }
+
+    tb.addEventListener('pointerup', endBannerDrag);
+    tb.addEventListener('pointercancel', endBannerDrag);
+  })();
+
   async function loadStoredAssets() {
-    const savedSkin = await DB.get('skin'); if (savedSkin) window.setSkin(savedSkin);
+    const br = app.defaultBrand || {};
+    const savedSkin = await DB.get('skin');
+    if (savedSkin !== null && savedSkin !== undefined) window.setSkin(savedSkin);
+    else if (br.skin !== undefined) window.setSkin(br.skin);
+
     const savedKey = await DB.get('gemini_key'); if (savedKey) { app.apiKey = savedKey; el('geminiKey').value = savedKey; }
-    const bData = await DB.get('banner'); if (bData) { el('bannerImg').src = bData; el('bannerImg').style.display = 'block'; }
+
+    const bData = await DB.get('banner');
+    const bPos = await DB.get('banner_pos');
+    if (bData) {
+      el('bannerImg').src = bData;
+      el('bannerImg').style.display = 'block';
+      el('bannerImg').style.objectPosition = bPos || br.bannerPos || '44% 25.8%';
+      el('topBanner').classList.add('has-banner');
+    } else if (br.bannerSrc) {
+      applyRemoteBanner(br.bannerSrc, bPos || br.bannerPos || '44% 25.8%');
+    }
+
     const lData = await DB.get('logo');
     if (lData) {
       el('topLogoImg').src = lData; el('bannerLogoWrap').style.display = 'block';
       const im = new Image(); im.onload = () => { app.logo = im; window.upd(); }; im.src = lData;
+    } else if (br.logoSrc) {
+      applyRemoteLogo(br.logoSrc);
+    }
+
+    if (br.defaultPresetId && el('presetSel')) {
+      const exists = app.presets.some(x => x.id === br.defaultPresetId);
+      if (exists) {
+        el('presetSel').value = br.defaultPresetId;
+        window.applyPresetById(br.defaultPresetId);
+      }
     }
   }
 
@@ -1604,8 +2205,7 @@ Pedido do usuário: ${topic || el('txtMain').value}`;
   window.buildCopy();
   window.saveSnap();
   window.upd();
-  initPresetsFromGithub();
-  loadStoredAssets();
+  initPresetsFromGithub().then(() => loadStoredAssets());
 })();
 </script>
 </body>
