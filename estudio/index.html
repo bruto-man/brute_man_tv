@@ -193,6 +193,53 @@
   .rec-tm { font: 800 13px "JetBrains Mono", monospace; color: var(--g); min-width: 44px; text-align: center; }
   .rec-tm.live { color: #ff4d3b; }
   .preset-bar { padding: 7px; border-radius: 8px; border: 1px solid var(--l); background: rgba(0,0,0,.45); margin-bottom: 8px; }
+
+  /* ===== SELETOR v1.0 <-> v2.0 PORTAL FLOW BRUTO ===== */
+  .ver-switch{display:inline-flex;align-items:center;background:rgba(0,0,0,.6);border:1px solid var(--l);border-radius:999px;padding:2px;gap:2px}
+  .ver-switch button{width:auto;padding:4px 10px;border-radius:999px;border:none;font:700 10px 'JetBrains Mono',monospace;background:transparent;color:var(--mt);cursor:pointer;transition:.15s}
+  .ver-switch button.act{background:linear-gradient(135deg,var(--a),#ff9d3b);color:#05070d;box-shadow:0 0 12px rgba(255,94,26,.35)}
+  .ver-switch button.act-flow{background:linear-gradient(135deg,#00f0ff,#0099cc);color:#05070d;box-shadow:0 0 12px rgba(0,240,255,.35)}
+
+  #portalFlowView{display:none;grid-column:1/-1;background:#0a0b0e;border:1px solid var(--l);border-radius:12px;padding:12px;min-height:540px}
+  body.mode-portal #colMidia,body.mode-portal #stageBox,body.mode-portal #colShare,body.mode-portal #mobTabs{display:none!important}
+  body.mode-portal #portalFlowView{display:grid;grid-template-columns:195px 1fr;gap:14px}
+  @media(max-width:860px){body.mode-portal #portalFlowView{grid-template-columns:1fr}}
+
+  .pf-side{display:flex;flex-direction:column;gap:5px;border-right:1px solid rgba(255,255,255,.08);padding-right:10px}
+  @media(max-width:860px){.pf-side{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid rgba(255,255,255,.08);padding-right:0;padding-bottom:8px}}
+  .pf-nav-btn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 11px;border-radius:12px;border:1px solid transparent;background:transparent;color:#c4c7c5;font:600 12px 'Inter',sans-serif;cursor:pointer;transition:.15s}
+  .pf-nav-btn:hover{background:rgba(255,255,255,.07);color:#fff}
+  .pf-nav-btn.act{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.15)}
+
+  .pf-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+  .pf-search{flex:1;min-width:200px;max-width:380px;background:#18191c;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:7px 14px;color:#fff;font-size:12px}
+  .pf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  @media(max-width:1024px){.pf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:600px){.pf-grid{grid-template-columns:1fr}}
+
+  .pf-card{background:#141518;border:1px solid rgba(255,255,255,.09);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .18s,border-color .18s}
+  .pf-card:hover{transform:translateY(-2px);border-color:rgba(0,240,255,.45)}
+  .pf-thumb{position:relative;width:100%;aspect-ratio:16/9;background:linear-gradient(145deg,#191c24,#0d0f14);overflow:hidden;cursor:pointer}
+  .pf-thumb img,.pf-thumb iframe{width:100%;height:100%;object-fit:cover;border:0;display:block}
+  .pf-badge{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.16);color:#00f0ff;font:700 9px 'JetBrains Mono',monospace;padding:3px 7px;border-radius:999px}
+  .pf-cat{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.72);color:#e3e3e3;font:600 9px 'JetBrains Mono',monospace;padding:3px 7px;border-radius:999px}
+  .pf-body{padding:10px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .pf-title{font:700 13px 'Inter',sans-serif;color:#f1f3f4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pf-meta{font:10px 'JetBrains Mono',monospace;color:#8e918f}
+  .pf-prompt{font-size:11px;color:#b0b5bc;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
+  .pf-actions{display:flex;gap:5px;margin-top:auto;padding-top:6px}
+  .pf-actions button,.pf-actions a{flex:1;padding:6px 7px;border-radius:8px;font:700 10px 'JetBrains Mono',monospace;text-align:center;text-decoration:none;cursor:pointer;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;transition:.15s}
+  .pf-actions button.cast{background:linear-gradient(135deg,#ff5e1a,#ff9d3b);color:#05070d;border:none}
+  .pf-actions button.remix{background:rgba(0,240,255,.14);border-color:rgba(0,240,255,.4);color:#00f0ff}
+
+  .pf-new-card{border:1px dashed rgba(255,255,255,.24);background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.07));border-radius:16px;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;color:#e3e3e3;transition:.18s}
+  .pf-new-card:hover{border-color:#00f0ff;background:rgba(0,240,255,.06)}
+
+  /* Modal interno de detalhes / novo projeto no Portal */
+  .pf-modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(8px);z-index:9999;align-items:center;justify-content:center;padding:14px}
+  .pf-modal-bg.open{display:flex}
+  .pf-modal{width:100%;max-width:760px;max-height:90vh;overflow-y:auto;background:#131417;border:1px solid rgba(0,240,255,.35);border-radius:20px;padding:16px;color:#fff;box-shadow:0 24px 60px rgba(0,0,0,.75)}
+
 </style>
 </head>
 <body>
@@ -215,6 +262,10 @@
     </div>
 
     <div class="top-ctrl">
+      <div class="ver-switch" title="Alternar entre v1.0 Estúdio Clássico e v2.0 Portal Flow Bruto">
+        <button type="button" id="btnVer1" class="act" onclick="setStudioVer('v1')">⚡ v1.0 Estúdio</button>
+        <button type="button" id="btnVer2" onclick="setStudioVer('v2')">🎬 v2.0 Portal Flow</button>
+      </div>
       <button type="button" id="btnDockL" class="dock-btn" onclick="toggleSide('L')" title="Recolher/Expandir Painel Esquerdo ([)">⟨ Mídia</button>
       <button type="button" id="btnDockR" class="dock-btn" onclick="toggleSide('R')" title="Recolher/Expandir Painel Direito (])">Texto ⟩</button>
       <div class="hud-drawer closed" id="hudDrawer">
@@ -257,12 +308,20 @@
       </div>
     </div>
 
-    <h2 class="sec">1 · Print / Mídia &amp; Corte</h2>
+    <h2 class="sec">
+      <span>1 · Print / Mídia &amp; Corte</span>
+      <span id="imgQuotaBadge" style="font-size:9px;color:var(--g)" title="Contador diário de imagens geradas pela chave API">🎨 0/50 hoje</span>
+    </h2>
     <div class="row" style="margin-top:0">
       <label for="inMedia" class="fbtn p">📁 Subir Print</label>
       <button type="button" onclick="pasteClip()">📋 Colar (Ctrl+V)</button>
       <button type="button" onclick="undoState()" title="Desfazer" style="flex:0 0 36px">↩</button>
       <button type="button" onclick="resetStage()" title="Limpar Palco" style="flex:0 0 36px">🔄</button>
+    </div>
+    <div style="display:flex;gap:5px;align-items:center;margin-top:6px">
+      <input id="aiImgPrompt" style="flex:1;min-width:0;width:auto" placeholder="Gerar cena IA no palco (ex: sala comando neon chuva)..." onkeydown="if(event.key==='Enter'){event.preventDefault();aiGenImageRun();}">
+      <button type="button" id="btnAiImg" class="g-btn" style="flex:0 0 auto;width:auto;white-space:nowrap;padding:6px 9px" onclick="aiGenImageRun()" title="Gerar imagem direto no palco usando sua chave API gratuita">🎨 Gerar IA</button>
+      <button type="button" id="btnDlRawImg" class="mini-tag" style="display:none;flex:0 0 auto;padding:6px 7px" onclick="downloadRawAiImg()" title="Baixar imagem pura gerada pela IA">⬇</button>
     </div>
     <input id="inMedia" class="sr" type="file" accept="image/*,video/*">
 
@@ -383,6 +442,7 @@
       <button type="button" class="g-btn" onclick="exportPNG()">📸 PNG</button>
       <button type="button" class="p" onclick="exportGIF()">🎞️ GIF</button>
       <button type="button" class="p" id="btnVid" onclick="exportVID()">🎬 Vídeo (<span id="vBtnDur">4</span>s)</button>
+      <button type="button" class="g-btn" onclick="sendStageToPortal()" title="Catalogar esta criação no Portal Flow Bruto (v2.0)">📌 Portal</button>
     </div>
     <div id="out" style="width:100%;max-width:480px"></div>
   </section>
@@ -447,8 +507,40 @@
     <input id="shareUrl" placeholder="https://bruto-man.github.io/brute_man_tv/?canal=..." oninput="buildCopy();upd()">
 
     <div class="row">
-      <input id="aiTopic" placeholder="Peça ao Chefe IA (ex: divulgar ficção científica...)">
+      <input id="aiTopic" placeholder="Peça ao Chefe IA (ex: divulgar ficção científica...)" onkeydown="if(event.key==='Enter'){event.preventDefault();aiChefRun();}">
       <button type="button" class="g-btn" id="btnAi" style="flex:0 0 auto" onclick="aiChefRun()">🧠 Chefe IA</button>
+    </div>
+
+    <!-- NARRAÇÃO / VOZ IA (API GRATUITA) -->
+    <div style="margin-top:6px;padding:6px 7px;border-radius:8px;border:1px solid var(--l);background:rgba(0,0,0,.35)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span style="font:700 10px 'JetBrains Mono',monospace;color:var(--a)">🎙️ Narração / Voz IA (Sincroniza no Vídeo)</span>
+        <select id="ttsVoice" style="width:auto;padding:2px 6px;font-size:10px" title="Timbre de voz">
+          <option value="Charon">Voz Grave (Bruto)</option>
+          <option value="Fenrir">Voz Impacto (Trailer)</option>
+          <option value="Aoede">Voz Feminina (Akira)</option>
+          <option value="Kore">Voz Firme (Apresentadora)</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:5px;align-items:center">
+        <input id="ttsText" style="flex:1;min-width:0;width:auto" placeholder="Fala para narrar no vídeo (ou gere no Chefe IA)...">
+        <button type="button" id="btnTts" class="g-btn" style="flex:0 0 auto;width:auto;padding:5px 9px" onclick="aiGenVoiceRun()" title="Gerar áudio de narração via API Gemini">🔊 Voz</button>
+        <button type="button" id="btnTtsPlay" class="mini-tag" style="display:none;flex:0 0 auto;padding:5px 7px" onclick="playTtsPreview()" title="Ouvir narração">▶</button>
+        <button type="button" id="btnTtsClear" class="mini-tag" style="display:none;flex:0 0 auto;padding:5px 6px" onclick="clearTtsAudio()" title="Remover narração">×</button>
+      </div>
+      <div id="ttsStatus" style="font-size:9px;color:var(--mt);margin-top:3px">Sem narração acoplada (vídeo mudo ou som original).</div>
+    </div>
+
+    <!-- PONTE GOOGLE FLOW (PARA VÍDEO CINEMA PESADO COM SEUS 1.050 CRÉDITOS PRO) -->
+    <div style="margin-top:6px;padding:6px 7px;border-radius:8px;border:1px solid rgba(0,240,255,.35);background:rgba(0,240,255,.04)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span style="font:700 10px 'JetBrains Mono',monospace;color:var(--g)">🎬 Ponte Cinema · Google Flow (PRO)</span>
+        <div style="display:flex;gap:4px">
+          <button type="button" id="btnFlowGen" class="mini-tag" onclick="buildFlowPromptRun()" title="Gerar roteiro/prompt técnico Veo para o Google Flow">✨ Gerar Prompt</button>
+          <button type="button" class="mini-tag" style="border-color:var(--a);color:var(--a)" onclick="copyAndOpenFlow()" title="Copiar prompt e abrir o Google Flow em nova aba">🚀 Abrir Flow</button>
+        </div>
+      </div>
+      <textarea id="flowPromptBox" style="min-height:54px;font-size:10px" placeholder="Prompt técnico Veo para vídeo pesado no Google Flow aparecerá aqui (depois baixe o .mp4 lá e arraste para o palco acima)..."></textarea>
     </div>
 
     <label class="lbl">Legenda Pronta com Link</label>
@@ -481,7 +573,94 @@
       </div>
     </div>
   </section>
+
+  <!-- VISÃO v2.0: PORTAL FLOW BRUTO (CLONE LEVE ESTILO GOOGLE FLOW + 15 TB DRIVE + TRANSMISSÃO NO TELÃO) -->
+  <section id="portalFlowView" aria-label="Portal Flow Bruto">
+    <aside class="pf-side">
+      <div style="font:700 11px 'JetBrains Mono',monospace;color:#00f0ff;padding:4px 8px 8px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:4px">
+        🎬 PORTAL FLOW BRUTO
+        <div style="font-size:9px;color:#8e918f;font-weight:400;margin-top:2px">15 TB Drive + Nano Banana</div>
+      </div>
+      <button type="button" class="pf-nav-btn act" data-cat="ALL" onclick="setPortalCat('ALL',this)">🎛️ Todas as mídias</button>
+      <button type="button" class="pf-nav-btn" data-cat="Imagens" onclick="setPortalCat('Imagens',this)">🖼️ Imagens</button>
+      <button type="button" class="pf-nav-btn" data-cat="Vídeos" onclick="setPortalCat('Vídeos',this)">🎞️ Vídeos</button>
+      <button type="button" class="pf-nav-btn" data-cat="Personagens" onclick="setPortalCat('Personagens',this)">🦾 Personagens</button>
+      <button type="button" class="pf-nav-btn" data-cat="Cenas" onclick="setPortalCat('Cenas',this)">🎬 Cenas</button>
+      <div style="margin-top:auto;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:5px">
+        <button type="button" class="mini-tag" style="width:100%;padding:7px" onclick="openNewPortalModal()">+ Novo Projeto</button>
+        <button type="button" class="mini-tag" style="width:100%;padding:7px" onclick="downloadPortalJson()" title="Baixar studiodata/portal_flow_bruto.json para subir no GitHub">⬇ Baixar portal.json</button>
+        <label for="inPortalJson" class="mini-tag" style="width:100%;padding:7px;text-align:center;cursor:pointer">📂 Carregar .json</label>
+        <input id="inPortalJson" class="sr" type="file" accept=".json,application/json">
+      </div>
+    </aside>
+
+    <div>
+      <div class="pf-top">
+        <input id="pfSearch" class="pf-search" placeholder="🔍 Pesquisar projeto, personagem ou prompt..." oninput="renderPortalGrid()">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <span id="pfCountBadge" style="font:700 10px 'JetBrains Mono',monospace;color:#8e918f">0 projetos</span>
+          <button type="button" class="g-btn" style="width:auto;padding:6px 12px;font-size:11px" onclick="openNewPortalModal()">+ Adicionar Arte / Link Drive</button>
+        </div>
+      </div>
+      <div class="pf-grid" id="pfGrid"></div>
+    </div>
+  </section>
 </main>
+
+<!-- MODAL DE VISUALIZAÇÃO / EDIÇÃO / NOVO PROJETO DO PORTAL FLOW BRUTO -->
+<div class="pf-modal-bg" id="pfModalBg" onclick="if(event.target===this)closePortalModal()">
+  <div class="pf-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <strong id="pfModalHeader" style="font:700 14px 'JetBrains Mono',monospace;color:#00f0ff">🎬 PROJETO PORTAL FLOW</strong>
+      <button type="button" class="mini-tag" onclick="closePortalModal()">✕ Fechar</button>
+    </div>
+    <div id="pfModalPreview" style="width:100%;aspect-ratio:16/9;background:#090a0d;border-radius:14px;overflow:hidden;margin-bottom:12px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.1)"></div>
+
+    <div class="two">
+      <div>
+        <label class="lbl" style="margin-top:0">Título do Projeto</label>
+        <input id="pfEdTitle" placeholder="Ex: TÁVOLA_set. 26 - 02:46">
+      </div>
+      <div class="two">
+        <div>
+          <label class="lbl" style="margin-top:0">Categoria</label>
+          <select id="pfEdCat">
+            <option value="Cenas">Cenas</option>
+            <option value="Personagens">Personagens</option>
+            <option value="Vídeos">Vídeos</option>
+            <option value="Imagens">Imagens</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl" style="margin-top:0">Motor / Modelo</label>
+          <input id="pfEdModel" placeholder="Nano Banana / Veo">
+        </div>
+      </div>
+    </div>
+
+    <div class="two">
+      <div>
+        <label class="lbl">Link da Mídia (Google Drive 15 TB / YouTube / Imagem)</label>
+        <input id="pfEdMedia" placeholder="https://drive.google.com/file/d/.../view">
+      </div>
+      <div>
+        <label class="lbl">Link Original do Projeto no Google Flow (Opcional)</label>
+        <input id="pfEdFlow" placeholder="https://flow.google.com/project/...">
+      </div>
+    </div>
+
+    <label class="lbl">Prompt Completo / Roteiro da Cena</label>
+    <textarea id="pfEdPrompt" style="min-height:66px" placeholder="Descreva o prompt usado para gerar esta cena..."></textarea>
+
+    <div class="row" style="margin-top:12px">
+      <button type="button" class="p" onclick="savePortalItemModal()">💾 Salvar no Portal</button>
+      <button type="button" class="g-btn" onclick="castModalItemToTv()">📺 Transmitir no Telão da TV</button>
+      <button type="button" onclick="remixModalItemInStudio()">⚡ Abrir no Palco v1.0</button>
+      <button type="button" id="pfBtnDel" style="flex:0 0 auto;background:#3a1216;border-color:#ff4d5e;color:#ff9aa4" onclick="deletePortalItemModal()">🗑️</button>
+    </div>
+  </div>
+</div>
+
 
 <script>
 const el = id => document.getElementById(id);
@@ -496,6 +675,7 @@ const el = id => document.getElementById(id);
     hist: [], apiKey: '', outUrl: null,
     isPrivate: false, presets: [],
     sideL: true, sideR: true, aiFxRecipe: null,
+    rawAiImgUrl: '', ttsAudioUrl: '', ttsAudioEl: null,
     defaultBrand: {
       skin: 'tactical',
       bannerSrc: './midias/banner_bruto.png',
@@ -1753,20 +1933,12 @@ const el = id => document.getElementById(id);
     btn.disabled = true; btn.textContent = '⏳...';
     setMsg('🧠 Chefe de Projetos Gemini elaborando chamada e efeitos...');
     try {
-      const sys = `Você é o Chefe de Projetos criativo da BRUTE_MAN TV (estilo cyber, tático, raiz, direto ao ponto, português do Brasil).
-Responda APENAS um JSON válido sem markdown com as chaves:
-{"badge":"SELO CURTO MAIÚSCULO","titulo":"TÍTULO CURTO IMPACTO","legenda":"texto envolvente de 2 linhas com emojis para redes sociais","fx":"comando visual curto como: raio laser rosa corta a tela, brasas laranja subindo, pulso radar azul"}
-Pedido do usuário: ${topic || el('txtMain').value}`;
-
       const seedVar = Math.floor(Math.random() * 9999);
-      const sysVar = sys + `\nVarie o estilo visual (semente #${seedVar}) e inclua também "anim" ("typewriter", "pulse", "slide" ou "glitch") e "cor":"#hex".`;
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${encodeURIComponent(app.apiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: sysVar }] }] })
-      });
-      const data = await res.json();
-      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const sysVar = `Você é o Chefe de Projetos criativo da BRUTE_MAN TV (estilo cyber, tático, raiz, direto ao ponto, formato ${app.fmt}).
+Crie uma variação criativa inédita (semente #${seedVar}) e responda APENAS um JSON válido sem markdown com as chaves:
+{"badge":"SELO CURTO MAIÚSCULO","titulo":"TÍTULO CURTO IMPACTO","legenda":"texto envolvente de 2 linhas com emojis para redes sociais","fx":"comando visual curto","narracao":"frase curta de impacto falada em portugues de ate 12 palavras para locucao","flow_prompt":"detailed cinematic Veo video generation prompt in English, 8 seconds, ${app.fmt} aspect ratio, dark cyberpunk high-contrast lighting, with Portuguese dialogue line","anim":"typewriter|pulse|slide|glitch","cor":"#hex"}
+Pedido do usuário: ${topic || el('txtMain').value}`;
+      const raw = await callGeminiText(sysVar);
       const cleanJson = raw.replace(/```json|```/g, '').trim();
       const parsed = JSON.parse(cleanJson);
       if (parsed.badge) el('txtBadge').value = parsed.badge;
@@ -1776,17 +1948,58 @@ Pedido do usuário: ${topic || el('txtMain').value}`;
       if (parsed.cor) {
         app.aiFxRecipe = { fx: parsed.fx || '', cor: parsed.cor, cor2: '#ff9d3b', velocidade: 1.35, intensidade: 1.1 };
       }
+      if (parsed.narracao && el('ttsText')) el('ttsText').value = parsed.narracao;
+      if (parsed.flow_prompt && el('flowPromptBox')) el('flowPromptBox').value = parsed.flow_prompt;
       el('postCopy').value = `${parsed.legenda}\n\n👉 *${el('txtMain').value}*\n🔗 Acesse direto: ${url}`;
       window.saveSnap(); window.upd();
       if (!app.playing) window.togglePlay();
       setMsg('✅ Chefe de Projetos Gemini gerou variação única de título, FX e legenda!');
     } catch (err) {
-      setMsg('⚠️ Falha na chave Gemini (verifique em 🔑 API Gemini). Usando modo local.');
+      const detail = err && err.message ? ` (${err.message.slice(0, 75)})` : '';
+      setMsg(`⚠️ Falha na chave Gemini${detail}. Usando modo local.`);
     } finally {
       btn.disabled = false; btn.textContent = '🧠 Chefe IA';
     }
   };
 
+
+  async function callGeminiText(promptText) {
+    const key = (app.apiKey || '').trim();
+    if (!key) throw new Error('NO_KEY');
+    const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+    const isNewFmt = key.startsWith('AQ.');
+    let lastErr = '';
+    for (const mdl of models) {
+      const baseUrl = `https://generativelanguage.googleapis.com/v1beta/models/${mdl}:generateContent`;
+      const attempts = isNewFmt
+        ? [
+            { url: baseUrl, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key } },
+            { url: `${baseUrl}?key=${encodeURIComponent(key)}`, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key } }
+          ]
+        : [
+            { url: `${baseUrl}?key=${encodeURIComponent(key)}`, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key } }
+          ];
+      for (const att of attempts) {
+        try {
+          const res = await fetch(att.url, {
+            method: 'POST',
+            headers: att.headers,
+            body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
+          });
+          const data = await res.json();
+          if (res.ok) {
+            const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            if (raw) return raw;
+          } else {
+            lastErr = (data && data.error && data.error.message) ? `${res.status}: ${data.error.message}` : `HTTP ${res.status}`;
+          }
+        } catch (netErr) {
+          lastErr = netErr && netErr.message ? netErr.message : 'Rede/CORS';
+        }
+      }
+    }
+    throw new Error(lastErr || 'Falha na API Gemini');
+  }
 
   window.aiPromptFxRun = async function() {
     const promptTxt = el('fxPrompt').value.trim();
@@ -1803,13 +2016,7 @@ Pedido do usuário: ${topic || el('txtMain').value}`;
       const q = `Converta o pedido visual abaixo em uma receita JSON leve para Canvas 2D (sem markdown):
 {"fx":"palavras-chave entre: laser, brasas, radar, glitch, chuva, relampago, equalizador, holofote","cor":"#hex","cor2":"#hex","velocidade":1.3,"intensidade":1.1,"anim":"none|typewriter|pulse|slide|glitch"}
 Pedido: ${promptTxt}`;
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${encodeURIComponent(app.apiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: q }] }] })
-      });
-      const data = await res.json();
-      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const raw = await callGeminiText(q);
       const rec = JSON.parse(raw.replace(/```json|```/g, '').trim());
       app.aiFxRecipe = rec;
       if (rec.anim && el('txtAnim')) el('txtAnim').value = rec.anim;
@@ -1818,7 +2025,8 @@ Pedido: ${promptTxt}`;
       setMsg('✨ Receita IA aplicada em tempo real! (Super leve)');
     } catch (e) {
       window.upd();
-      setMsg('⚠️ Erro na API; aplicado interpretador local.');
+      const detail = e && e.message ? ` (${e.message.slice(0, 65)})` : '';
+      setMsg(`⚠️ Erro na API${detail}; aplicado interpretador local.`);
     } finally {
       btn.disabled = false; btn.textContent = '✨ IA FX';
     }
@@ -2007,6 +2215,17 @@ Pedido: ${promptTxt}`;
     const dur = Math.min(10, Math.max(1, +el('vidDur').value || 4));
     const mime = pickVidMime();
     const stream = cv.captureStream(30);
+    let recAudioEl = null;
+    if (app.ttsAudioUrl) {
+      try {
+        recAudioEl = new Audio(app.ttsAudioUrl);
+        recAudioEl.crossOrigin = 'anonymous';
+        const capStream = recAudioEl.captureStream ? recAudioEl.captureStream() : (recAudioEl.mozCaptureStream ? recAudioEl.mozCaptureStream() : null);
+        if (capStream && capStream.getAudioTracks().length) {
+          capStream.getAudioTracks().forEach(t => stream.addTrack(t));
+        }
+      } catch (ae) {}
+    }
     const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 6000000 } : { videoBitsPerSecond: 6000000 });
     const chunks = [];
 
@@ -2033,6 +2252,7 @@ Pedido: ${promptTxt}`;
     };
 
     rec.start(1000);
+    if (recAudioEl) { try { recAudioEl.currentTime = 0; recAudioEl.play(); } catch (ae) {} }
     const t0 = performance.now();
     (function step() {
       const elp = (performance.now() - t0) / 1000;
@@ -2041,7 +2261,10 @@ Pedido: ${promptTxt}`;
       el('recTm').textContent = `00:${pad2(sec)}`;
       setMsg(`🔴 Gravando HD (6 Mbps)... ${Math.min(dur, Math.ceil(elp))}/${dur}s`);
       if (elp < dur) requestAnimationFrame(step);
-      else rec.stop();
+      else {
+        if (recAudioEl) { try { recAudioEl.pause(); } catch (ae) {} }
+        rec.stop();
+      }
     })();
   };
 
@@ -2200,6 +2423,724 @@ Pedido: ${promptTxt}`;
       }
     }
   }
+
+
+  // ===== CONTADOR DIÁRIO DE IMAGENS IA (PARA CONTROLE DA COTA GRATUITA) =====
+  function getTodayKey() {
+    return 'hb_img_quota_' + new Date().toISOString().slice(0, 10);
+  }
+  function updateImgQuotaBadge(inc) {
+    const k = getTodayKey();
+    let count = parseInt(localStorage.getItem(k) || '0', 10) || 0;
+    if (inc) {
+      count += 1;
+      try { localStorage.setItem(k, String(count)); } catch (e) {}
+    }
+    const b = el('imgQuotaBadge');
+    if (b) {
+      b.textContent = `🎨 ${count}/50 hoje`;
+      b.style.color = count >= 50 ? '#ff9d3b' : 'var(--g)';
+    }
+    return count;
+  }
+  updateImgQuotaBadge(0);
+
+  // ===== GERADOR DE IMAGEM IA DIRETO NO PALCO (CHAVE GRATUITA GEMINI / IMAGEN) =====
+  window.aiGenImageRun = async function() {
+    const promptTxt = (el('aiImgPrompt').value || '').trim();
+    if (!promptTxt) return setMsg('Digite a cena que deseja criar (ex: estúdio cyberpunk escuro com chuva neon).');
+    const key = (app.apiKey || '').trim();
+    if (!key) {
+      el('apiBox').classList.add('open');
+      return setMsg('🔑 Cole sua Chave API Gemini primeiro para gerar imagens direto no palco.');
+    }
+    const btn = el('btnAiImg');
+    btn.disabled = true; btn.textContent = '⏳ Gerando...';
+    setMsg('🎨 Gerando imagem IA no palco...');
+
+    const fullPrompt = `${promptTxt}, dark moody cyberpunk tactical aesthetic, dramatic rim lighting, ultra detailed, cinematic composition, aspect ratio ${app.fmt}`;
+    const hdrs = { 'Content-Type': 'application/json', 'x-goog-api-key': key };
+    const isNewFmt = key.startsWith('AQ.');
+    const mkUrl = (path) => isNewFmt
+      ? `https://generativelanguage.googleapis.com/v1beta/${path}`
+      : `https://generativelanguage.googleapis.com/v1beta/${path}?key=${encodeURIComponent(key)}`;
+
+    try {
+      let b64Data = null, mimeType = 'image/png', lastErr = '';
+
+      for (const imgMdl of ['gemini-2.5-flash-image', 'gemini-2.0-flash-exp-image-generation']) {
+        if (b64Data) break;
+        try {
+          const res = await fetch(mkUrl(`models/${imgMdl}:generateContent`), {
+            method: 'POST',
+            headers: hdrs,
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: fullPrompt }] }],
+              generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
+            })
+          });
+          const data = await res.json();
+          if (res.ok) {
+            const parts = data?.candidates?.[0]?.content?.parts || [];
+            const imgPart = parts.find(p => p.inlineData && p.inlineData.data);
+            if (imgPart) {
+              b64Data = imgPart.inlineData.data;
+              mimeType = imgPart.inlineData.mimeType || 'image/png';
+            }
+          } else {
+            lastErr = data?.error?.message || `HTTP ${res.status}`;
+          }
+        } catch (e1) { lastErr = e1.message || 'Erro rede'; }
+      }
+
+      if (!b64Data) {
+        try {
+          const res2 = await fetch(mkUrl('models/imagen-3.0-generate-002:predict'), {
+            method: 'POST',
+            headers: hdrs,
+            body: JSON.stringify({
+              instances: [{ prompt: fullPrompt }],
+              parameters: { sampleCount: 1, aspectRatio: app.fmt }
+            })
+          });
+          const data2 = await res2.json();
+          if (res2.ok && data2?.predictions?.[0]?.bytesBase64Encoded) {
+            b64Data = data2.predictions[0].bytesBase64Encoded;
+            mimeType = data2.predictions[0].mimeType || 'image/png';
+          } else if (!res2.ok) {
+            lastErr = data2?.error?.message || lastErr;
+          }
+        } catch (e2) {}
+      }
+
+      if (!b64Data) throw new Error(lastErr || 'Cota de imagem indisponível nesta chave');
+
+      const dataUrl = `data:${mimeType};base64,${b64Data}`;
+      app.rawAiImgUrl = dataUrl;
+      if (el('btnDlRawImg')) el('btnDlRawImg').style.display = 'inline-block';
+
+      const im = new Image();
+      im.onload = () => {
+        app.vid = null;
+        app.img = im;
+        window.saveSnap();
+        window.upd();
+        if (!app.playing) window.togglePlay();
+        const used = updateImgQuotaBadge(1);
+        setMsg(`✅ Imagem IA aplicada no palco! (${used}/50 hoje). Use "⬇" ao lado para baixar limpa.`);
+      };
+      im.src = dataUrl;
+    } catch (err) {
+      setMsg(`⚠️ Imagem IA: ${err.message.slice(0, 85)}. Dica: use a Ponte Google Flow abaixo!`);
+    } finally {
+      btn.disabled = false; btn.textContent = '🎨 Gerar IA';
+    }
+  };
+
+  window.downloadRawAiImg = function() {
+    if (!app.rawAiImgUrl) return;
+    const a = document.createElement('a');
+    a.href = app.rawAiImgUrl;
+    a.download = makeFileName('png');
+    a.click();
+    setMsg('📥 Imagem limpa gerada pela IA baixada!');
+  };
+
+  // ===== GERADOR DE NARRAÇÃO / VOZ IA (TTS GEMINI GRATUITO) =====
+  function pcm16ToWavBlob(b64Pcm, sampleRate) {
+    const bin = atob(b64Pcm);
+    const len = bin.length;
+    const buf = new ArrayBuffer(44 + len);
+    const view = new DataView(buf);
+    const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + len, true);
+    view.setUint32(8, 'WAVE');
+    view.setUint32(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, len, true);
+    const bytes = new Uint8Array(buf, 44);
+    for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([buf], { type: 'audio/wav' });
+  }
+
+  window.aiGenVoiceRun = async function() {
+    const txt = (el('ttsText').value || '').trim();
+    if (!txt) return setMsg('Digite a frase de narração no campo de Voz IA.');
+    const key = (app.apiKey || '').trim();
+    if (!key) {
+      el('apiBox').classList.add('open');
+      return setMsg('🔑 Cole sua Chave API Gemini primeiro para gerar narração.');
+    }
+    const voiceName = el('ttsVoice') ? el('ttsVoice').value : 'Charon';
+    const btn = el('btnTts');
+    btn.disabled = true; btn.textContent = '⏳...';
+    setMsg('🎙️ Sintetizando narração IA...');
+
+    const hdrs = { 'Content-Type': 'application/json', 'x-goog-api-key': key };
+    const isNewFmt = key.startsWith('AQ.');
+    const url = isNewFmt
+      ? 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent'
+      : `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(key)}`;
+
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: hdrs,
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `Narre em português do Brasil com tom firme, grave e cinematográfico: ${txt}` }] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } }
+          }
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+      const part = (data?.candidates?.[0]?.content?.parts || []).find(p => p.inlineData && p.inlineData.data);
+      if (!part) throw new Error('Áudio não retornado');
+
+      const mime = part.inlineData.mimeType || '';
+      let audioBlob;
+      if (mime.includes('wav') || mime.includes('mp3') || mime.includes('ogg')) {
+        const bin = atob(part.inlineData.data);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        audioBlob = new Blob([arr], { type: mime });
+      } else {
+        audioBlob = pcm16ToWavBlob(part.inlineData.data, 24000);
+      }
+
+      if (app.ttsAudioUrl) URL.revokeObjectURL(app.ttsAudioUrl);
+      app.ttsAudioUrl = URL.createObjectURL(audioBlob);
+      app.ttsAudioEl = new Audio(app.ttsAudioUrl);
+      el('btnTtsPlay').style.display = 'inline-block';
+      el('btnTtsClear').style.display = 'inline-block';
+      el('ttsStatus').innerHTML = `<span style="color:var(--g)">✅ Narração pronta (${voiceName})! Será gravada junto ao clicar em 🎬 Vídeo.</span>`;
+      window.playTtsPreview();
+      setMsg('✅ Narração IA gerada! Clique em 🎬 Vídeo para exportar com voz.');
+    } catch (err) {
+      setMsg(`⚠️ Voz API: ${err.message.slice(0, 75)}.`);
+    } finally {
+      btn.disabled = false; btn.textContent = '🔊 Voz';
+    }
+  };
+
+  window.playTtsPreview = function() {
+    if (!app.ttsAudioEl) return;
+    app.ttsAudioEl.currentTime = 0;
+    app.ttsAudioEl.play().catch(() => {});
+  };
+
+  window.clearTtsAudio = function() {
+    if (app.ttsAudioEl) { try { app.ttsAudioEl.pause(); } catch (e) {} }
+    if (app.ttsAudioUrl) URL.revokeObjectURL(app.ttsAudioUrl);
+    app.ttsAudioUrl = ''; app.ttsAudioEl = null;
+    el('btnTtsPlay').style.display = 'none';
+    el('btnTtsClear').style.display = 'none';
+    el('ttsStatus').textContent = 'Sem narração acoplada (vídeo mudo ou som original).';
+    setMsg('Narração removida.');
+  };
+
+  // ===== PONTE GOOGLE FLOW (PARA VÍDEO CINEMA PESADO COM SEUS 1.050 CRÉDITOS PRO) =====
+  window.buildFlowPromptRun = async function() {
+    const topic = (el('aiTopic').value || el('aiImgPrompt').value || el('txtMain').value || '').trim();
+    const speech = (el('ttsText').value || '').trim();
+    const btn = el('btnFlowGen');
+    btn.disabled = true; btn.textContent = '⏳...';
+
+    const ratioTxt = app.fmt === '9:16' ? 'vertical 9:16 portrait' : (app.fmt === '1:1' ? '1:1 square' : 'cinematic 16:9 widescreen');
+    const localTemplate = `Cinematic ${ratioTxt} shot, dark cyberpunk tactical atmosphere with subtle neon cyan and warm amber rim lighting, high contrast 35mm film grain, smooth slow dolly camera movement: ${topic}.${speech ? ` Character speaks firmly in Brazilian Portuguese: "${speech}"` : ''}`;
+
+    if (!app.apiKey) {
+      el('flowPromptBox').value = localTemplate;
+      btn.disabled = false; btn.textContent = '✨ Gerar Prompt';
+      return setMsg('🎬 Prompt técnico para Google Flow montado! Clique em "🚀 Abrir Flow".');
+    }
+
+    try {
+      const q = `Atue como Diretor de Fotografia para Google Flow (Veo 3). Transforme esta ideia em UM prompt técnico perfeito em inglês para gerar vídeo cinematográfico (${ratioTxt}, 8 segundos, iluminação dramática, movimento de câmera fluido), mantendo qualquer fala/diálogo em português do Brasil entre aspas. Responda APENAS o texto final do prompt, sem explicações.
+Ideia: ${topic}
+Fala desejada: ${speech || 'nenhuma'}`;
+      const raw = await callGeminiText(q);
+      el('flowPromptBox').value = raw.replace(/```/g, '').trim();
+      setMsg('🎬 Prompt Cinema Veo gerado! Clique em "🚀 Abrir Flow" e cole lá.');
+    } catch (e) {
+      el('flowPromptBox').value = localTemplate;
+      setMsg('🎬 Prompt base gerado para o Google Flow!');
+    } finally {
+      btn.disabled = false; btn.textContent = '✨ Gerar Prompt';
+    }
+  };
+
+  window.copyAndOpenFlow = async function() {
+    let txt = (el('flowPromptBox').value || '').trim();
+    if (!txt) {
+      await window.buildFlowPromptRun();
+      txt = (el('flowPromptBox').value || '').trim();
+    }
+    try { await navigator.clipboard.writeText(txt); } catch (e) {}
+    window.open('https://labs.google/fx/tools/flow', '_blank', 'noopener');
+    setMsg('🚀 Prompt copiado! Cole no Google Flow (1.050 créditos), baixe o .mp4 e arraste aqui para o palco.');
+  };
+
+    
+  // ===== PORTAL FLOW BRUTO (v2.0 UNIFICADO + 15 TB DRIVE + TRANSMISSÃO TELÃO) =====
+  const DEFAULT_PORTAL_ITEMS = [
+  {
+    "id": "flow_tavola_01",
+    "title": "TÁVOLA_set. 26 - 02:46",
+    "date": "26 set 2026 · 02:46",
+    "category": "Cenas",
+    "model": "Veo / Omni",
+    "flowUrl": "https://flow.google.com/project/19fa9ed8-e07c-46f7-9286-1d081ac01261",
+    "mediaUrl": "",
+    "coverUrl": "",
+    "prompt": "Sala de comando holográfica escura com monitores curvos e figura holográfica central em neon azul e laranja, estética cyberpunk tática BRUTE_MAN.",
+    "notes": "Cole o link do Google Drive (15 TB) em Mídia ou Capa para exibir direto no telão."
+  },
+  {
+    "id": "flow_bruto_02",
+    "title": "BRUTO_FORJA_set. 16 - 04:58",
+    "date": "16 set 2026 · 04:58",
+    "category": "Personagens",
+    "model": "Nano Banana 2.1",
+    "flowUrl": "https://flow.google.com/project/d60fa915-9f11-4283-9e1e-11388b9e0045",
+    "mediaUrl": "",
+    "coverUrl": "",
+    "prompt": "Retrato cinematográfico de Bruto (cicatriz vertical sobre o olho esquerdo cego nublado), jaqueta escura pesada, faíscas de forja e fumaça ao fundo, iluminação dramática 35mm.",
+    "notes": "Personagem canônico BRUTE_MAN."
+  },
+  {
+    "id": "flow_nov21_03",
+    "title": "PROJETO_nov. 21 - 16:42",
+    "date": "21 nov 2026 · 16:42",
+    "category": "Cenas",
+    "model": "Google Flow",
+    "flowUrl": "https://flow.google.com/project/d27550b9-70e0-4bdd-acac-908b3c5df76c",
+    "mediaUrl": "",
+    "coverUrl": "",
+    "prompt": "Cena gerada no Google Flow — vincule o link do Google Drive para reprodução instantânea.",
+    "notes": ""
+  },
+  {
+    "id": "flow_nov16_04",
+    "title": "COMANDO_nov. 16 - 23:44",
+    "date": "16 nov 2026 · 23:44",
+    "category": "Cenas",
+    "model": "Omni 1.1 Flash",
+    "flowUrl": "https://flow.google.com/project/bf4a6cdd-4f94-4346-9816-6b94331b89a5",
+    "mediaUrl": "",
+    "coverUrl": "",
+    "prompt": "Operação tática noturna na sala de controle BRUTE_MAN com painéis de dados flutuantes e iluminação fria de alto contraste.",
+    "notes": ""
+  },
+  {
+    "id": "flow_nov09_05",
+    "title": "BRUTO_NOIR_nov. 09 - 02:49",
+    "date": "09 nov 2026 · 02:49",
+    "category": "Personagens",
+    "model": "Nano Banana 2.1",
+    "flowUrl": "https://flow.google.com/project/f28fc776-848b-4c10-9f13-6c2678cee53f",
+    "mediaUrl": "",
+    "coverUrl": "",
+    "prompt": "Close cinematográfico de Bruto mantendo o olho esquerdo cego com cicatriz, atmosfera noir cyberpunk escura com reflexos neon.",
+    "notes": ""
+  },
+  {
+    "id": "flow_bicicletas_06",
+    "title": "BICICLETAS_out. 30 - 05:40",
+    "date": "30 out 2026 · 05:40",
+    "category": "Vídeos",
+    "model": "Veo Flow",
+    "flowUrl": "https://flow.google.com/project/4478cb84-8f4b-4a7f-a91b-c9b6b83b2ce5",
+    "mediaUrl": "",
+    "coverUrl": "",
+    "prompt": "Comercial dinâmico de bicicletas aro infantil rosa com movimento de câmera suave e iluminação natural nítida.",
+    "notes": "Oferta comercial."
+  },
+  {
+    "id": "flow_mariamorena_07",
+    "title": "MARIA_MORENA_set. 25 - 01:30",
+    "date": "25 set 2026 · 01:30",
+    "category": "Vídeos",
+    "model": "Veo Flow",
+    "flowUrl": "https://flow.google.com/project/718fa470-9d80-40b6-996c-1b6901567590",
+    "mediaUrl": "",
+    "coverUrl": "",
+    "prompt": "Comercial de luxo para Maria Morena Studio Hair destacando o frasco ERIK KENED Professional Infusion Oil em balcão sofisticado com iluminação dourada.",
+    "notes": "Comercial @mariamorenastudiohair."
+  },
+  {
+    "id": "flow_fluxos_08",
+    "title": "FLUXOS_out. 01 - 03:03",
+    "date": "01 out 2026 · 03:03",
+    "category": "Vídeos",
+    "model": "Omni 1.1 Flash",
+    "flowUrl": "https://flow.google.com/project/e9155616-278d-4fc4-8358-31e1e56d660a",
+    "mediaUrl": "",
+    "coverUrl": "",
+    "prompt": "Diagrama holográfico 3D de arquitetura de dados (INPUT TEXT PROMPT -> USER INTERFACE -> LOCALSTORAGE API KEY) com circuitos neon vermelho e ciano em ambiente dark.",
+    "notes": "Link compartilhado ativo no Flow."
+  },
+  {
+    "id": "flow_curriculo_09",
+    "title": "CURRICULO_out. 19 - 09:32",
+    "date": "19 out 2026 · 09:32",
+    "category": "Imagens",
+    "model": "Nano Banana 2.1",
+    "flowUrl": "https://flow.google.com/project/96770347-3c7e-47e4-8a6f-a14ccc246fac",
+    "mediaUrl": "",
+    "coverUrl": "",
+    "prompt": "Brute Man Studio — Central de operações táticas, hologramas BRUTE_MAN HUD, revista digital viva e storyboards de trio lendário.",
+    "notes": ""
+  },
+  {
+    "id": "flow_bruto_akira_10",
+    "title": "BRUTO_AKIRA_02_set. 16 - 00:14",
+    "date": "16 set 2026 · 00:14",
+    "category": "Personagens",
+    "model": "Omni 1.1 Flash",
+    "flowUrl": "https://flow.google.com/project/506c2d90-55e6-42b8-9e9d-6e2f514ec5a7",
+    "mediaUrl": "",
+    "coverUrl": "",
+    "prompt": "Bruto e Akira lado a lado diante de mesa tática holográfica em sala de operações escura, estética cyberpunk noir.",
+    "notes": ""
+  },
+  {
+    "id": "flow_akira_bruto_11",
+    "title": "AKIRA e BRUTO - set. 15 - 02:28",
+    "date": "15 set 2026 · 02:28",
+    "category": "Cenas",
+    "model": "Veo Flow",
+    "flowUrl": "https://flow.google.com/project/c967a877-1c5e-462c-8c2e-c3c5f420de72",
+    "mediaUrl": "",
+    "coverUrl": "",
+    "prompt": "Cena cinematográfica com Akira e Bruto em missão noturna cyberpunk sob chuva e luzes neon refletidas.",
+    "notes": ""
+  }
+];
+  let portalItems = [];
+  let portalCat = 'ALL';
+  let editingPortalId = null;
+
+  function extractDriveId(u) {
+    u = String(u || '').trim();
+    let m = u.match(/\/file\/d\/([a-zA-Z0-9_-]{15,})/);
+    if (m) return m[1];
+    m = u.match(/[?&]id=([a-zA-Z0-9_-]{15,})/);
+    if (m) return m[1];
+    return '';
+  }
+
+  function resolvePortalThumb(item) {
+    const raw = (item.coverUrl || item.mediaUrl || '').trim();
+    if (!raw) return '';
+    const gid = extractDriveId(raw);
+    if (gid) return `https://drive.google.com/thumbnail?id=${gid}&sz=w1000`;
+    const yt = raw.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+    if (yt) return `https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg`;
+    return raw;
+  }
+
+  function resolvePortalEmbed(url) {
+    const u = String(url || '').trim();
+    if (!u) return { kind: 'none', src: '' };
+    const gid = extractDriveId(u);
+    if (gid) {
+      return { kind: 'iframe', src: `https://drive.google.com/file/d/${gid}/preview?rm=minimal` };
+    }
+    const yt = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+    if (yt) {
+      return { kind: 'iframe', src: `https://www.youtube.com/embed/${yt[1]}?autoplay=1&mute=1` };
+    }
+    if (/\.(mp4|webm|ogg)($|\?)/i.test(u)) {
+      return { kind: 'video', src: u };
+    }
+    return { kind: 'image', src: u };
+  }
+
+  window.setStudioVer = function(v) {
+    const isV2 = (v === 'v2');
+    document.body.classList.toggle('mode-portal', isV2);
+    if (el('btnVer1')) el('btnVer1').className = isV2 ? '' : 'act';
+    if (el('btnVer2')) el('btnVer2').className = isV2 ? 'act-flow' : '';
+    if (isV2) {
+      window.renderPortalGrid();
+      setMsg('🎬 Portal Flow Bruto (v2.0) ativo — clique em "📺 TV" para transmitir no telão!');
+    } else {
+      setMsg('⚡ HB Studio v1.0 Clássico ativo.');
+    }
+  };
+
+  window.setPortalCat = function(cat, btnEl) {
+    portalCat = cat;
+    document.querySelectorAll('.pf-nav-btn').forEach(b => b.classList.remove('act'));
+    if (btnEl) btnEl.classList.add('act');
+    window.renderPortalGrid();
+  };
+
+  function savePortalLocal() {
+    try { localStorage.setItem('hb_portal_flow_items', JSON.stringify(portalItems)); } catch (e) {}
+  }
+
+  async function initPortalData() {
+    let loaded = null;
+    try {
+      const local = localStorage.getItem('hb_portal_flow_items');
+      if (local) {
+        const arr = JSON.parse(local);
+        if (Array.isArray(arr) && arr.length) loaded = arr;
+      }
+    } catch (e) {}
+    if (!loaded) {
+      try {
+        const r = await fetch('../studiodata/portal_flow_bruto.json?v=' + Date.now(), { cache: 'no-store' });
+        if (r.ok) {
+          const arr = await r.json();
+          if (Array.isArray(arr) && arr.length) loaded = arr;
+        }
+      } catch (e) {}
+    }
+    portalItems = loaded || JSON.parse(JSON.stringify(DEFAULT_PORTAL_ITEMS));
+    window.renderPortalGrid();
+  }
+
+  window.renderPortalGrid = function() {
+    const grid = el('pfGrid');
+    if (!grid) return;
+    const q = (el('pfSearch') ? el('pfSearch').value : '').trim().toLowerCase();
+    const list = portalItems.filter(it => {
+      if (portalCat !== 'ALL' && (it.category || '') !== portalCat) return false;
+      if (q) {
+        const hay = `${it.title||''} ${it.prompt||''} ${it.model||''} ${it.category||''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    if (el('pfCountBadge')) el('pfCountBadge').textContent = `${list.length} projeto(s)`;
+
+    const newCardHtml = `<div class="pf-new-card" onclick="openNewPortalModal()">
+      <div style="width:42px;height:42px;border-radius:12px;background:rgba(0,240,255,.15);color:#00f0ff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700">+</div>
+      <div style="font:700 13px 'Inter',sans-serif">Novo Projeto</div>
+      <div style="font-size:10px;color:#8e918f;text-align:center;max-width:190px">Vincular mídia do Google Drive (15 TB) ou cena Nano Banana</div>
+    </div>`;
+
+    const cardsHtml = list.map(it => {
+      const thumb = resolvePortalThumb(it);
+      const hasMedia = !!(it.mediaUrl || '').trim();
+      const thumbHtml = thumb
+        ? `<img src="${thumb}" alt="${(it.title||'').replace(/"/g,'')}" loading="lazy">`
+        : `<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#6e7681;font:700 11px 'JetBrains Mono',monospace;padding:12px;text-align:center">
+            <span style="font-size:22px;margin-bottom:4px">🎬</span>
+            <span>${hasMedia ? 'MÍDIA VINCULADA' : 'SEM LINK DRIVE AINDA'}</span>
+          </div>`;
+      return `<article class="pf-card">
+        <div class="pf-thumb" onclick="openPortalItemModal('${it.id}')" title="Abrir detalhes, editar ou vincular link do Drive">
+          ${thumbHtml}
+          <span class="pf-badge">${it.model || 'FLOW'}</span>
+          <span class="pf-cat">${it.category || 'Cenas'}</span>
+        </div>
+        <div class="pf-body">
+          <div class="pf-title" title="${(it.title||'').replace(/"/g,'')}">${it.title || 'Sem título'}</div>
+          <div class="pf-meta">${it.date || ''} ${hasMedia ? '· ☁️ Drive/Link OK' : '· ⚠️ Vincular Drive'}</div>
+          <div class="pf-prompt">${it.prompt || ''}</div>
+          <div class="pf-actions">
+            <button type="button" class="cast" onclick="castPortalItemById('${it.id}')" title="Transmitir esta arte/vídeo no Telão da BRUTE_MAN TV">📺 TV</button>
+            <button type="button" class="remix" onclick="remixPortalItemById('${it.id}')" title="Carregar no Palco v1.0 para editar e postar">⚡ Palco</button>
+            ${it.flowUrl ? `<a href="${it.flowUrl}" target="_blank" rel="noopener" title="Abrir projeto original no Google Flow">Flow ↗</a>` : ''}
+          </div>
+        </div>
+      </article>`;
+    }).join('');
+
+    grid.innerHTML = newCardHtml + cardsHtml;
+  };
+
+  window.castPortalItemById = function(id) {
+    const it = portalItems.find(x => x.id === id);
+    if (!it) return;
+    const url = (it.mediaUrl || it.coverUrl || '').trim();
+    if (!url) {
+      window.openPortalItemModal(id);
+      return setMsg('⚠️ Cole primeiro o link do Google Drive (imagem ou vídeo) deste card para transmitir no telão!');
+    }
+    const payload = {
+      type: 'HB_PORTAL_CAST',
+      url,
+      title: it.title || 'PORTAL FLOW BRUTO',
+      desc: it.prompt || '',
+      capa: resolvePortalThumb(it),
+      minimizeStudio: true
+    };
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage(payload, '*');
+      setMsg(`📺 Transmitindo "${it.title}" direto no Telão da BRUTE_MAN TV!`);
+    } else {
+      window.open(url, '_blank', 'noopener');
+      setMsg('📺 Mídia aberta em nova aba (abra o estúdio dentro da TV para jogar direto no telão).');
+    }
+  };
+
+  window.remixPortalItemById = function(id) {
+    const it = portalItems.find(x => x.id === id);
+    if (!it) return;
+    el('txtMain').value = (it.title || 'BRUTE_MAN TV').replace(/_(set|out|nov|dez)\..*/i, '').toUpperCase();
+    if (it.prompt) el('aiImgPrompt').value = it.prompt;
+    if (it.flowUrl && el('flowPromptBox')) el('flowPromptBox').value = it.prompt || '';
+    const thumb = resolvePortalThumb(it);
+    if (thumb) {
+      const im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.onload = () => { app.vid = null; app.img = im; window.saveSnap(); window.upd(); };
+      im.src = thumb;
+    }
+    window.setStudioVer('v1');
+    setMsg(`⚡ Projeto "${it.title}" carregado no Palco v1.0!`);
+  };
+
+  window.openPortalItemModal = function(id) {
+    const it = portalItems.find(x => x.id === id);
+    if (!it) return;
+    editingPortalId = id;
+    el('pfModalHeader').textContent = `🎬 ${it.title}`;
+    el('pfEdTitle').value = it.title || '';
+    el('pfEdCat').value = it.category || 'Cenas';
+    el('pfEdModel').value = it.model || 'Google Flow';
+    el('pfEdMedia').value = it.mediaUrl || '';
+    el('pfEdFlow').value = it.flowUrl || '';
+    el('pfEdPrompt').value = it.prompt || '';
+    el('pfBtnDel').style.display = 'inline-block';
+
+    const emb = resolvePortalEmbed(it.mediaUrl || it.coverUrl);
+    const box = el('pfModalPreview');
+    if (emb.kind === 'iframe') {
+      box.innerHTML = `<iframe src="${emb.src}" style="width:100%;height:100%;border:0" allow="autoplay; fullscreen"></iframe>`;
+    } else if (emb.kind === 'video') {
+      box.innerHTML = `<video src="${emb.src}" controls autoplay loop muted playsinline style="width:100%;height:100%;object-fit:contain"></video>`;
+    } else if (emb.kind === 'image') {
+      box.innerHTML = `<img src="${emb.src}" style="width:100%;height:100%;object-fit:contain">`;
+    } else {
+      box.innerHTML = `<div style="text-align:center;padding:20px;color:#8e918f;font-size:12px">Cole abaixo o link de compartilhamento do seu <b>Google Drive (15 TB)</b> ou <b>YouTube</b> para visualizar e transmitir no telão.</div>`;
+    }
+    el('pfModalBg').classList.add('open');
+  };
+
+  window.openNewPortalModal = function() {
+    editingPortalId = null;
+    el('pfModalHeader').textContent = '✨ NOVO PROJETO NO PORTAL FLOW';
+    el('pfEdTitle').value = '';
+    el('pfEdCat').value = 'Cenas';
+    el('pfEdModel').value = 'Nano Banana / Veo';
+    el('pfEdMedia').value = '';
+    el('pfEdFlow').value = '';
+    el('pfEdPrompt').value = el('aiImgPrompt') ? el('aiImgPrompt').value : '';
+    el('pfBtnDel').style.display = 'none';
+    el('pfModalPreview').innerHTML = `<div style="text-align:center;padding:20px;color:#8e918f;font-size:12px">Cole o link da sua arte/vídeo no <b>Google Drive (15 TB)</b> e clique em <b>Salvar no Portal</b>.</div>`;
+    el('pfModalBg').classList.add('open');
+  };
+
+  window.closePortalModal = function() {
+    el('pfModalBg').classList.remove('open');
+    el('pfModalPreview').innerHTML = '';
+  };
+
+  window.savePortalItemModal = function() {
+    const title = (el('pfEdTitle').value || '').trim() || 'ARTE_BRUTE_' + new Date().toLocaleDateString('pt-BR');
+    const obj = {
+      id: editingPortalId || ('pf_' + Date.now()),
+      title,
+      date: new Date().toLocaleDateString('pt-BR', { day:'2-digit', month:'short', year:'numeric' }),
+      category: el('pfEdCat').value || 'Cenas',
+      model: (el('pfEdModel').value || 'Flow').trim(),
+      mediaUrl: (el('pfEdMedia').value || '').trim(),
+      coverUrl: (el('pfEdMedia').value || '').trim(),
+      flowUrl: (el('pfEdFlow').value || '').trim(),
+      prompt: (el('pfEdPrompt').value || '').trim()
+    };
+    if (editingPortalId) {
+      const idx = portalItems.findIndex(x => x.id === editingPortalId);
+      if (idx >= 0) portalItems[idx] = { ...portalItems[idx], ...obj };
+    } else {
+      portalItems.unshift(obj);
+    }
+    savePortalLocal();
+    window.renderPortalGrid();
+    window.closePortalModal();
+    setMsg(`✅ "${title}" salvo no Portal Flow Bruto! Use "⬇ Baixar portal.json" para publicar no GitHub.`);
+  };
+
+  window.deletePortalItemModal = function() {
+    if (!editingPortalId) return;
+    portalItems = portalItems.filter(x => x.id !== editingPortalId);
+    savePortalLocal();
+    window.renderPortalGrid();
+    window.closePortalModal();
+    setMsg('🗑️ Projeto removido do catálogo.');
+  };
+
+  window.castModalItemToTv = function() {
+    if (editingPortalId) {
+      window.savePortalItemModal();
+      window.castPortalItemById(editingPortalId);
+    } else {
+      const url = (el('pfEdMedia').value || '').trim();
+      const title = (el('pfEdTitle').value || 'PORTAL FLOW BRUTO').trim();
+      window.savePortalItemModal();
+      if (url && window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'HB_PORTAL_CAST', url, title, minimizeStudio: true }, '*');
+      }
+    }
+  };
+
+  window.remixModalItemInStudio = function() {
+    const id = editingPortalId;
+    window.savePortalItemModal();
+    if (id) window.remixPortalItemById(id);
+  };
+
+  window.sendStageToPortal = function() {
+    window.setStudioVer('v2');
+    window.openNewPortalModal();
+    el('pfEdTitle').value = (el('txtMain').value || 'CENA_HB_STUDIO').trim();
+    el('pfEdPrompt').value = (el('aiImgPrompt').value || el('fxPrompt').value || '').trim();
+    el('pfEdModel').value = 'Nano Banana / HB Studio';
+    setMsg('📌 Preencha o link do Google Drive da arte baixada e salve no Portal Flow Bruto!');
+  };
+
+  window.downloadPortalJson = function() {
+    const blob = new Blob([JSON.stringify(portalItems, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'portal_flow_bruto.json';
+    a.click();
+    setMsg('📥 portal_flow_bruto.json baixado! Suba na pasta studiodata/ do GitHub.');
+  };
+
+  if (el('inPortalJson')) {
+    el('inPortalJson').onchange = async e => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      try {
+        const arr = JSON.parse(await f.text());
+        if (Array.isArray(arr)) {
+          portalItems = arr;
+          savePortalLocal();
+          window.renderPortalGrid();
+          setMsg(`📂 ${arr.length} projeto(s) carregados no Portal Flow Bruto!`);
+        }
+      } catch (err) { setMsg('⚠️ Erro ao ler portal_flow_bruto.json.'); }
+    };
+  }
+
+  initPortalData();
 
   readTvParams();
   window.buildCopy();
