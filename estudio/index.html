@@ -2980,12 +2980,24 @@ Fala desejada: ${speech || 'nenhuma'}`;
       capa: resolvePortalThumb(it),
       minimizeStudio: true
     };
+    let sent = false;
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        const bc = new BroadcastChannel('hb_brute_cast');
+        bc.postMessage(payload);
+        bc.close();
+        sent = true;
+      }
+    } catch (e) {}
     if (window.parent && window.parent !== window) {
       window.parent.postMessage(payload, '*');
+      sent = true;
+    }
+    if (sent) {
       setMsg(`📺 Transmitindo "${it.title}" direto no Telão da BRUTE_MAN TV!`);
     } else {
       window.open(url, '_blank', 'noopener');
-      setMsg('📺 Mídia aberta em nova aba (abra o estúdio dentro da TV para jogar direto no telão).');
+      setMsg('📺 Mídia aberta em nova aba.');
     }
   };
 
@@ -3000,6 +3012,11 @@ Fala desejada: ${speech || 'nenhuma'}`;
       const im = new Image();
       im.crossOrigin = 'anonymous';
       im.onload = () => { app.vid = null; app.img = im; window.saveSnap(); window.upd(); };
+      im.onerror = () => {
+        const im2 = new Image();
+        im2.onload = () => { app.vid = null; app.img = im2; window.saveSnap(); window.upd(); };
+        im2.src = thumb;
+      };
       im.src = thumb;
     }
     window.setStudioVer('v1');
@@ -3094,8 +3111,18 @@ Fala desejada: ${speech || 'nenhuma'}`;
       const url = (el('pfEdMedia').value || '').trim();
       const title = (el('pfEdTitle').value || 'PORTAL FLOW BRUTO').trim();
       window.savePortalItemModal();
-      if (url && window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'HB_PORTAL_CAST', url, title, minimizeStudio: true }, '*');
+      if (url) {
+        const payload = { type: 'HB_PORTAL_CAST', url, title, minimizeStudio: true };
+        try {
+          if (typeof BroadcastChannel !== 'undefined') {
+            const bc = new BroadcastChannel('hb_brute_cast');
+            bc.postMessage(payload);
+            bc.close();
+          }
+        } catch (e) {}
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage(payload, '*');
+        }
       }
     }
   };
