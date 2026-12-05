@@ -1,0 +1,20 @@
+{
+  "schema": "hb_10_privilegiados_index_v1",
+  "maxSlots": 10,
+  "updatedAt": "2026-12-05T19:39:00.000Z",
+  "accounts": [
+    {
+      "slot": 1,
+      "uid": "usr_bruto_master",
+      "handle": "@Brute_Man",
+      "file": "brute_man.json",
+      "email": "dhigoos@gmail.com",
+      "bio": "Comandante BRUTE_MAN TV · Arsenal IA, Flow & Cinema Cyberpunk.",
+      "avatarUrl": "",
+      "role": "admin",
+      "status": "active",
+      "updatedAt": "2026-12-05T19:39:00.000Z",
+      "publicPostsCount": 0
+    }
+  ]
+}

@@ -503,8 +503,8 @@
 
     function extractGoogleId(rawUrl) {
       const u = String(rawUrl || "").trim();
-      if (!u || !/drive\.google\.com|docs\.google\.com/i.test(u)) return "";
-      const m = u.match(/(?:drive\.google\.com|docs\.google\.com)\/(?:file|images|document|presentation|spreadsheets)\/d\/([\w-]+)/i)
+      if (!u || !/drive\.google\.com|docs\.google\.com|googleusercontent\.com/i.test(u)) return "";
+      const m = u.match(/(?:drive\.google\.com|docs\.google\.com)\/(?:file|videos|images|document|presentation|spreadsheets|u\/\d+\/file|u\/\d+\/videos)\/d\/([\w-]+)/i)
              || u.match(/[?&]id=([\w-]+)/i);
       return m ? m[1] : "";
     }
@@ -579,6 +579,15 @@
           type: 'YOUTUBE',
           cleanUrl: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=1`,
           badge: 'YOUTUBE HD'
+        };
+      }
+
+      if (/docs\.google\.com\/videos\/d\//i.test(url)) {
+        const gid = extractGoogleId(url);
+        return {
+          type: 'GOOGLE_DRIVE',
+          cleanUrl: gid ? `https://drive.google.com/file/d/${gid}/preview?rm=minimal` : url.replace(/\/(edit|view).*/, '/preview?rm=minimal'),
+          badge: 'GOOGLE VIDS / DRIVE'
         };
       }
 
