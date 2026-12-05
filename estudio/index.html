@@ -36,6 +36,32 @@
   }
   main { max-width: 1260px; margin: 0 auto; padding: 10px; display: grid; gap: 10px; grid-template-columns: 345px 1fr 345px; }
   @media (max-width: 1020px) { main { grid-template-columns: 1fr; } }
+  .mob-tabs { display: none; }
+  @media (max-width: 760px) {
+    main { padding: 6px; gap: 8px; }
+    #topBanner { height: 84px; padding: 8px 10px; }
+    .brand-plate { padding: 6px 10px; gap: 8px; }
+    .brand-plate h1 { font-size: 18px; }
+    .brand-sub { font-size: 9px; }
+    .banner-logo-wrap { width: 38px; height: 38px; }
+    canvas { max-height: 44vh; touch-action: none; }
+    .mob-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+      position: sticky; top: 4px; z-index: 20;
+      background: rgba(2, 8, 14, 0.95); padding: 5px; border-radius: 10px;
+      border: 1px solid var(--l); backdrop-filter: blur(8px);
+    }
+    .mob-tabs button {
+      padding: 8px 4px; font-size: 11px; border-radius: 7px;
+      background: rgba(255,255,255,0.04); border: 1px solid transparent;
+    }
+    .mob-tabs button.active {
+      background: var(--g); color: #030504; font-weight: 800;
+    }
+    .mob-hide { display: none !important; }
+    button, .fbtn, select, input { min-height: 38px; }
+    .mini-tag { min-height: 32px; padding: 5px 8px; font-size: 10px; }
+  }
 
   #topBanner {
     grid-column: 1 / -1; position: relative; height: 118px; border-radius: 12px; overflow: hidden;
@@ -202,7 +228,7 @@
   </div>
 
   <!-- COLUNA 1: PRESETS GITHUB, MÍDIA, LOGOTIPO HI-TECH E PROMPT FX -->
-  <section class="bx">
+  <section class="bx" id="colMidia">
     <div class="preset-bar">
       <div class="sec" style="margin-bottom:5px;border:0;padding:0">
         <span>🎛️ Presets (studiodata/estudio_presets.json)</span>
@@ -332,8 +358,14 @@
     <div id="out" style="width:100%;max-width:480px"></div>
   </section>
 
+  <nav class="mob-tabs" id="mobTabs" aria-label="Abas do Estúdio Mobile">
+    <button type="button" class="active" onclick="setMobTab('all', this)">🎛️ Tudo</button>
+    <button type="button" onclick="setMobTab('midia', this)">📁 Mídia &amp; FX</button>
+    <button type="button" onclick="setMobTab('share', this)">🚀 Texto &amp; Redes</button>
+  </nav>
+
   <!-- COLUNA 3: TEXTO, CHEFE DE PROJETOS IA (GEMINI) E DISPARO -->
-  <section class="bx">
+  <section class="bx" id="colShare">
     <h2 class="sec">4 · Texto na Tela (Arraste no Palco)</h2>
     <label class="lbl">Título Principal</label>
     <input id="txtMain" value="NO AR NA BRUTE_MAN TV" onchange="saveSnap()" oninput="upd()">
@@ -387,12 +419,28 @@
     <div class="row">
       <button type="button" class="p" onclick="copyText()">📋 Copiar Texto</button>
       <button type="button" class="g-btn" onclick="copyImageClip()">🖼️ Copiar Arte</button>
-      <button type="button" onclick="nativeShare()">🚀 Enviar</button>
     </div>
-    <div class="three" style="margin-top:5px">
-      <button type="button" onclick="socialOpen('wa')" style="font-size:11px;padding:5px">WhatsApp</button>
-      <button type="button" onclick="socialOpen('x')" style="font-size:11px;padding:5px">X / Twitter</button>
-      <button type="button" onclick="socialOpen('tg')" style="font-size:11px;padding:5px">Telegram</button>
+
+    <div style="margin-top:7px;padding:7px;border-radius:8px;border:1px solid var(--l);background:rgba(0,0,0,.45)">
+      <div style="display:flex;gap:5px;align-items:center">
+        <select id="shareMediaType" style="width:auto;font-size:11px;padding:6px;font-weight:700" title="Mídia embutida no disparo">
+          <option value="jpg">JPG Leve + Link</option>
+          <option value="png">PNG HD + Link</option>
+          <option value="vid3">Vídeo 3s + Link</option>
+        </select>
+        <button type="button" id="btnFireShare" class="p" style="flex:1;font-size:12px;padding:7px" onclick="fireShareBundle()">🚀 DISPARAR COMPARTILHAMENTO</button>
+      </div>
+      <div class="three" style="margin-top:6px">
+        <button type="button" onclick="socialOpen('wa')" style="font-size:11px;padding:5px">WhatsApp</button>
+        <button type="button" onclick="socialOpen('fb')" style="font-size:11px;padding:5px">Facebook</button>
+        <button type="button" onclick="socialOpen('ig')" style="font-size:11px;padding:5px">Instagram</button>
+        <button type="button" onclick="socialOpen('tt')" style="font-size:11px;padding:5px">TikTok</button>
+        <button type="button" onclick="socialOpen('sp')" style="font-size:11px;padding:5px">Shopee</button>
+        <button type="button" onclick="socialOpen('tg')" style="font-size:11px;padding:5px">Telegram</button>
+        <button type="button" onclick="socialOpen('x')" style="font-size:11px;padding:5px">X / Twitter</button>
+        <button type="button" onclick="socialOpen('li')" style="font-size:11px;padding:5px">LinkedIn</button>
+        <button type="button" onclick="socialOpen('pi')" style="font-size:11px;padding:5px">Pinterest</button>
+      </div>
     </div>
   </section>
 </main>
@@ -1146,16 +1194,37 @@ const el = id => document.getElementById(id);
     x.fillStyle = '#00eaff'; x.fillRect(cx - vw * 0.16, baseY + 5, vw * 0.32, 4);
   }
 
+  window.setMobTab = function(tab, btn) {
+    document.querySelectorAll('#mobTabs button').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    const c1 = el('colMidia'), c3 = el('colShare');
+    if (!c1 || !c3) return;
+    if (tab === 'all') { c1.classList.remove('mob-hide'); c3.classList.remove('mob-hide'); }
+    else if (tab === 'midia') { c1.classList.remove('mob-hide'); c3.classList.add('mob-hide'); }
+    else if (tab === 'share') { c1.classList.add('mob-hide'); c3.classList.remove('mob-hide'); }
+  };
+
+  function moveTextToPoint(clientX, clientY) {
+    const r = cv.getBoundingClientRect();
+    el('txtX').value = Math.min(90, Math.max(10, Math.round(((clientX - r.left) / r.width) * 100)));
+    el('txtY').value = Math.min(92, Math.max(10, Math.round(((clientY - r.top) / r.height) * 100)));
+    window.upd();
+  }
+
   let drag = false;
   cv.onmousedown = () => drag = true;
   window.onmouseup = () => { if (drag) { drag = false; window.saveSnap(); } };
-  cv.onmousemove = e => {
-    if (!drag) return;
-    const r = cv.getBoundingClientRect();
-    el('txtX').value = Math.min(90, Math.max(10, Math.round(((e.clientX - r.left) / r.width) * 100)));
-    el('txtY').value = Math.min(92, Math.max(10, Math.round(((e.clientY - r.top) / r.height) * 100)));
-    window.upd();
-  };
+  cv.onmousemove = e => { if (drag) moveTextToPoint(e.clientX, e.clientY); };
+
+  cv.addEventListener('touchstart', e => {
+    if (e.touches && e.touches[0]) { drag = true; moveTextToPoint(e.touches[0].clientX, e.touches[0].clientY); }
+  }, { passive: true });
+  cv.addEventListener('touchmove', e => {
+    if (!drag || !e.touches || !e.touches[0]) return;
+    e.preventDefault();
+    moveTextToPoint(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: false });
+  cv.addEventListener('touchend', () => { if (drag) { drag = false; window.saveSnap(); } });
 
   window.togglePlay = function() {
     if (app.recording) return;
@@ -1245,33 +1314,140 @@ Pedido do usuário: ${topic || el('txtMain').value}`;
     }, 'image/png');
   };
 
-  window.socialOpen = function(net) {
-    const txt = el('postCopy').value;
+  function recordQuickBlob(durSec) {
+    return new Promise(resolve => {
+      if (!window.MediaRecorder) return resolve(null);
+      if (app.playing) window.togglePlay();
+      const mime = pickVidMime();
+      const stream = cv.captureStream(30);
+      const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 4500000 } : { videoBitsPerSecond: 4500000 });
+      const chunks = [];
+      app.recording = true;
+      rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.onstop = () => {
+        app.recording = false;
+        window.upd();
+        const realMime = rec.mimeType || mime || 'video/webm';
+        const ext = realMime.includes('mp4') ? 'mp4' : 'webm';
+        resolve({ blob: new Blob(chunks, { type: realMime }), ext, mime: realMime });
+      };
+      rec.start(500);
+      const t0 = performance.now();
+      (function step() {
+        const elp = (performance.now() - t0) / 1000;
+        renderCanvas(ctx, cv.width, cv.height, elp);
+        if (elp < durSec) requestAnimationFrame(step);
+        else rec.stop();
+      })();
+    });
+  }
+
+  function canvasToBlobAsync(mime, quality) {
+    return new Promise(resolve => {
+      renderCanvas(ctx, cv.width, cv.height, 0);
+      cv.toBlob(b => resolve(b), mime, quality);
+    });
+  }
+
+  window.fireShareBundle = async function() {
+    const btn = el('btnFireShare');
+    const mode = el('shareMediaType').value;
+    const text = el('postCopy').value;
     const url = el('shareUrl').value.trim() || 'https://bruto-man.github.io/brute_man_tv/';
-    navigator.clipboard.writeText(txt).catch(() => {});
-    const encT = encodeURIComponent(txt), encU = encodeURIComponent(url);
-    const map = {
-      wa: `https://api.whatsapp.com/send?text=${encT}`,
-      x: `https://twitter.com/intent/tweet?text=${encT}`,
-      tg: `https://t.me/share/url?url=${encU}&text=${encodeURIComponent(el('txtMain').value)}`
-    };
-    window.open(map[net], '_blank', 'noopener');
-    setMsg('✅ Legenda copiada e rede aberta!');
+    const title = el('txtMain').value.trim() || 'BRUTE_MAN TV';
+
+    btn.disabled = true;
+    navigator.clipboard.writeText(text).catch(() => {});
+
+    try {
+      let file = null;
+      let blobUrl = null;
+
+      if (mode === 'vid3') {
+        setMsg('🎬 Gerando clipe rápido de 3s para embutir no compartilhamento...');
+        const vid = await recordQuickBlob(3);
+        if (vid && vid.blob) {
+          file = new File([vid.blob], makeFileName(vid.ext), { type: vid.mime });
+          blobUrl = URL.createObjectURL(vid.blob);
+        }
+      }
+
+      if (!file) {
+        const isJpg = (mode === 'jpg');
+        const mime = isJpg ? 'image/jpeg' : 'image/png';
+        const ext = isJpg ? 'jpg' : 'png';
+        const b = await canvasToBlobAsync(mime, isJpg ? 0.90 : undefined);
+        if (b) {
+          file = new File([b], makeFileName(ext), { type: mime });
+          blobUrl = URL.createObjectURL(b);
+        }
+      }
+
+      // 1. Tenta disparar mídia + texto + link juntos via API nativa do sistema
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title, text, url });
+          setMsg('✅ Disparo concluído com mídia e link embutidos!');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') { setMsg('Compartilhamento cancelado.'); return; }
+        }
+      }
+
+      // 2. Fallback inteligente para Desktop: copia arte PNG no Ctrl+V + libera download imediato + copia legenda
+      const pngBlob = await canvasToBlobAsync('image/png');
+      if (pngBlob && navigator.clipboard && window.ClipboardItem) {
+        try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]); } catch (e) {}
+      }
+      if (blobUrl && file) {
+        if (app.outUrl) URL.revokeObjectURL(app.outUrl);
+        app.outUrl = blobUrl;
+        const isVid = file.type.startsWith('video/');
+        el('out').innerHTML = isVid
+          ? `<video src="${app.outUrl}" controls autoplay loop muted playsinline></video><a class="row" href="${app.outUrl}" download="${file.name}"><button type="button" class="p">⬇ Baixar ${file.name}</button></a>`
+          : `<img src="${app.outUrl}"><a class="row" href="${app.outUrl}" download="${file.name}"><button type="button" class="g-btn">⬇ Baixar ${file.name}</button></a>`;
+      }
+      setMsg('🚀 Pacote pronto! Legenda+Link copiados, Arte no Ctrl+V e arquivo pronto abaixo.');
+    } finally {
+      btn.disabled = false;
+    }
   };
 
-  window.nativeShare = function() {
-    renderCanvas(ctx, cv.width, cv.height, 0);
-    cv.toBlob(async b => {
-      const file = new File([b], makeFileName('png'), { type: 'image/png' });
-      const text = el('postCopy').value;
-      const url = el('shareUrl').value.trim() || 'https://bruto-man.github.io/brute_man_tv/';
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: el('txtMain').value, text, url }); setMsg('✅ Compartilhado!'); return; } catch (e) {}
-      }
+  window.socialOpen = async function(net) {
+    const txt = el('postCopy').value;
+    const url = el('shareUrl').value.trim() || 'https://bruto-man.github.io/brute_man_tv/';
+    const title = el('txtMain').value.trim() || 'BRUTE_MAN TV';
+
+    // Copia texto+link e prepara a imagem na área de transferência para colar rápido no post
+    navigator.clipboard.writeText(txt).catch(() => {});
+    const pngBlob = await canvasToBlobAsync('image/png');
+    if (pngBlob && navigator.clipboard && window.ClipboardItem) {
+      try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]); } catch (e) {}
+    }
+
+    const encT = encodeURIComponent(txt);
+    const encU = encodeURIComponent(url);
+    const encTitle = encodeURIComponent(title);
+
+    const map = {
+      wa: `https://api.whatsapp.com/send?text=${encT}`,
+      fb: `https://www.facebook.com/sharer/sharer.php?u=${encU}&quote=${encT}`,
+      ig: `https://www.instagram.com/`,
+      tt: `https://www.tiktok.com/creator-center/upload?from=upload`,
+      sp: `https://affiliate.shopee.com.br/`,
+      tg: `https://t.me/share/url?url=${encU}&text=${encTitle}`,
+      x:  `https://twitter.com/intent/tweet?text=${encT}`,
+      li: `https://www.linkedin.com/sharing/share-offsite/?url=${encU}`,
+      pi: `https://pinterest.com/pin/create/button/?url=${encU}&description=${encT}`
+    };
+
+    if (['ig', 'tt', 'sp'].includes(net)) {
       window.exportPNG();
-      navigator.clipboard.writeText(text).catch(() => {});
-      setMsg('✅ PNG baixado e Legenda + Link copiados!');
-    }, 'image/png');
+      setMsg('✅ Legenda+Link copiados e PNG baixado! Cole ou suba na janela aberta.');
+    } else {
+      setMsg('✅ Legenda+Link copiados (e arte no Ctrl+V) + rede aberta!');
+    }
+    window.open(map[net], '_blank', 'noopener');
   };
 
   window.exportPNG = function() {
