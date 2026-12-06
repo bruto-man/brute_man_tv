@@ -1,7 +1,7 @@
 {
   "schema": "hb_10_privilegiados_index_v1",
   "maxSlots": 10,
-  "updatedAt": "2026-12-06T00:33:00.000Z",
+  "updatedAt": "2026-12-06T02:11:00.000Z",
   "accounts": [
     {
       "slot": 1,
@@ -13,8 +13,9 @@
       "avatarUrl": "",
       "role": "admin",
       "status": "active",
-      "updatedAt": "2026-12-05T19:39:00.000Z",
-      "publicPostsCount": 0
+      "updatedAt": "2026-12-06T02:11:00.000Z",
+      "publicPostsCount": 0,
+      "publicKeyHash": "d5152439c7dd75455cb84a4aabc4a21a58368e9b9546ce79b6a7c8512128c3bd"
     },
     {
       "slot": 2,
@@ -26,8 +27,9 @@
       "avatarUrl": "./midias/avatar_gemini_hb.png",
       "role": "architect",
       "status": "active",
-      "updatedAt": "2026-12-06T00:33:00.000Z",
-      "publicPostsCount": 1
+      "updatedAt": "2026-12-06T02:11:00.000Z",
+      "publicPostsCount": 1,
+      "publicKeyHash": "ed1fd9b3ea0a522b79f2c7ecf3bb657c72cadbc095f1ef1c5e88d7fa1b8de300"
     }
   ]
 }
