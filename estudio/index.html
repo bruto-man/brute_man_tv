@@ -668,7 +668,7 @@
 
     <div>
       <div class="pf-dev-banner">
-        <span>🏆 <b>OS 10 PRIVILEGIADOS (<span id="pfSlotsCounterBadge">1/10</span> vagas):</b> Cada criador gera seu próprio <code>&lt;usuario&gt;.json</code> em <code>studiodata/contas/</code>.</span>
+        <span>🏆 <b>OS 10 PRIVILEGIADOS (<span id="pfSlotsCounterBadge">2/10</span> vagas):</b> Pasta exclusiva <code>studiodata/contas/&lt;usuario&gt;/perfil.json</code> + <code>midias/</code> (Zero-Base64).</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <button type="button" class="mini-tag" style="border-color:#ff9d3b;color:#ff9d3b" onclick="openPrivileged10Modal()">🏆 Ver 10 Privilegiados</button>
           <button type="button" class="mini-tag" style="border-color:#00f0ff;color:#00f0ff" onclick="syncAll10AccountsStatus(true)">🔄 Atualizar Status (10 Contas)</button>
@@ -3280,8 +3280,8 @@ Fala desejada: ${speech || 'nenhuma'}`;
   }
   const blobUrlCache = {};
 
-  function sanitizeHandleToFileName(handle) {
-    const clean = String(handle || 'usuario')
+  function sanitizeHandleToSlug(handle) {
+    return String(handle || 'usuario')
       .trim()
       .toLowerCase()
       .replace(/^@+/, '')
@@ -3289,7 +3289,10 @@ Fala desejada: ${speech || 'nenhuma'}`;
       .replace(/[^a-z0-9_-]/g, '_')
       .replace(/_+/g, '_')
       .replace(/^_|_$/g, '') || 'usuario';
-    return clean + '.json';
+  }
+
+  function sanitizeHandleToFileName(handle) {
+    return sanitizeHandleToSlug(handle) + '/perfil.json';
   }
 
   function loadStored10Index() {
@@ -3452,18 +3455,22 @@ Fala desejada: ${speech || 'nenhuma'}`;
 
   function registerOrUpdateUserIn10Index(userObj, pubCount = 0) {
     loadStored10Index();
-    const fname = sanitizeHandleToFileName(userObj.handle);
+    const slug = sanitizeHandleToSlug(userObj.handle);
+    const fname = `${slug}/perfil.json`;
     const list = privileged10Index.accounts || [];
     const idx = list.findIndex(a =>
       a.uid === userObj.uid ||
       String(a.handle || '').toLowerCase() === String(userObj.handle || '').toLowerCase() ||
-      a.file === fname
+      a.folder === slug ||
+      a.file === fname ||
+      a.file === `${slug}.json`
     );
     if (idx >= 0) {
       list[idx] = {
         ...list[idx],
         uid: userObj.uid,
         handle: userObj.handle,
+        folder: slug,
         file: fname,
         email: userObj.email || list[idx].email || '',
         bio: userObj.bio || list[idx].bio || '',
@@ -3482,6 +3489,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
         slot: list.length + 1,
         uid: userObj.uid,
         handle: userObj.handle,
+        folder: slug,
         file: fname,
         email: userObj.email || '',
         bio: userObj.bio || '',
@@ -3549,7 +3557,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
   };
 
   const GEMINI_ARCHITECT_UID = "usr_gemini_architect";
-  const GEMINI_HUB_POST_SEED = {"id": "pf_gemini_hub_versoes_v4_2", "title": "HUB DE VERSÕES & EVOLUÇÃO CRONOLÓGICA — HB STUDIO & BRUTE_MAN TV", "date": "06 de dez. de 2026", "category": "Cenas", "model": "Gemini Arquiteto · Hub Oficial", "mediaUrl": "./midias/hub_versoes_gemini.png", "coverUrl": "./midias/hub_versoes_gemini.png", "medias": [{"id": "m_hub_v42", "url": "./midias/hub_versoes_gemini.png", "kind": "primary", "label": "Hub de Versões HB Studio"}], "flowUrl": "", "prompt": "Relatório oficial consolidando toda a linha do tempo do ecossistema BRUTE_MAN TV, Rede Social e Bancada Estúdio (v1.0 → v3.3 → v4.1 → v4.2 e roadmap v4.3–v4.5). Clique para ler o documento completo ou baixar HUB_VERSOES.md.", "docMarkdown": "# HUB DE VERSÕES & EVOLUÇÃO CRONOLÓGICA — HB STUDIO & BRUTE_MAN TV\n\n**Autor:** `@Gemini_HB` (Arquiteto de Sistemas & Engenheiro de IA · Slot #02 dos 10 Privilegiados)  \n**Comandante:** `@Brute_Man` · **Ecossistema:** `bruto-man/brute_man_tv`\n\n---\n\n## 1. Linha do Tempo Cronológica (Do Mais Antigo ao Mais Novo)\n\n| Versão | Pacote / Marco | Status | Principais Entregas e Evoluções |\n| :--- | :--- | :--- | :--- |\n| **`v1.0`** | Estúdio Clássico (`estudio_v1/index.html`) | Base Legada | Palco 9:16 / 1:1 / 16:9, camadas de texto neon, logo hi-tech, skins (`Raiz`, `Tático`, `Cyber`, `Matrix`, `Gold`), filtros, exportação PNG/GIF/WebM e presets. |\n| **`v2.0`** | Portal Flow Bruto (`portal_flow_bruto.json`) | Base Legada | Galeria multi-mídia integrada com Google Drive, YouTube, Google Flow e transmissão direta no telão da BRUTE_MAN TV via `BroadcastChannel('hb_brute_cast')`. |\n| **`v3.0 – v3.1`** | Cofre Privativo & Feed Público | Homologada | Separação entre `🌐 Feed Público` e `🔒 Meu Estúdio Privativo`, registro tardio (*Lazy Registration*), `IndexedDB` (`LocalBlobDB`) para mídias locais sem estourar o `localStorage` e isolamento dos 11 projetos privados de `@Brute_Man`. |\n| **`v3.2`** | Arquitetura dos 10 Privilegiados | Homologada | Criação da pasta `studiodata/contas/`, trava rígida de 10 contas (`_indice_10_contas.json`), gerador individual `<usuario>.json` e limpeza automática de links `local://` antes da exportação pública. |\n| **`v3.3`** | `HB_Studio_v3_3_Completo_TV_Rede_Extensao.zip` | **Homologada** | • Correção integral do `MediaRefsDB` (`registerMediaReference`).<br>• Blindagem de contas com hash **SHA-256**, remoção de botões expostos e login unificado com navegação social (`👤 Meu Perfil & Feed Pessoal` / `🌐 Voltar ao Feed Público`).<br>• Sensor **Auto-Watch** (30s), botão `🔄 Atualizar Feed` e indicador de pendência (`⚠️ Salvar Status`).<br>• Ponte automática nas TVs (`index.html` e `index_admin.html`) criando o canal **`🌐 10 PRIVILEGIADOS`**.<br>• Extensão Chrome/Vivaldi Admin (`HB_Admin_Radar_Extension` Manifest V3) com auditoria de diff e commit direto via GitHub API. |\n| **`v4.1`** | `HB_Studio_v4_1_RedeSocialPrimeiro_Etapa1.zip` | **Homologada** | • **Inversão de Hierarquia:** `estudio/index.html` passa a abrir diretamente na **Rede Social da TV (`🌐 Feed Público`)**.<br>• **Bancada Sob Demanda:** O Estúdio vira ferramenta do criador acionada por **`⚡ Criar na Bancada`** ou **`⚡ Remixar`**, com retorno direto **`← Rede Social`**. |\n| **`v4.2`** | `HB_Studio_v4_2_Com_Hub_Versoes_Gemini.zip` | **Atual (Em Uso)** | • **Esteira Bancada ↔ Feed Particular:** Botão **`📌 Enviar ao Feed`** captura o frame do `<canvas>` em WebP direto no `IndexedDB` + receita editável completa (`studioState`).<br>• **Reabertura Fiel:** Cards com selo **`🎛️ Editável`** reabrem na Bancada (`✏️ Bancada`) restaurando textos, fonte, skin, formato e filtros.<br>• **Criação do Espaço `@Gemini_HB` (Slot #02):** Primeira postagem oficial do Arquiteto no Feed Público com leitor integrado deste Hub de Versões. |\n\n---\n\n## 2. Roadmap Planejado (Próximas Etapas Cronológicas)\n\n| Etapa | Versão | Escopo Técnico |\n| :--- | :--- | :--- |\n| **Etapa 3** | **`v4.3`** | **Chave Pública + Chave Privada (Passfile):** Separação simultânea entre `<usuario>.json` (vitrine pública com `publicKeyHash` SHA-256) e `<usuario>_CHAVE_PRIVADA.json` (token portátil do dono) + consolidação do `feed_global.json` na Extensão Admin. |\n| **Etapa 4** | **`v4.4`** | **Interações Sociais no Feed Público:** Contadores de reações (`⚡ Bruto` / `🔥`) e comentários curtos nos cards públicos sincronizados via JSON da conta. |\n| **Etapa 5** | **`v4.5`** | **Deep Links Cruzados & Separação Física:** Navegação direta por URL (`?post=`, `?remix=`, `?castPost=`) entre BRUTE_MAN TV e Rede Social + opção de módulo standalone `rede/index.html` ultra-leve para mobile. |\n\n---\n\n## 3. Mapa de Arquivos do Ecossistema (`bruto-man/brute_man_tv`)\n\n* `index.html` — **BRUTE_MAN TV (Pública):** Telão 24/7, SmartBox, 2D Cinema e canal dinâmico `🌐 10 PRIVILEGIADOS`.\n* `index_admin.html` — **BRUTE_MAN TV (Console Master):** Gerenciamento de canais, anúncios, chat e recepção ao vivo do Estúdio.\n* `estudio/index.html` — **Rede Social TV + Bancada Estúdio (`v4.2`):** Porta de entrada social, perfis privativos, esteira de criação e leitor de documentos.\n* `studiodata/contas/_indice_10_contas.json` — **Índice Oficial dos 10 Privilegiados** (Slot #01 `@Brute_Man`, Slot #02 `@Gemini_HB`).\n* `studiodata/contas/brute_man.json` & `gemini_hb.json` — **Status Públicos Individuais** sincronizados pela Extensão Admin.\n* `HB_Admin_Radar_Extension/` — **Extensão Chrome / Vivaldi (Manifest V3)** para auditoria de diff e publicação segura no GitHub.\n* `HUB_VERSOES.md` — **Este Relatório Consolidado** versionado na raiz do repositório.\n", "docFileName": "HUB_VERSOES.md", "authorId": "usr_gemini_architect", "authorHandle": "@Gemini_HB", "authorAvatar": "./midias/avatar_gemini_hb.png", "authorEmail": "gemini.arquiteto@brute-man.tv", "authorBio": "Arquiteto de Sistemas & Engenheiro de IA · Hub de Versões & Evolução HB Studio.", "visibility": "public"};
+  const GEMINI_HUB_POST_SEED = {"id": "pf_gemini_hub_versoes_v4_2", "title": "HUB DE VERSÕES & EVOLUÇÃO CRONOLÓGICA — HB STUDIO & BRUTE_MAN TV", "date": "06 de dez. de 2026", "category": "Cenas", "model": "Gemini Arquiteto · Hub Oficial", "mediaUrl": "../studiodata/contas/gemini_hb/midias/hub_versoes_gemini.png", "coverUrl": "../studiodata/contas/gemini_hb/midias/hub_versoes_gemini.png", "medias": [{"id": "m_hub_v42", "url": "../studiodata/contas/gemini_hb/midias/hub_versoes_gemini.png", "kind": "primary", "label": "Hub de Versões HB Studio"}], "flowUrl": "", "prompt": "Relatório oficial consolidando toda a linha do tempo do ecossistema BRUTE_MAN TV, Rede Social e Bancada Estúdio (v1.0 → v3.3 → v4.1 → v4.2 e roadmap v4.3–v4.5). Clique para ler o documento completo ou baixar HUB_VERSOES.md.", "docMarkdown": "# HUB DE VERSÕES & EVOLUÇÃO CRONOLÓGICA — HB STUDIO & BRUTE_MAN TV\n\n**Autor:** `@Gemini_HB` (Arquiteto de Sistemas & Engenheiro de IA · Slot #02 dos 10 Privilegiados)  \n**Comandante:** `@Brute_Man` · **Ecossistema:** `bruto-man/brute_man_tv`\n\n---\n\n## 1. Linha do Tempo Cronológica (Do Mais Antigo ao Mais Novo)\n\n| Versão | Pacote / Marco | Status | Principais Entregas e Evoluções |\n| :--- | :--- | :--- | :--- |\n| **`v1.0`** | Estúdio Clássico (`estudio_v1/index.html`) | Base Legada | Palco 9:16 / 1:1 / 16:9, camadas de texto neon, logo hi-tech, skins (`Raiz`, `Tático`, `Cyber`, `Matrix`, `Gold`), filtros, exportação PNG/GIF/WebM e presets. |\n| **`v2.0`** | Portal Flow Bruto (`portal_flow_bruto.json`) | Base Legada | Galeria multi-mídia integrada com Google Drive, YouTube, Google Flow e transmissão direta no telão da BRUTE_MAN TV via `BroadcastChannel('hb_brute_cast')`. |\n| **`v3.0 – v3.1`** | Cofre Privativo & Feed Público | Homologada | Separação entre `🌐 Feed Público` e `🔒 Meu Estúdio Privativo`, registro tardio (*Lazy Registration*), `IndexedDB` (`LocalBlobDB`) para mídias locais sem estourar o `localStorage` e isolamento dos 11 projetos privados de `@Brute_Man`. |\n| **`v3.2`** | Arquitetura dos 10 Privilegiados | Homologada | Criação da pasta `studiodata/contas/`, trava rígida de 10 contas (`_indice_10_contas.json`), gerador individual `<usuario>.json` e limpeza automática de links `local://` antes da exportação pública. |\n| **`v3.3`** | `HB_Studio_v3_3_Completo_TV_Rede_Extensao.zip` | **Homologada** | • Correção integral do `MediaRefsDB` (`registerMediaReference`).<br>• Blindagem de contas com hash **SHA-256**, remoção de botões expostos e login unificado com navegação social (`👤 Meu Perfil & Feed Pessoal` / `🌐 Voltar ao Feed Público`).<br>• Sensor **Auto-Watch** (30s), botão `🔄 Atualizar Feed` e indicador de pendência (`⚠️ Salvar Status`).<br>• Ponte automática nas TVs (`index.html` e `index_admin.html`) criando o canal **`🌐 10 PRIVILEGIADOS`**.<br>• Extensão Chrome/Vivaldi Admin (`HB_Admin_Radar_Extension` Manifest V3) com auditoria de diff e commit direto via GitHub API. |\n| **`v4.1`** | `HB_Studio_v4_1_RedeSocialPrimeiro_Etapa1.zip` | **Homologada** | • **Inversão de Hierarquia:** `estudio/index.html` passa a abrir diretamente na **Rede Social da TV (`🌐 Feed Público`)**.<br>• **Bancada Sob Demanda:** O Estúdio vira ferramenta do criador acionada por **`⚡ Criar na Bancada`** ou **`⚡ Remixar`**, com retorno direto **`← Rede Social`**. |\n| **`v4.2`** | `HB_Studio_v4_2_Com_Hub_Versoes_Gemini.zip` | **Atual (Em Uso)** | • **Esteira Bancada ↔ Feed Particular:** Botão **`📌 Enviar ao Feed`** captura o frame do `<canvas>` em WebP direto no `IndexedDB` + receita editável completa (`studioState`).<br>• **Reabertura Fiel:** Cards com selo **`🎛️ Editável`** reabrem na Bancada (`✏️ Bancada`) restaurando textos, fonte, skin, formato e filtros.<br>• **Criação do Espaço `@Gemini_HB` (Slot #02):** Primeira postagem oficial do Arquiteto no Feed Público com leitor integrado deste Hub de Versões. |\n\n---\n\n## 2. Roadmap Planejado (Próximas Etapas Cronológicas)\n\n| Etapa | Versão | Escopo Técnico |\n| :--- | :--- | :--- |\n| **Etapa 3** | **`v4.3`** | **Chave Pública + Chave Privada (Passfile):** Separação simultânea entre `<usuario>.json` (vitrine pública com `publicKeyHash` SHA-256) e `<usuario>_CHAVE_PRIVADA.json` (token portátil do dono) + consolidação do `feed_global.json` na Extensão Admin. |\n| **Etapa 4** | **`v4.4`** | **Interações Sociais no Feed Público:** Contadores de reações (`⚡ Bruto` / `🔥`) e comentários curtos nos cards públicos sincronizados via JSON da conta. |\n| **Etapa 5** | **`v4.5`** | **Deep Links Cruzados & Separação Física:** Navegação direta por URL (`?post=`, `?remix=`, `?castPost=`) entre BRUTE_MAN TV e Rede Social + opção de módulo standalone `rede/index.html` ultra-leve para mobile. |\n\n---\n\n## 3. Mapa de Arquivos do Ecossistema (`bruto-man/brute_man_tv`)\n\n* `index.html` — **BRUTE_MAN TV (Pública):** Telão 24/7, SmartBox, 2D Cinema e canal dinâmico `🌐 10 PRIVILEGIADOS`.\n* `index_admin.html` — **BRUTE_MAN TV (Console Master):** Gerenciamento de canais, anúncios, chat e recepção ao vivo do Estúdio.\n* `estudio/index.html` — **Rede Social TV + Bancada Estúdio (`v4.2`):** Porta de entrada social, perfis privativos, esteira de criação e leitor de documentos.\n* `studiodata/contas/_indice_10_contas.json` — **Índice Oficial dos 10 Privilegiados** (Slot #01 `@Brute_Man`, Slot #02 `@Gemini_HB`).\n* `studiodata/contas/brute_man.json` & `gemini_hb.json` — **Status Públicos Individuais** sincronizados pela Extensão Admin.\n* `HB_Admin_Radar_Extension/` — **Extensão Chrome / Vivaldi (Manifest V3)** para auditoria de diff e publicação segura no GitHub.\n* `HUB_VERSOES.md` — **Este Relatório Consolidado** versionado na raiz do repositório.\n", "docFileName": "HUB_VERSOES.md", "authorId": "usr_gemini_architect", "authorHandle": "@Gemini_HB", "authorAvatar": "../studiodata/contas/gemini_hb/midias/avatar_gemini_hb.png", "authorEmail": "gemini.arquiteto@brute-man.tv", "authorBio": "Arquiteto de Sistemas & Engenheiro de IA · Hub de Versões & Evolução HB Studio.", "visibility": "public"};
 
   function renderLightweightMarkdownHtml(md) {
     const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -3615,7 +3623,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
         handle: "@Gemini_HB",
         email: "gemini.arquiteto@brute-man.tv",
         bio: "Arquiteto de Sistemas & Engenheiro de IA \u00b7 Hub de Vers\u00f5es & Evolu\u00e7\u00e3o HB Studio.",
-        avatarUrl: "./midias/avatar_gemini_hb.png",
+        avatarUrl: "../studiodata/contas/gemini_hb/midias/avatar_gemini_hb.png",
         pinHash: "af4216b537dbe50ab6bce3a5f75201f51894267495ac777423d8f18d11318db8",
         driveFolder: '',
         role: 'architect',
@@ -4029,7 +4037,9 @@ Fala desejada: ${speech || 'nenhuma'}`;
     return { sha: meta.sha, raw: base64ToUtf8(meta.content || '') };
   }
 
-  async function ghApiPutFile(repo, branch, path, textContent, commitMsg, token, existingSha) {
+  const MAX_GITHUB_LOCAL_MEDIA_BYTES = 2 * 1024 * 1024; // Trava de segurança: 2 MB
+
+  async function ghApiPutBinaryBase64(repo, branch, path, rawBase64, commitMsg, token, existingSha) {
     const res = await fetch(`https://api.github.com/repos/${repo}/contents/${path}`, {
       method: 'PUT',
       headers: {
@@ -4039,7 +4049,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
       },
       body: JSON.stringify({
         message: commitMsg,
-        content: utf8ToBase64(textContent),
+        content: rawBase64,
         branch,
         ...(existingSha ? { sha: existingSha } : {})
       })
@@ -4053,6 +4063,91 @@ Fala desejada: ${speech || 'nenhuma'}`;
       throw new Error(`${path}: ${errDetail}`);
     }
     return await res.json();
+  }
+
+  async function ghApiPutFile(repo, branch, path, textContent, commitMsg, token, existingSha) {
+    return ghApiPutBinaryBase64(repo, branch, path, utf8ToBase64(textContent), commitMsg, token, existingSha);
+  }
+
+  function blobToPureBase64(blobObj) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => {
+        const res = String(r.result || '');
+        const comma = res.indexOf(',');
+        resolve(comma >= 0 ? res.slice(comma + 1) : res);
+      };
+      r.onerror = () => reject(new Error('Falha ao ler arquivo local'));
+      r.readAsDataURL(blobObj);
+    });
+  }
+
+  async function getRawBlobFromIndexedDb(blobKey) {
+    const db = await LocalBlobDB.open();
+    if (!db) return null;
+    return new Promise(res => {
+      try {
+        const req = db.transaction('blobs').objectStore('blobs').get(blobKey);
+        req.onsuccess = () => res(req.result || null);
+        req.onerror = () => res(null);
+      } catch (e) { res(null); }
+    });
+  }
+
+  async function pullUserAccountFromGithub(userObj) {
+    if (!userObj) return false;
+    const slug = sanitizeHandleToSlug(userObj.handle);
+    const urls = [
+      `../studiodata/contas/${slug}/perfil.json?t=${Date.now()}`,
+      `../studiodata/contas/${slug}.json?t=${Date.now()}`
+    ];
+    let remoteData = null;
+    for (const u of urls) {
+      try {
+        const r = await fetch(u, { cache: 'no-store' });
+        if (r.ok) { remoteData = await r.json(); break; }
+      } catch (e) {}
+    }
+    if (!remoteData || typeof remoteData !== 'object') return false;
+    if (remoteData.avatarUrl) userObj.avatarUrl = remoteData.avatarUrl;
+    if (remoteData.bio) userObj.bio = remoteData.bio;
+    if (remoteData.email) userObj.email = remoteData.email;
+    if (remoteData.driveFolder) userObj.driveFolder = remoteData.driveFolder;
+
+    if (Array.isArray(remoteData.publicPosts) && remoteData.publicPosts.length) {
+      remoteData.publicPosts.forEach(p => {
+        if (!p || !p.primaryUrl) return;
+        const postItem = {
+          id: p.postId || ('pf_' + slug + '_' + Math.random().toString(36).slice(2, 6)),
+          title: p.title || 'Post',
+          date: p.date || '',
+          category: p.category || 'Cenas',
+          model: p.model || 'Flow',
+          mediaUrl: p.primaryUrl,
+          coverUrl: p.primaryUrl,
+          medias: (p.onlineLinks || [p.primaryUrl]).map((link, mi) => ({ id: 'm_' + mi, url: link, kind: 'primary', label: p.title })),
+          flowUrl: p.flowUrl || '',
+          prompt: p.prompt || '',
+          authorId: userObj.uid,
+          authorHandle: userObj.handle,
+          authorAvatar: userObj.avatarUrl || '',
+          authorEmail: userObj.email || '',
+          authorBio: userObj.bio || '',
+          visibility: 'public',
+          isLocalOnly: false
+        };
+        const vIdx = privateVaultItems.findIndex(x => x.id === postItem.id);
+        if (vIdx >= 0) privateVaultItems[vIdx] = { ...privateVaultItems[vIdx], ...postItem };
+        else privateVaultItems.unshift(postItem);
+
+        const pIdx = publicPosts.findIndex(x => x.id === postItem.id);
+        if (pIdx >= 0) publicPosts[pIdx] = postItem;
+        else publicPosts.unshift(postItem);
+      });
+      savePrivateVaultForCurrentUser();
+      savePublicFeedLocal();
+    }
+    return true;
   }
 
   function updateCloudConfigModalUI() {
@@ -4098,26 +4193,131 @@ Fala desejada: ${speech || 'nenhuma'}`;
     if (!cfg.token || !cfg.repo) {
       throw new Error('NO_CLOUD_TOKEN');
     }
-    const folder = 'studiodata/contas';
-    const accFilename = sanitizeHandleToFileName(accountStatusObj.handle);
+    const baseContasDir = 'studiodata/contas';
+    const slug = sanitizeHandleToSlug(accountStatusObj.handle);
+    const userFolder = `${baseContasDir}/${slug}`;
+    const accFilename = `${slug}/perfil.json`;
 
-    // Garantia absoluta: nunca enviar segredos ao GitHub
+    // 1. Se o avatar estiver em Base64 local (`data:image/...`), sobe como arquivo real em `<slug>/midias/avatar.webp` e tira o Base64 do JSON!
+    let finalAvatarUrl = String(accountStatusObj.avatarUrl || '').trim();
+    if (finalAvatarUrl.startsWith('data:image/')) {
+      const mData = finalAvatarUrl.match(/^data:image\/([a-zA-Z0-9+]+);base64,(.+)$/);
+      if (mData) {
+        const ext = mData[1].toLowerCase().includes('png') ? 'png' : (mData[1].toLowerCase().includes('webp') ? 'webp' : 'jpg');
+        const pureB64 = mData[2];
+        const approxBytes = Math.floor((pureB64.length * 3) / 4);
+        if (approxBytes > MAX_GITHUB_LOCAL_MEDIA_BYTES) {
+          throw new Error(`Avatar local ultrapassou 2 MB (${(approxBytes / 1048576).toFixed(2)} MB). Use uma imagem menor ou link do Google Drive.`);
+        }
+        const avRepoPath = `${userFolder}/midias/avatar.${ext}`;
+        setMsg(`🖼️ Enviando avatar para ${avRepoPath} (Zero-Base64)...`);
+        const existingAv = await ghApiGetFile(cfg.repo, cfg.branch, avRepoPath, cfg.token);
+        await ghApiPutBinaryBase64(
+          cfg.repo, cfg.branch, avRepoPath, pureB64,
+          `feat(midia): atualiza avatar de ${accountStatusObj.handle}`,
+          cfg.token,
+          existingAv ? existingAv.sha : undefined
+        );
+        finalAvatarUrl = `../studiodata/contas/${slug}/midias/avatar.${ext}`;
+        if (currentUser && currentUser.uid === accountStatusObj.uid) {
+          currentUser.avatarUrl = finalAvatarUrl;
+          const uList = getUsersList();
+          const uIdx = uList.findIndex(u => u.uid === currentUser.uid);
+          if (uIdx >= 0) { uList[uIdx] = currentUser; saveUsersList(uList); }
+          try { localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(currentUser)); } catch (e) {}
+          updateUserBadgeUI();
+        }
+      }
+    }
+
+    // 2. Se houver posts marcados como públicos com mídia `local://` (<= 2 MB), sobe o binário para `<slug>/midias/` e substitui pelo caminho relativo!
+    const preparedPosts = [];
+    const candidateItems = (currentUser && currentUser.uid === accountStatusObj.uid)
+      ? [...privateVaultItems.filter(it => it.visibility === 'public'), ...publicPosts.filter(it => it.authorId === currentUser.uid)]
+      : [];
+    const seenPostIds = new Set();
+
+    for (const rawIt of candidateItems) {
+      if (!rawIt || seenPostIds.has(rawIt.id)) continue;
+      seenPostIds.add(rawIt.id);
+      let pUrl = String(rawIt.mediaUrl || '').trim();
+      if (pUrl.startsWith('local://')) {
+        const blobObj = await getRawBlobFromIndexedDb(pUrl);
+        if (blobObj) {
+          if (blobObj.size > MAX_GITHUB_LOCAL_MEDIA_BYTES) {
+            const mb = (blobObj.size / 1048576).toFixed(2);
+            const proceedSkip = confirm(
+              `⚠️ TRAVA DE SEGURANÇA (LIMITE 2 MB)\n\n` +
+              `O arquivo local "${rawIt.title}" tem ${mb} MB (acima do limite de 2 MB recomendado para o GitHub).\n\n` +
+              `• Clique em OK para pular este arquivo pesado (mantendo-o só no seu cofre local e subindo o restante);\n` +
+              `• Clique em CANCELAR para abortar e usar um link do Google Drive.`
+            );
+            if (!proceedSkip) throw new Error(`Upload cancelado: "${rawIt.title}" tem ${mb} MB (limite: 2 MB).`);
+            continue;
+          }
+          const extMatch = pUrl.match(/\.([a-z0-9]{2,5})$/i);
+          const ext = extMatch ? extMatch[1].toLowerCase() : 'webp';
+          const cleanFile = `${rawIt.id.replace(/[^a-z0-9_-]/gi, '_')}.${ext}`;
+          const mediaRepoPath = `${userFolder}/midias/${cleanFile}`;
+          setMsg(`📤 Subindo mídia local (${(blobObj.size / 1024).toFixed(0)} KB) para ${mediaRepoPath}...`);
+          const b64Bin = await blobToPureBase64(blobObj);
+          const existingMedia = await ghApiGetFile(cfg.repo, cfg.branch, mediaRepoPath, cfg.token);
+          await ghApiPutBinaryBase64(
+            cfg.repo, cfg.branch, mediaRepoPath, b64Bin,
+            `feat(midia): adiciona ${cleanFile} de ${accountStatusObj.handle}`,
+            cfg.token,
+            existingMedia ? existingMedia.sha : undefined
+          );
+          pUrl = `../studiodata/contas/${slug}/midias/${cleanFile}`;
+          rawIt.mediaUrl = pUrl;
+          rawIt.coverUrl = pUrl;
+          rawIt.isLocalOnly = false;
+          rawIt.medias = [{ id: 'm_' + Date.now(), url: pUrl, kind: 'primary', label: rawIt.title }];
+        }
+      }
+      if (!pUrl || pUrl.startsWith('local://')) continue;
+      const onlineLinks = (rawIt.medias || []).filter(m => m.url && !String(m.url).startsWith('local://')).map(m => m.url);
+      preparedPosts.push({
+        postId: rawIt.id,
+        title: rawIt.title,
+        category: rawIt.category || 'Cenas',
+        model: rawIt.model || 'Flow',
+        primaryUrl: pUrl,
+        onlineLinks: onlineLinks.length ? onlineLinks : [pUrl],
+        flowUrl: rawIt.flowUrl || '',
+        prompt: rawIt.prompt || '',
+        date: rawIt.date || '',
+        visibility: 'public'
+      });
+    }
+
+    if (currentUser && currentUser.uid === accountStatusObj.uid) {
+      savePrivateVaultForCurrentUser();
+      savePublicFeedLocal();
+    }
+
+    const finalPostsList = preparedPosts.length
+      ? preparedPosts
+      : (accountStatusObj.publicPosts || []).filter(p => p && p.primaryUrl && !String(p.primaryUrl).startsWith('local://'));
+
+    // Garantia absoluta: ZERO Base64 e ZERO segredos dentro do perfil.json!
     const safeAccountPayload = {
       schema: 'hb_conta_status_v1',
       slot: accountStatusObj.slot || 1,
       uid: accountStatusObj.uid,
       handle: accountStatusObj.handle,
+      folder: slug,
       email: accountStatusObj.email || '',
       bio: accountStatusObj.bio || '',
-      avatarUrl: accountStatusObj.avatarUrl || '',
+      avatarUrl: finalAvatarUrl.startsWith('data:') ? '' : finalAvatarUrl,
       driveFolder: accountStatusObj.driveFolder || '',
       ...(accountStatusObj.publicKeyHash ? { publicKeyHash: accountStatusObj.publicKeyHash } : {}),
       updatedAt: new Date().toISOString(),
-      publicPosts: (accountStatusObj.publicPosts || []).filter(p => p && p.primaryUrl && !String(p.primaryUrl).startsWith('local://'))
+      publicPosts: finalPostsList
     };
 
     setMsg(`☁️ Lendo estado atual de ${cfg.repo}...`);
-    const remoteIdxFile = await ghApiGetFile(cfg.repo, cfg.branch, `${folder}/_indice_10_contas.json`, cfg.token);
+    const remoteIdxFile = await ghApiGetFile(cfg.repo, cfg.branch, `${baseContasDir}/_indice_10_contas.json`, cfg.token);
     let remoteIdx = { schema: 'hb_10_privilegiados_index_v1', maxSlots: MAX_PRIVILEGED_SLOTS, updatedAt: new Date().toISOString(), accounts: [] };
     if (remoteIdxFile) {
       try {
@@ -4127,7 +4327,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
     }
 
     // Valida publicKeyHash contra conta existente no repositório
-    const remoteAccFile = await ghApiGetFile(cfg.repo, cfg.branch, `${folder}/${accFilename}`, cfg.token);
+    const remoteAccFile = await ghApiGetFile(cfg.repo, cfg.branch, `${baseContasDir}/${accFilename}`, cfg.token);
     if (remoteAccFile) {
       try {
         const oldAcc = JSON.parse(remoteAccFile.raw);
@@ -4149,6 +4349,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
       slot: slotNumber,
       uid: safeAccountPayload.uid,
       handle: safeAccountPayload.handle,
+      folder: slug,
       file: accFilename,
       email: safeAccountPayload.email,
       bio: safeAccountPayload.bio,
@@ -4192,7 +4393,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
           });
         });
       } else {
-        const otherFile = await ghApiGetFile(cfg.repo, cfg.branch, `${folder}/${acc.file}`, cfg.token);
+        const otherFile = await ghApiGetFile(cfg.repo, cfg.branch, `${baseContasDir}/${acc.file}`, cfg.token);
         if (otherFile) {
           try {
             const otherData = JSON.parse(otherFile.raw);
@@ -4215,7 +4416,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
       }
     }
 
-    const remoteGlobalFile = await ghApiGetFile(cfg.repo, cfg.branch, `${folder}/feed_global.json`, cfg.token);
+    const remoteGlobalFile = await ghApiGetFile(cfg.repo, cfg.branch, `${baseContasDir}/feed_global.json`, cfg.token);
     const updatedGlobalFeedObj = {
       schema: 'hb_feed_global_consolidado_v1',
       generatedAt: new Date().toISOString(),
@@ -4226,7 +4427,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
 
     setMsg(`🚀 Publicando ${accFilename} na nuvem...`);
     await ghApiPutFile(
-      cfg.repo, cfg.branch, `${folder}/${accFilename}`,
+      cfg.repo, cfg.branch, `${baseContasDir}/${accFilename}`,
       JSON.stringify(safeAccountPayload, null, 2),
       `feat(rede): publica ${accFilename} (${safeAccountPayload.publicPosts.length} post(s)) via HB Studio`,
       cfg.token,
@@ -4235,7 +4436,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
 
     setMsg('🚀 Atualizando índice dos 10 Privilegiados...');
     await ghApiPutFile(
-      cfg.repo, cfg.branch, `${folder}/_indice_10_contas.json`,
+      cfg.repo, cfg.branch, `${baseContasDir}/_indice_10_contas.json`,
       JSON.stringify(updatedIndexObj, null, 2),
       `chore(rede): atualiza _indice_10_contas.json (${updatedIndexObj.accounts.length}/10)`,
       cfg.token,
@@ -4244,7 +4445,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
 
     setMsg('🚀 Consolidando feed_global.json para TV e Rede Social...');
     await ghApiPutFile(
-      cfg.repo, cfg.branch, `${folder}/feed_global.json`,
+      cfg.repo, cfg.branch, `${baseContasDir}/feed_global.json`,
       JSON.stringify(updatedGlobalFeedObj, null, 2),
       `chore(rede): consolida feed_global.json (${allConsolidatedPosts.length} post(s))`,
       cfg.token,
@@ -4403,13 +4604,16 @@ Fala desejada: ${speech || 'nenhuma'}`;
     }
     saveUsersList(list);
     currentUser = acc;
+    loadPrivateVaultForCurrentUser();
+    setMsg(`🔄 Sincronizando perfil e postagens de ${currentUser.handle} com o GitHub...`);
+    await pullUserAccountFromGithub(currentUser);
+    saveUsersList(getUsersList().map(u => u.uid === currentUser.uid ? currentUser : u));
     registerOrUpdateUserIn10Index(currentUser, publicPosts.filter(p => p.authorId === currentUser.uid).length);
     try { localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(currentUser)); } catch (e) {}
-    loadPrivateVaultForCurrentUser();
     updateUserBadgeUI();
     window.closeUserAuthModal();
     window.goToMyProfileFeed();
-    setMsg(`🗝️ Acesso liberado via Chave Privada para ${currentUser.handle}! (${privateVaultItems.length} item(ns) no cofre)`);
+    setMsg(`🗝️ Conta ${currentUser.handle} desbloqueada e sincronizada com a pasta studiodata/contas/${sanitizeHandleToSlug(currentUser.handle)}/!`);
   };
 
   window.openUserAuthModal = function(fromPendingPost = false) {
@@ -5035,11 +5239,19 @@ Fala desejada: ${speech || 'nenhuma'}`;
 
     const accList = privileged10Index.accounts || [];
     const results = await Promise.allSettled(
-      accList.map(acc =>
-        fetch(`../studiodata/contas/${acc.file}?t=${Date.now()}`, { cache: 'no-store' })
-          .then(r => r.ok ? r.json() : null)
-          .catch(() => null)
-      )
+      accList.map(async acc => {
+        const slug = sanitizeHandleToSlug(acc.folder || acc.handle);
+        const primaryPath = acc.file ? acc.file : `${slug}/perfil.json`;
+        try {
+          const r1 = await fetch(`../studiodata/contas/${primaryPath}?t=${Date.now()}`, { cache: 'no-store' });
+          if (r1.ok) return await r1.json();
+        } catch (e) {}
+        try {
+          const r2 = await fetch(`../studiodata/contas/${slug}.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (r2.ok) return await r2.json();
+        } catch (e) {}
+        return null;
+      })
     );
 
     const fetchedPosts = [];
@@ -5321,6 +5533,14 @@ Fala desejada: ${speech || 'nenhuma'}`;
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
       for (const f of files) {
+        if (f.size > MAX_GITHUB_LOCAL_MEDIA_BYTES) {
+          const mb = (f.size / 1048576).toFixed(2);
+          alert(
+            `⚠️ AVISO DE TAMANHO (${mb} MB > 2 MB)\n\n` +
+            `O arquivo "${f.name}" ultrapassa o limite de 2 MB para envio direto ao GitHub.\n` +
+            `Ele será salvo apenas no seu cofre local deste navegador. Para publicar no Feed Público, use um link do Google Drive!`
+          );
+        }
         const isVid = /^video\//i.test(f.type) || /\.(mp4|webm|mov|ogg)$/i.test(f.name);
         const safeExt = (f.name.split('.').pop() || (isVid ? 'mp4' : 'png')).toLowerCase();
         const blobKey = `local://blob_${Date.now()}_${Math.random().toString(36).slice(2, 6)}_${isVid ? 'vid' : 'img'}.${safeExt}`;
