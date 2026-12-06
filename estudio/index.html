@@ -798,13 +798,17 @@
     <div class="pf-avatar-picker">
       <div class="pf-avatar-preview" id="usrAvatarPreview">HB</div>
       <div style="flex:1;min-width:0">
-        <div style="font:700 11px 'JetBrains Mono',monospace;color:#fff;margin-bottom:4px">Foto de Avatar do Perfil</div>
+        <div style="font:700 11px 'JetBrains Mono',monospace;color:#fff;margin-bottom:4px">Foto de Avatar do Perfil (Arquivo ou Link Drive / Online)</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <label for="usrAvatarFileIn" class="mini-tag" style="cursor:pointer;border-color:#00f0ff;color:#00f0ff">📷 Subir Foto</label>
           <input id="usrAvatarFileIn" class="sr" type="file" accept="image/*">
           <button type="button" class="mini-tag" onclick="clearUserAvatarDraft()">🗑️ Remover</button>
         </div>
-        <div style="font-size:9px;color:#8e918f;margin-top:3px">Otimizada automaticamente (160×160) para salvar leve no localStorage.</div>
+        <div class="row" style="margin-top:6px;gap:5px">
+          <input id="usrAvatarUrlIn" placeholder="Cole link do Google Drive (/file/d/ ou /images/d/) ou URL online..." style="font-size:10.5px;padding:5px 8px">
+          <button type="button" class="mini-tag" style="flex:0 0 auto;border-color:#ff9d3b;color:#ff9d3b;padding:5px 9px" onclick="applyUserAvatarUrlInput()">🌐 Usar Link</button>
+        </div>
+        <div style="font-size:9px;color:#8e918f;margin-top:3px">Links do Google Drive são convertidos automaticamente para miniatura direta e salvos leves no seu JSON público.</div>
       </div>
     </div>
 
@@ -3793,17 +3797,59 @@ Fala desejada: ${speech || 'nenhuma'}`;
   function renderAvatarPreviewBox(dataUrl, handleStr) {
     const box = el('usrAvatarPreview');
     if (!box) return;
-    if (dataUrl) {
-      box.innerHTML = `<img src="${dataUrl}" alt="Avatar">`;
+    const resolved = resolveAvatarUrl(dataUrl);
+    if (resolved) {
+      box.innerHTML = `<img src="${resolved}" alt="Avatar" referrerpolicy="no-referrer">`;
     } else {
       const clean = String(handleStr || 'HB').replace(/^@/, '').trim();
       box.textContent = (clean.slice(0, 2) || 'HB').toUpperCase();
     }
   }
 
+  window.applyUserAvatarUrlInput = function() {
+    const raw = (el('usrAvatarUrlIn') ? el('usrAvatarUrlIn').value : '').trim();
+    if (!raw) return setMsg('⚠️ Cole primeiro o link da imagem ou do Google Drive.');
+    const isDrive = !!extractDriveId(raw);
+    const isHttp = /^https?:\/\//i.test(raw) || raw.startsWith('./') || raw.startsWith('data:image/');
+    if (!isDrive && !isHttp) {
+      return setMsg('⚠️ Link inválido. Use uma URL http(s) ou link compartilhado do Google Drive.');
+    }
+    draftAvatarDataUrl = raw;
+    renderAvatarPreviewBox(draftAvatarDataUrl, el('usrHandleIn') ? el('usrHandleIn').value : 'HB');
+    if (currentUser) {
+      currentUser.avatarUrl = draftAvatarDataUrl;
+      currentUser.updatedAt = new Date().toISOString();
+      const uList = getUsersList();
+      const uIdx = uList.findIndex(u => u.uid === currentUser.uid);
+      if (uIdx >= 0) { uList[uIdx] = currentUser; saveUsersList(uList); }
+      registerOrUpdateUserIn10Index(currentUser, publicPosts.filter(p => p.authorId === currentUser.uid).length);
+      try { localStorage.setItem(SESSION_USER_KEY, JSON.stringify(currentUser)); } catch (e) {}
+      updateUserBadgeUI();
+      markAccountStatusDirty(true);
+      setMsg(isDrive
+        ? '✅ Avatar vinculado ao Google Drive! Clique em "⚡ Salvar Status (.json)" para gravar no seu perfil público.'
+        : '✅ Avatar online vinculado ao seu perfil!');
+    } else {
+      setMsg('🌐 Link de avatar carregado! Preencha seu @arroba, e-mail e PIN abaixo para salvar.');
+    }
+  };
+
   window.clearUserAvatarDraft = function() {
     draftAvatarDataUrl = '';
+    if (el('usrAvatarUrlIn')) el('usrAvatarUrlIn').value = '';
     renderAvatarPreviewBox('', el('usrHandleIn') ? el('usrHandleIn').value : 'HB');
+    if (currentUser) {
+      currentUser.avatarUrl = '';
+      currentUser.updatedAt = new Date().toISOString();
+      const uList = getUsersList();
+      const uIdx = uList.findIndex(u => u.uid === currentUser.uid);
+      if (uIdx >= 0) { uList[uIdx] = currentUser; saveUsersList(uList); }
+      registerOrUpdateUserIn10Index(currentUser, publicPosts.filter(p => p.authorId === currentUser.uid).length);
+      try { localStorage.setItem(SESSION_USER_KEY, JSON.stringify(currentUser)); } catch (e) {}
+      updateUserBadgeUI();
+      markAccountStatusDirty(true);
+      setMsg('🗑️ Avatar removido do perfil.');
+    }
   };
 
   function isValidRealEmail(em) {
@@ -3822,7 +3868,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
     if (currentUser && currentUser.handle) {
       const clean = currentUser.handle.replace(/^@/, '');
       if (currentUser.avatarUrl) {
-        av.innerHTML = `<img src="${currentUser.avatarUrl}" alt="@${clean}">`;
+        av.innerHTML = `<img src="${resolveAvatarUrl(currentUser.avatarUrl)}" alt="@${clean}" referrerpolicy="no-referrer">`;
       } else {
         av.textContent = clean.slice(0, 2).toUpperCase();
       }
@@ -4006,6 +4052,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
     el('usrPinIn').value = '';
     el('usrDriveIn').value = currentUser ? (currentUser.driveFolder || '') : '';
     draftAvatarDataUrl = currentUser ? (currentUser.avatarUrl || '') : '';
+    if (el('usrAvatarUrlIn')) el('usrAvatarUrlIn').value = (draftAvatarDataUrl && !draftAvatarDataUrl.startsWith('data:')) ? draftAvatarDataUrl : '';
     renderAvatarPreviewBox(draftAvatarDataUrl, el('usrHandleIn').value);
     const kBtn = el('btnExportMyPrivateKey');
     const kTxt = el('usrKeyStatusText');
@@ -4026,6 +4073,35 @@ Fala desejada: ${speech || 'nenhuma'}`;
       ev.target.value = '';
       if (!f) return;
       await window.loginWithPrivatePassfile(await f.text());
+    };
+  }
+
+  if (el('usrAvatarFileIn')) {
+    el('usrAvatarFileIn').onchange = async ev => {
+      const f = ev.target.files && ev.target.files[0];
+      ev.target.value = '';
+      if (!f) return;
+      setMsg('🖼️ Processando foto de avatar (160×160)...');
+      const dataUrl = await compressAvatarFile(f);
+      if (!dataUrl) {
+        return setMsg('⚠️ Não foi possível processar esta imagem. Tente JPG, PNG ou WebP.');
+      }
+      draftAvatarDataUrl = dataUrl;
+      renderAvatarPreviewBox(draftAvatarDataUrl, el('usrHandleIn') ? el('usrHandleIn').value : 'HB');
+      if (currentUser) {
+        currentUser.avatarUrl = draftAvatarDataUrl;
+        currentUser.updatedAt = new Date().toISOString();
+        const uList = getUsersList();
+        const uIdx = uList.findIndex(u => u.uid === currentUser.uid);
+        if (uIdx >= 0) { uList[uIdx] = currentUser; saveUsersList(uList); }
+        registerOrUpdateUserIn10Index(currentUser, publicPosts.filter(p => p.authorId === currentUser.uid).length);
+        try { localStorage.setItem(SESSION_USER_KEY, JSON.stringify(currentUser)); } catch (e) {}
+        updateUserBadgeUI();
+        markAccountStatusDirty(true);
+        setMsg('✅ Avatar atualizado! Clique em "Entrar / Salvar Perfil" ou "⚡ Salvar Status (.json)" para exportar.');
+      } else {
+        setMsg('📷 Avatar carregado! Preencha seu @arroba, e-mail e PIN abaixo e clique em "Entrar / Salvar Perfil".');
+      }
     };
   }
 
@@ -4067,6 +4143,8 @@ Fala desejada: ${speech || 'nenhuma'}`;
       }
       const typedBio = (el('usrBioIn').value || '').trim().slice(0, 140);
       if (typedBio || isAlreadySameUser) existing.bio = typedBio;
+      const typedAvUrl = (el('usrAvatarUrlIn') ? el('usrAvatarUrlIn').value : '').trim();
+      if (typedAvUrl) draftAvatarDataUrl = typedAvUrl;
       if (draftAvatarDataUrl || isAlreadySameUser) existing.avatarUrl = draftAvatarDataUrl;
       if (pin) {
         existing.pinHash = await sha256Hex(pin);
@@ -4100,7 +4178,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
         handle,
         email,
         bio,
-        avatarUrl: draftAvatarDataUrl,
+        avatarUrl: ((el('usrAvatarUrlIn') ? el('usrAvatarUrlIn').value : '').trim() || draftAvatarDataUrl),
         pinHash,
         driveFolder,
         role: isBrute ? 'admin' : 'creator',
@@ -4272,6 +4350,14 @@ Fala desejada: ${speech || 'nenhuma'}`;
     m = u.match(/[?&]id=([a-zA-Z0-9_-]{15,})/i);
     if (m) return m[1];
     return '';
+  }
+
+  function resolveAvatarUrl(rawUrl) {
+    const u = String(rawUrl || '').trim();
+    if (!u) return '';
+    const gid = extractDriveId(u);
+    if (gid) return `https://drive.google.com/thumbnail?id=${gid}&sz=w400`;
+    return u;
   }
 
   function resolvePortalThumb(item) {
@@ -4627,7 +4713,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
         const isMine = isOwnPrivilegedAccount(a);
         cards.push(`<div class="pf-slot-card filled" style="${isMine ? 'border-color:rgba(0,240,255,.55);box-shadow:0 0 0 1px rgba(0,240,255,.18) inset' : ''}">
           <span class="pf-slot-num">#${String(slotNum).padStart(2,'0')}</span>
-          <div class="pf-avatar" style="width:28px;height:28px;font-size:10px">${a.avatarUrl ? `<img src="${a.avatarUrl}" alt="">` : clean.slice(0,2).toUpperCase()}</div>
+          <div class="pf-avatar" style="width:28px;height:28px;font-size:10px">${a.avatarUrl ? `<img src="${resolveAvatarUrl(a.avatarUrl)}" alt="" referrerpolicy="no-referrer">` : clean.slice(0,2).toUpperCase()}</div>
           <div style="min-width:0;flex:1">
             <div style="display:flex;align-items:center;gap:5px">
               <span style="font:700 11px 'JetBrains Mono',monospace;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@${clean}</span>
@@ -4752,7 +4838,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
         <div class="pf-body">
           <div class="pf-author-row">
             <span class="pf-card-author">
-              <span class="pf-card-av">${it.authorAvatar ? `<img src="${it.authorAvatar}" alt="">` : authorTag.replace(/^@/,'').slice(0,2).toUpperCase()}</span>
+              <span class="pf-card-av">${it.authorAvatar ? `<img src="${resolveAvatarUrl(it.authorAvatar)}" alt="" referrerpolicy="no-referrer">` : authorTag.replace(/^@/,'').slice(0,2).toUpperCase()}</span>
               <span class="pf-author-tag">${authorTag}</span>
             </span>
             ${isLocal
