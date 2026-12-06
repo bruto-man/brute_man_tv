@@ -661,11 +661,8 @@
       <button type="button" class="pf-nav-btn" data-cat="Personagens" onclick="setPortalCat('Personagens',this)">🦾 Personagens</button>
       <button type="button" class="pf-nav-btn" data-cat="Cenas" onclick="setPortalCat('Cenas',this)">🎬 Cenas</button>
       <div style="margin-top:auto;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:5px">
-        <button type="button" class="mini-tag" style="width:100%;padding:7px;background:rgba(0,240,255,.12);border-color:#00f0ff;color:#00f0ff" onclick="openNewPortalModal()">+ Postar no Feed</button>
-        <button type="button" class="mini-tag" style="width:100%;padding:7px" onclick="openMediaRefsDrawer()" title="Banco de Referências de Mídias em localStorage + IndexedDB + Limpeza de Cache">🗄️ Refs Mídia & Cache</button>
-        <button type="button" class="mini-tag" style="width:100%;padding:7px" onclick="downloadPortalJson()" title="Baixar JSON do Feed/Portal para backup ou GitHub">⬇ Baixar portal.json</button>
-        <label for="inPortalJson" class="mini-tag" style="width:100%;padding:7px;text-align:center;cursor:pointer">📂 Carregar .json</label>
-        <input id="inPortalJson" class="sr" type="file" accept=".json,application/json">
+        <button type="button" class="mini-tag" style="width:100%;padding:8px;background:rgba(0,240,255,.14);border-color:#00f0ff;color:#00f0ff;font-size:10.5px" onclick="openNewPortalModal()">+ Postar no Feed</button>
+        <button type="button" class="mini-tag" style="width:100%;padding:7px" onclick="openMediaRefsDrawer()" title="Banco de Referências de Mídias, Limpeza de Cache e Backup Manual">🗄️ Mídias, Cache &amp; Backup</button>
       </div>
     </aside>
 
@@ -716,8 +713,11 @@
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <button type="button" class="mini-tag" onclick="cleanOldQuotaCache()" title="Remove contadores antigos e caches temporários sem apagar seus projetos">🧹 Limpar Cache</button>
-          <button type="button" class="mini-tag" style="border-color:#ff9d3b;color:#ff9d3b" onclick="exportGlobalSocialFeedJson()" title="Exporta apenas os posts online públicos + gatilhos globais para alimentar a Rede Social">🌐 Exportar Feed Global (.json)</button>
-          <button type="button" class="mini-tag" style="border-color:#00f0ff;color:#00f0ff" onclick="exportMediaRefsDbJson()" title="Exporta todas as referências indexadas">⚡ Refs DB (.json)</button>
+          <button type="button" class="mini-tag" onclick="downloadPortalJson()" title="Fazer backup local do cofre privativo ou feed em JSON">⬇ Backup Local (.json)</button>
+          <label for="inPortalJson" class="mini-tag" style="cursor:pointer" title="Restaurar backup JSON para seu cofre privativo">📂 Restaurar Backup (.json)</label>
+          <input id="inPortalJson" class="sr" type="file" accept=".json,application/json">
+          <button type="button" class="mini-tag" style="border-color:#ff9d3b;color:#ff9d3b" onclick="exportGlobalSocialFeedJson()" title="Exportar snapshot do Feed Global">🌐 Feed Global (.json)</button>
+          <button type="button" class="mini-tag" style="border-color:#00f0ff;color:#00f0ff" onclick="exportMediaRefsDbJson()" title="Exportar referências de mídia indexadas">⚡ Refs DB (.json)</button>
         </div>
       </div>
       <div id="lsHeavyKeysList" style="margin-top:8px;font:10px 'JetBrains Mono',monospace;color:#8e918f;max-height:90px;overflow-y:auto"></div>
@@ -760,7 +760,11 @@
     <div class="pf-slots-grid" id="pfSlotsGrid"></div>
     <div style="margin-top:12px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
       <span style="font-size:10px;color:#8e918f">Índice mestre: <code>studiodata/contas/_indice_10_contas.json</code></span>
-      <button type="button" class="mini-tag" style="border-color:#ff9d3b;color:#ff9d3b" onclick="downloadUpdated10IndexJson()">⬇ Baixar _indice_10_contas.json Atualizado</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <label for="inApproveAccountJson" class="mini-tag" style="cursor:pointer;border-color:#00f0ff;color:#00f0ff;background:rgba(0,240,255,.12)" title="Importar e aprovar o arquivo <usuario>.json enviado por outro criador dos 10 Privilegiados">📥 Importar / Aprovar Conta (.json)</label>
+        <input id="inApproveAccountJson" class="sr" type="file" accept=".json,application/json">
+        <button type="button" class="mini-tag" style="border-color:#ff9d3b;color:#ff9d3b" onclick="downloadUpdated10IndexJson()">⬇ Baixar Índice (.json)</button>
+      </div>
     </div>
   </div>
 </div>
@@ -823,6 +827,24 @@
           <input id="usrPassfileIn" class="sr" type="file" accept=".json,application/json">
           <button type="button" id="btnExportMyPrivateKey" class="mini-tag" style="display:none;border-color:#ff9d3b;color:#ff9d3b;padding:6px 10px" onclick="downloadCurrentUserPrivateKey()">⬇️ Baixar Minha Chave</button>
         </div>
+      </div>
+    </div>
+
+    <div style="background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.32);border-radius:10px;padding:9px 10px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;flex-wrap:wrap">
+        <span style="font:700 10.5px 'JetBrains Mono',monospace;color:#22c55e">☁️ NUVEM GITHUB · PUBLICAÇÃO EM 1 CLIQUE (PC E CELULAR)</span>
+        <span id="usrCloudBadge" style="font:700 9px 'JetBrains Mono',monospace;color:#8e918f">Modo Offline / Manual</span>
+      </div>
+      <div class="two" style="margin-bottom:5px">
+        <input id="usrGhRepoIn" placeholder="Repositório (ex: bruto-man/brute_man_tv)" style="font-size:10.5px;padding:5px 8px">
+        <input id="usrGhBranchIn" placeholder="Branch (ex: main)" style="font-size:10.5px;padding:5px 8px">
+      </div>
+      <div class="row" style="margin-top:0;gap:5px">
+        <input id="usrGhTokenIn" type="password" placeholder="Cole seu GitHub Token (ghp_... ou github_pat_...) — fica só com você" style="font-size:10.5px;padding:5px 8px">
+        <button type="button" class="mini-tag" style="flex:0 0 auto;border-color:#22c55e;color:#22c55e;padding:5px 10px" onclick="saveUserCloudConfig()">💾 Conectar Nuvem</button>
+      </div>
+      <div style="font-size:9px;color:#8e918f;margin-top:4px">
+        Com a Nuvem conectada, publicar atualiza direto o GitHub e a BRUTE_MAN TV sem baixar arquivos .json! Ao baixar sua Chave Privada, esta conexão vai junto para usar no celular.
       </div>
     </div>
 
@@ -3744,17 +3766,32 @@ Fala desejada: ${speech || 'nenhuma'}`;
     accountStatusDirty = dirty;
     const stBtn = el('pfBtnSaveStatus');
     if (!stBtn || !currentUser) return;
+    const cloudOn = hasCloudSyncConfigured();
     const fname = sanitizeHandleToFileName(currentUser.handle);
-    if (dirty) {
-      stBtn.style.borderColor = '#ff9d3b';
-      stBtn.style.color = '#ff9d3b';
-      stBtn.style.background = 'rgba(255,157,59,.18)';
-      stBtn.textContent = `⚠️ Salvar Status (${fname}) · Pendente`;
+    if (cloudOn) {
+      if (dirty) {
+        stBtn.style.borderColor = '#ff9d3b';
+        stBtn.style.color = '#ff9d3b';
+        stBtn.style.background = 'rgba(255,157,59,.18)';
+        stBtn.textContent = '⚠️ Publicar Alterações na Nuvem (1-Clique)';
+      } else {
+        stBtn.style.borderColor = '#22c55e';
+        stBtn.style.color = '#22c55e';
+        stBtn.style.background = 'rgba(34,197,94,.14)';
+        stBtn.textContent = '🚀 Publicar na Nuvem (GitHub & TV)';
+      }
     } else {
-      stBtn.style.borderColor = '#00f0ff';
-      stBtn.style.color = '#00f0ff';
-      stBtn.style.background = 'rgba(0,240,255,.12)';
-      stBtn.textContent = `⚡ Salvar Status (${fname})`;
+      if (dirty) {
+        stBtn.style.borderColor = '#ff9d3b';
+        stBtn.style.color = '#ff9d3b';
+        stBtn.style.background = 'rgba(255,157,59,.18)';
+        stBtn.textContent = `⚠️ Exportar Perfil (${fname}) · Pendente`;
+      } else {
+        stBtn.style.borderColor = '#00f0ff';
+        stBtn.style.color = '#00f0ff';
+        stBtn.style.background = 'rgba(0,240,255,.12)';
+        stBtn.textContent = `⚡ Exportar Perfil (${fname})`;
+      }
     }
   }
 
@@ -3823,7 +3860,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
       const uIdx = uList.findIndex(u => u.uid === currentUser.uid);
       if (uIdx >= 0) { uList[uIdx] = currentUser; saveUsersList(uList); }
       registerOrUpdateUserIn10Index(currentUser, publicPosts.filter(p => p.authorId === currentUser.uid).length);
-      try { localStorage.setItem(SESSION_USER_KEY, JSON.stringify(currentUser)); } catch (e) {}
+      try { localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(currentUser)); } catch (e) {}
       updateUserBadgeUI();
       markAccountStatusDirty(true);
       setMsg(isDrive
@@ -3845,7 +3882,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
       const uIdx = uList.findIndex(u => u.uid === currentUser.uid);
       if (uIdx >= 0) { uList[uIdx] = currentUser; saveUsersList(uList); }
       registerOrUpdateUserIn10Index(currentUser, publicPosts.filter(p => p.authorId === currentUser.uid).length);
-      try { localStorage.setItem(SESSION_USER_KEY, JSON.stringify(currentUser)); } catch (e) {}
+      try { localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(currentUser)); } catch (e) {}
       updateUserBadgeUI();
       markAccountStatusDirty(true);
       setMsg('🗑️ Avatar removido do perfil.');
@@ -3921,6 +3958,329 @@ Fala desejada: ${speech || 'nenhuma'}`;
     setMsg('🌐 Exibindo o Feed Público Global.');
   };
 
+  /* ===== v4.3.3 MOTOR UNIFICADO DE PUBLICAÇÃO NUVEM GITHUB (1 CLIQUE PC & MOBILE) ===== */
+  const CLOUD_CFG_STORAGE_KEY = 'hb_github_cloud_cfg_v1';
+  const DEFAULT_GH_REPO = 'bruto-man/brute_man_tv';
+  const DEFAULT_GH_BRANCH = 'main';
+
+  function loadStoredCloudConfig() {
+    try {
+      const raw = localStorage.getItem(CLOUD_CFG_STORAGE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && typeof p === 'object') {
+          return {
+            repo: String(p.repo || DEFAULT_GH_REPO).trim(),
+            branch: String(p.branch || DEFAULT_GH_BRANCH).trim() || DEFAULT_GH_BRANCH,
+            token: String(p.token || '').trim()
+          };
+        }
+      }
+    } catch (e) {}
+    return { repo: DEFAULT_GH_REPO, branch: DEFAULT_GH_BRANCH, token: '' };
+  }
+
+  function saveStoredCloudConfig(cfg) {
+    try {
+      localStorage.setItem(CLOUD_CFG_STORAGE_KEY, JSON.stringify({
+        repo: String(cfg.repo || DEFAULT_GH_REPO).trim(),
+        branch: String(cfg.branch || DEFAULT_GH_BRANCH).trim() || DEFAULT_GH_BRANCH,
+        token: String(cfg.token || '').trim()
+      }));
+    } catch (e) {}
+  }
+
+  function getActiveGitHubCloudConfig() {
+    const base = loadStoredCloudConfig();
+    if (currentUser) {
+      if (currentUser.githubRepo) base.repo = String(currentUser.githubRepo).trim();
+      if (currentUser.githubBranch) base.branch = String(currentUser.githubBranch).trim();
+      if (currentUser.githubToken) base.token = String(currentUser.githubToken).trim();
+    }
+    return base;
+  }
+
+  function hasCloudSyncConfigured() {
+    const cfg = getActiveGitHubCloudConfig();
+    return !!(cfg.repo && cfg.token);
+  }
+
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(String(str));
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function base64ToUtf8(b64) {
+    const clean = String(b64 || '').replace(/\s+/g, '');
+    const bin = atob(clean);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  async function ghApiGetFile(repo, branch, path, token) {
+    const headers = { Accept: 'application/vnd.github+json' };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const r = await fetch(`https://api.github.com/repos/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, { headers, cache: 'no-store' });
+    if (!r.ok) return null;
+    const meta = await r.json();
+    return { sha: meta.sha, raw: base64ToUtf8(meta.content || '') };
+  }
+
+  async function ghApiPutFile(repo, branch, path, textContent, commitMsg, token, existingSha) {
+    const res = await fetch(`https://api.github.com/repos/${repo}/contents/${path}`, {
+      method: 'PUT',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        message: commitMsg,
+        content: utf8ToBase64(textContent),
+        branch,
+        ...(existingSha ? { sha: existingSha } : {})
+      })
+    });
+    if (!res.ok) {
+      let errDetail = `HTTP ${res.status}`;
+      try {
+        const j = await res.json();
+        if (j && j.message) errDetail = j.message;
+      } catch (e) {}
+      throw new Error(`${path}: ${errDetail}`);
+    }
+    return await res.json();
+  }
+
+  function updateCloudConfigModalUI() {
+    const cfg = getActiveGitHubCloudConfig();
+    if (el('usrGhRepoIn')) el('usrGhRepoIn').value = cfg.repo || DEFAULT_GH_REPO;
+    if (el('usrGhBranchIn')) el('usrGhBranchIn').value = cfg.branch || DEFAULT_GH_BRANCH;
+    if (el('usrGhTokenIn')) el('usrGhTokenIn').value = cfg.token || '';
+    const badge = el('usrCloudBadge');
+    if (badge) {
+      if (cfg.token && cfg.repo) {
+        badge.textContent = '🟢 Nuvem Conectada (1-Clique Ativo)';
+        badge.style.color = '#22c55e';
+      } else {
+        badge.textContent = '⚪ Sem Token (Exportação Manual)';
+        badge.style.color = '#8e918f';
+      }
+    }
+  }
+
+  window.saveUserCloudConfig = function() {
+    const repo = (el('usrGhRepoIn') ? el('usrGhRepoIn').value : '').trim() || DEFAULT_GH_REPO;
+    const branch = (el('usrGhBranchIn') ? el('usrGhBranchIn').value : '').trim() || DEFAULT_GH_BRANCH;
+    const token = (el('usrGhTokenIn') ? el('usrGhTokenIn').value : '').trim();
+    saveStoredCloudConfig({ repo, branch, token });
+    if (currentUser) {
+      currentUser.githubRepo = repo;
+      currentUser.githubBranch = branch;
+      currentUser.githubToken = token;
+      const uList = getUsersList();
+      const uIdx = uList.findIndex(u => u.uid === currentUser.uid);
+      if (uIdx >= 0) { uList[uIdx] = currentUser; saveUsersList(uList); }
+      try { localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(currentUser)); } catch (e) {}
+      markAccountStatusDirty(accountStatusDirty);
+    }
+    updateCloudConfigModalUI();
+    setMsg(token
+      ? `☁️ Nuvem GitHub conectada (${repo})! Agora publicar atualiza direto o Feed Público e a TV em 1 clique.`
+      : '⚪ Token removido. Modo de exportação manual ativado.');
+  };
+
+  window.publishPayloadToGithubCloud = async function(accountStatusObj) {
+    const cfg = getActiveGitHubCloudConfig();
+    if (!cfg.token || !cfg.repo) {
+      throw new Error('NO_CLOUD_TOKEN');
+    }
+    const folder = 'studiodata/contas';
+    const accFilename = sanitizeHandleToFileName(accountStatusObj.handle);
+
+    // Garantia absoluta: nunca enviar segredos ao GitHub
+    const safeAccountPayload = {
+      schema: 'hb_conta_status_v1',
+      slot: accountStatusObj.slot || 1,
+      uid: accountStatusObj.uid,
+      handle: accountStatusObj.handle,
+      email: accountStatusObj.email || '',
+      bio: accountStatusObj.bio || '',
+      avatarUrl: accountStatusObj.avatarUrl || '',
+      driveFolder: accountStatusObj.driveFolder || '',
+      ...(accountStatusObj.publicKeyHash ? { publicKeyHash: accountStatusObj.publicKeyHash } : {}),
+      updatedAt: new Date().toISOString(),
+      publicPosts: (accountStatusObj.publicPosts || []).filter(p => p && p.primaryUrl && !String(p.primaryUrl).startsWith('local://'))
+    };
+
+    setMsg(`☁️ Lendo estado atual de ${cfg.repo}...`);
+    const remoteIdxFile = await ghApiGetFile(cfg.repo, cfg.branch, `${folder}/_indice_10_contas.json`, cfg.token);
+    let remoteIdx = { schema: 'hb_10_privilegiados_index_v1', maxSlots: MAX_PRIVILEGED_SLOTS, updatedAt: new Date().toISOString(), accounts: [] };
+    if (remoteIdxFile) {
+      try {
+        const parsedIdx = JSON.parse(remoteIdxFile.raw);
+        if (parsedIdx && Array.isArray(parsedIdx.accounts)) remoteIdx = parsedIdx;
+      } catch (e) {}
+    }
+
+    // Valida publicKeyHash contra conta existente no repositório
+    const remoteAccFile = await ghApiGetFile(cfg.repo, cfg.branch, `${folder}/${accFilename}`, cfg.token);
+    if (remoteAccFile) {
+      try {
+        const oldAcc = JSON.parse(remoteAccFile.raw);
+        if (oldAcc.publicKeyHash && safeAccountPayload.publicKeyHash && oldAcc.publicKeyHash !== safeAccountPayload.publicKeyHash) {
+          throw new Error(`Chave pública divergente para ${safeAccountPayload.handle}. Carregue sua Chave Privada original.`);
+        }
+      } catch (e) {
+        if (e.message && e.message.includes('Chave pública divergente')) throw e;
+      }
+    }
+
+    // Atualiza ou insere a conta no índice mantendo todas as outras intactas (ex: @Gemini_HB)
+    const nextAccounts = [...(remoteIdx.accounts || [])];
+    const existingSlotIdx = nextAccounts.findIndex(a => a.file === accFilename || a.uid === safeAccountPayload.uid);
+    const slotNumber = existingSlotIdx >= 0 ? nextAccounts[existingSlotIdx].slot : (nextAccounts.length + 1);
+    safeAccountPayload.slot = slotNumber;
+
+    const summaryEntry = {
+      slot: slotNumber,
+      uid: safeAccountPayload.uid,
+      handle: safeAccountPayload.handle,
+      file: accFilename,
+      email: safeAccountPayload.email,
+      bio: safeAccountPayload.bio,
+      avatarUrl: safeAccountPayload.avatarUrl,
+      ...(safeAccountPayload.publicKeyHash ? { publicKeyHash: safeAccountPayload.publicKeyHash } : {}),
+      role: safeAccountPayload.uid === BRUTO_MASTER_UID ? 'admin' : (safeAccountPayload.uid === GEMINI_ARCHITECT_UID ? 'architect' : 'creator'),
+      status: 'active',
+      updatedAt: safeAccountPayload.updatedAt,
+      publicPostsCount: safeAccountPayload.publicPosts.length
+    };
+
+    if (existingSlotIdx >= 0) {
+      nextAccounts[existingSlotIdx] = summaryEntry;
+    } else {
+      if (nextAccounts.length >= MAX_PRIVILEGED_SLOTS) {
+        throw new Error('Limite de 10 contas privilegiadas atingido no repositório.');
+      }
+      nextAccounts.push(summaryEntry);
+    }
+
+    const updatedIndexObj = {
+      schema: 'hb_10_privilegiados_index_v1',
+      maxSlots: MAX_PRIVILEGED_SLOTS,
+      updatedAt: new Date().toISOString(),
+      accounts: nextAccounts.slice(0, MAX_PRIVILEGED_SLOTS)
+    };
+
+    // Reconstrói feed_global.json consolidando todas as contas ativas do repositório
+    const allConsolidatedPosts = [];
+    for (const acc of updatedIndexObj.accounts) {
+      if (acc.file === accFilename) {
+        safeAccountPayload.publicPosts.forEach(p => {
+          allConsolidatedPosts.push({
+            ...p,
+            authorSlot: acc.slot,
+            authorId: safeAccountPayload.uid,
+            authorHandle: safeAccountPayload.handle,
+            authorAvatar: safeAccountPayload.avatarUrl,
+            authorEmail: safeAccountPayload.email,
+            authorBio: safeAccountPayload.bio
+          });
+        });
+      } else {
+        const otherFile = await ghApiGetFile(cfg.repo, cfg.branch, `${folder}/${acc.file}`, cfg.token);
+        if (otherFile) {
+          try {
+            const otherData = JSON.parse(otherFile.raw);
+            if (Array.isArray(otherData.publicPosts)) {
+              otherData.publicPosts.forEach(p => {
+                if (!p || !p.primaryUrl || String(p.primaryUrl).startsWith('local://')) return;
+                allConsolidatedPosts.push({
+                  ...p,
+                  authorSlot: acc.slot,
+                  authorId: otherData.uid || acc.uid,
+                  authorHandle: otherData.handle || acc.handle,
+                  authorAvatar: otherData.avatarUrl || acc.avatarUrl || '',
+                  authorEmail: otherData.email || acc.email || '',
+                  authorBio: otherData.bio || acc.bio || ''
+                });
+              });
+            }
+          } catch (e) {}
+        }
+      }
+    }
+
+    const remoteGlobalFile = await ghApiGetFile(cfg.repo, cfg.branch, `${folder}/feed_global.json`, cfg.token);
+    const updatedGlobalFeedObj = {
+      schema: 'hb_feed_global_consolidado_v1',
+      generatedAt: new Date().toISOString(),
+      totalAccounts: updatedIndexObj.accounts.length,
+      totalPosts: allConsolidatedPosts.length,
+      posts: allConsolidatedPosts
+    };
+
+    setMsg(`🚀 Publicando ${accFilename} na nuvem...`);
+    await ghApiPutFile(
+      cfg.repo, cfg.branch, `${folder}/${accFilename}`,
+      JSON.stringify(safeAccountPayload, null, 2),
+      `feat(rede): publica ${accFilename} (${safeAccountPayload.publicPosts.length} post(s)) via HB Studio`,
+      cfg.token,
+      remoteAccFile ? remoteAccFile.sha : undefined
+    );
+
+    setMsg('🚀 Atualizando índice dos 10 Privilegiados...');
+    await ghApiPutFile(
+      cfg.repo, cfg.branch, `${folder}/_indice_10_contas.json`,
+      JSON.stringify(updatedIndexObj, null, 2),
+      `chore(rede): atualiza _indice_10_contas.json (${updatedIndexObj.accounts.length}/10)`,
+      cfg.token,
+      remoteIdxFile ? remoteIdxFile.sha : undefined
+    );
+
+    setMsg('🚀 Consolidando feed_global.json para TV e Rede Social...');
+    await ghApiPutFile(
+      cfg.repo, cfg.branch, `${folder}/feed_global.json`,
+      JSON.stringify(updatedGlobalFeedObj, null, 2),
+      `chore(rede): consolida feed_global.json (${allConsolidatedPosts.length} post(s))`,
+      cfg.token,
+      remoteGlobalFile ? remoteGlobalFile.sha : undefined
+    );
+
+    privileged10Index = updatedIndexObj;
+    saveStored10Index();
+    remote10AccountsPosts = allConsolidatedPosts.map(p => ({
+      id: p.postId || ('pf_' + Math.random().toString(36).slice(2, 7)),
+      title: p.title || 'Post',
+      date: p.date || '',
+      category: p.category || 'Cenas',
+      model: p.model || 'Flow',
+      mediaUrl: p.primaryUrl,
+      coverUrl: p.primaryUrl,
+      medias: (p.onlineLinks || [p.primaryUrl]).map((u, mi) => ({ id: 'm_' + mi, url: u, kind: 'primary', label: p.title })),
+      flowUrl: p.flowUrl || '',
+      prompt: p.prompt || '',
+      ...(p.docMarkdown ? { docMarkdown: p.docMarkdown, docFileName: p.docFileName || 'HUB_VERSOES.md' } : {}),
+      authorId: p.authorId,
+      authorHandle: p.authorHandle,
+      authorAvatar: p.authorAvatar || '',
+      authorEmail: p.authorEmail || '',
+      authorBio: p.authorBio || '',
+      visibility: 'public'
+    }));
+    lastRemoteFingerprint = '';
+    window.renderPortalGrid();
+    return {
+      accFilename,
+      postsCount: safeAccountPayload.publicPosts.length,
+      totalGlobal: allConsolidatedPosts.length
+    };
+  };
+
   /* ===== v4.3 PAR DE CHAVES ASSIMÉTRICAS (CHAVE PÚBLICA + PASSFILE PRIVADO) ===== */
   const BRUTO_PRE_PUB_HASH = "d5152439c7dd75455cb84a4aabc4a21a58368e9b9546ce79b6a7c8512128c3bd";
   const GEMINI_PRE_PUB_HASH = "ed1fd9b3ea0a522b79f2c7ecf3bb657c72cadbc095f1ef1c5e88d7fa1b8de300";
@@ -3965,6 +4325,11 @@ Fala desejada: ${speech || 'nenhuma'}`;
       role: userObj.role || 'creator',
       privateToken: userObj.privateToken,
       publicKeyHash: userObj.publicKeyHash,
+      ...(getActiveGitHubCloudConfig().token ? {
+        githubRepo: getActiveGitHubCloudConfig().repo,
+        githubBranch: getActiveGitHubCloudConfig().branch,
+        githubToken: getActiveGitHubCloudConfig().token
+      } : {}),
       issuedAt: new Date().toISOString()
     };
   }
@@ -3975,7 +4340,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
     const list = getUsersList();
     const idx = list.findIndex(u => u.uid === currentUser.uid);
     if (idx >= 0) { list[idx] = currentUser; saveUsersList(list); }
-    try { localStorage.setItem(SESSION_USER_KEY, JSON.stringify(currentUser)); } catch (e) {}
+    try { localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(currentUser)); } catch (e) {}
     const passObj = buildPrivatePassfileObject(currentUser);
     const baseName = sanitizeHandleToFileName(currentUser.handle).replace(/\.json$/i, '');
     const blob = new Blob([JSON.stringify(passObj, null, 2)], { type: 'application/json' });
@@ -4030,10 +4395,16 @@ Fala desejada: ${speech || 'nenhuma'}`;
       if (pf.avatarUrl) acc.avatarUrl = pf.avatarUrl;
       if (pf.driveFolder) acc.driveFolder = pf.driveFolder;
     }
+    if (pf.githubToken) {
+      acc.githubRepo = pf.githubRepo || DEFAULT_GH_REPO;
+      acc.githubBranch = pf.githubBranch || DEFAULT_GH_BRANCH;
+      acc.githubToken = String(pf.githubToken).trim();
+      saveStoredCloudConfig({ repo: acc.githubRepo, branch: acc.githubBranch, token: acc.githubToken });
+    }
     saveUsersList(list);
     currentUser = acc;
     registerOrUpdateUserIn10Index(currentUser, publicPosts.filter(p => p.authorId === currentUser.uid).length);
-    try { localStorage.setItem(SESSION_USER_KEY, JSON.stringify(currentUser)); } catch (e) {}
+    try { localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(currentUser)); } catch (e) {}
     loadPrivateVaultForCurrentUser();
     updateUserBadgeUI();
     window.closeUserAuthModal();
@@ -4054,6 +4425,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
     draftAvatarDataUrl = currentUser ? (currentUser.avatarUrl || '') : '';
     if (el('usrAvatarUrlIn')) el('usrAvatarUrlIn').value = (draftAvatarDataUrl && !draftAvatarDataUrl.startsWith('data:')) ? draftAvatarDataUrl : '';
     renderAvatarPreviewBox(draftAvatarDataUrl, el('usrHandleIn').value);
+    updateCloudConfigModalUI();
     const kBtn = el('btnExportMyPrivateKey');
     const kTxt = el('usrKeyStatusText');
     if (kBtn) kBtn.style.display = currentUser ? 'inline-block' : 'none';
@@ -4095,7 +4467,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
         const uIdx = uList.findIndex(u => u.uid === currentUser.uid);
         if (uIdx >= 0) { uList[uIdx] = currentUser; saveUsersList(uList); }
         registerOrUpdateUserIn10Index(currentUser, publicPosts.filter(p => p.authorId === currentUser.uid).length);
-        try { localStorage.setItem(SESSION_USER_KEY, JSON.stringify(currentUser)); } catch (e) {}
+        try { localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(currentUser)); } catch (e) {}
         updateUserBadgeUI();
         markAccountStatusDirty(true);
         setMsg('✅ Avatar atualizado! Clique em "Entrar / Salvar Perfil" ou "⚡ Salvar Status (.json)" para exportar.');
@@ -4498,7 +4870,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
     const uList = getUsersList();
     const uIdx = uList.findIndex(u => u.uid === currentUser.uid);
     if (uIdx >= 0) { uList[uIdx] = currentUser; saveUsersList(uList); }
-    try { localStorage.setItem(SESSION_USER_KEY, JSON.stringify(currentUser)); } catch (e) {}
+    try { localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(currentUser)); } catch (e) {}
     const fname = sanitizeHandleToFileName(currentUser.handle);
     const myPublicItems = [
       ...privateVaultItems.filter(it => it.visibility === 'public' && !it.isLocalOnly),
@@ -4551,9 +4923,6 @@ Fala desejada: ${speech || 'nenhuma'}`;
       window.dispatchEvent(new CustomEvent('hb:account-status-saved', { detail: statusPayload }));
     } catch (e) {}
 
-    markAccountStatusDirty(false);
-    try { if (typeof BroadcastChannel !== 'undefined') { const bc = new BroadcastChannel('hb_brute_cast'); bc.postMessage({ type: 'HB_ACCOUNT_STATUS_SAVED', handle: currentUser.handle, publicPostsCount: cleanPublicPosts.length }); bc.close(); } } catch (e) {}
-    window.downloadLastStatusJsonFile();
     if (!hadToken) {
       const baseName = fname.replace(/\.json$/i, '');
       const passObj = buildPrivatePassfileObject(currentUser);
@@ -4565,13 +4934,40 @@ Fala desejada: ${speech || 'nenhuma'}`;
       }, 350);
     }
 
-    if (el('pfSnapModalTitle')) el('pfSnapModalTitle').textContent = `⚡ STATUS GERADO: ${fname.toUpperCase()}`;
+    if (hasCloudSyncConfigured()) {
+      const stBtn = el('pfBtnSaveStatus');
+      if (stBtn) { stBtn.disabled = true; stBtn.textContent = '⏳ Publicando no GitHub...'; }
+      try {
+        const res = await window.publishPayloadToGithubCloud(statusPayload);
+        markAccountStatusDirty(false);
+        try { if (typeof BroadcastChannel !== 'undefined') { const bc = new BroadcastChannel('hb_brute_cast'); bc.postMessage({ type: 'HB_ACCOUNT_STATUS_SAVED', handle: currentUser.handle, publicPostsCount: res.postsCount }); bc.close(); } } catch (e) {}
+        setMsg(`✅ Publicado na Nuvem (${res.accFilename})! Feed Público e BRUTE_MAN TV atualizados (${res.totalGlobal} post(s) no ar).`);
+      } catch (err) {
+        setMsg(`⚠️ Falha na nuvem (${err && err.message ? err.message : 'erro'}). Abrindo cópia local de segurança...`);
+        window.downloadLastStatusJsonFile();
+        if (el('pfSnapModalTitle')) el('pfSnapModalTitle').textContent = `⚡ STATUS GERADO: ${fname.toUpperCase()}`;
+        if (el('pfSnapFileName')) el('pfSnapFileName').textContent = fname;
+        if (el('pfSnapBtnFile')) el('pfSnapBtnFile').textContent = fname;
+        if (el('pfSnapJsonPreview')) el('pfSnapJsonPreview').textContent = JSON.stringify(statusPayload, null, 2);
+        if (el('pfStatusSnapModalBg')) el('pfStatusSnapModalBg').classList.add('open');
+      } finally {
+        if (stBtn) stBtn.disabled = false;
+        markAccountStatusDirty(accountStatusDirty);
+      }
+      return;
+    }
+
+    markAccountStatusDirty(false);
+    try { if (typeof BroadcastChannel !== 'undefined') { const bc = new BroadcastChannel('hb_brute_cast'); bc.postMessage({ type: 'HB_ACCOUNT_STATUS_SAVED', handle: currentUser.handle, publicPostsCount: cleanPublicPosts.length }); bc.close(); } } catch (e) {}
+    window.downloadLastStatusJsonFile();
+
+    if (el('pfSnapModalTitle')) el('pfSnapModalTitle').textContent = `⚡ PERFIL EXPORTADO: ${fname.toUpperCase()}`;
     if (el('pfSnapFileName')) el('pfSnapFileName').textContent = fname;
     if (el('pfSnapBtnFile')) el('pfSnapBtnFile').textContent = fname;
     if (el('pfSnapJsonPreview')) el('pfSnapJsonPreview').textContent = JSON.stringify(statusPayload, null, 2);
     if (el('pfStatusSnapModalBg')) el('pfStatusSnapModalBg').classList.add('open');
 
-    setMsg(`⚡ Status de ${currentUser.handle} salvo em "${fname}" (${cleanPublicPosts.length} post(s) público(s))!`);
+    setMsg(`⚡ Arquivo "${fname}" gerado! Conecte o Token GitHub no seu Perfil para publicar em 1 clique sem baixar arquivos.`);
   };
 
   window.closeStatusSnapModal = function() {
@@ -5420,6 +5816,47 @@ Fala desejada: ${speech || 'nenhuma'}`;
           setMsg(`📂 ${arr.length} item(ns) importado(s) para o cofre privativo de ${currentUser.handle}!`);
         }
       } catch (err) { setMsg('⚠️ Erro ao ler arquivo JSON.'); }
+    };
+  }
+
+
+  if (el('inApproveAccountJson')) {
+    el('inApproveAccountJson').onchange = async ev => {
+      const f = ev.target.files && ev.target.files[0];
+      ev.target.value = '';
+      if (!f) return;
+      let parsed;
+      try { parsed = JSON.parse(await f.text()); } catch (e) {
+        return setMsg('❌ Arquivo JSON inválido.');
+      }
+      if (!parsed || parsed.schema !== 'hb_conta_status_v1' || !parsed.handle) {
+        return setMsg('⚠️ Selecione um arquivo válido de conta (<usuario>.json).');
+      }
+      if (parsed.privateToken || parsed.githubToken) {
+        return setMsg('🚨 BLOQUEADO: Este arquivo contém segredos privados! Nunca importe uma Chave Privada aqui.');
+      }
+      if (hasCloudSyncConfigured()) {
+        try {
+          const res = await window.publishPayloadToGithubCloud(parsed);
+          renderPrivileged10Grid();
+          setMsg(`✅ Conta ${parsed.handle} (${res.accFilename}) aprovada e publicada direto no GitHub!`);
+        } catch (err) {
+          setMsg(`⚠️ Erro ao publicar conta aprovada: ${err.message}`);
+        }
+      } else {
+        const reg = registerOrUpdateUserIn10Index({
+          uid: parsed.uid || ('usr_' + Date.now().toString(36)),
+          handle: parsed.handle,
+          email: parsed.email || '',
+          bio: parsed.bio || '',
+          avatarUrl: parsed.avatarUrl || '',
+          publicKeyHash: parsed.publicKeyHash || ''
+        }, Array.isArray(parsed.publicPosts) ? parsed.publicPosts.length : 0);
+        if (!reg.ok) return setMsg('🔒 Limite de 10 contas privilegiadas atingido.');
+        renderPrivileged10Grid();
+        window.downloadUpdated10IndexJson();
+        setMsg(`✅ Conta ${parsed.handle} adicionada ao índice local! Conecte a Nuvem GitHub no seu Perfil para publicar em 1 clique.`);
+      }
     };
   }
 
