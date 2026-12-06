@@ -201,7 +201,8 @@
   .ver-switch button.act-flow{background:linear-gradient(135deg,#00f0ff,#0099cc);color:#05070d;box-shadow:0 0 12px rgba(0,240,255,.35)}
 
   #portalFlowView{display:none;grid-column:1/-1;background:#0a0b0e;border:1px solid var(--l);border-radius:12px;padding:12px;min-height:540px}
-  body.mode-portal #colMidia,body.mode-portal #stageBox,body.mode-portal #colShare,body.mode-portal #mobTabs{display:none!important}
+  body.mode-portal #colMidia,body.mode-portal #stageBox,body.mode-portal #colShare,body.mode-portal #mobTabs,body.mode-portal #btnDockL,body.mode-portal #btnDockR,body.mode-portal #btnLockMode,body.mode-portal #btnBackToSocial{display:none!important}
+  body:not(.mode-portal) #btnBackToSocial{display:inline-flex!important}
   body.mode-portal #portalFlowView{display:grid;grid-template-columns:195px 1fr;gap:14px}
   @media(max-width:860px){body.mode-portal #portalFlowView{grid-template-columns:1fr}}
 
@@ -297,7 +298,7 @@
 
 </style>
 </head>
-<body>
+<body class="mode-portal">
 <main>
   <div id="topBanner">
     <img id="bannerImg" alt="Banner">
@@ -317,10 +318,11 @@
     </div>
 
     <div class="top-ctrl">
-      <div class="ver-switch" title="Alternar entre v1.0 Estúdio Clássico e v2.0 Portal Flow Bruto">
-        <button type="button" id="btnVer1" class="act" onclick="setStudioVer('v1')">⚡ v1.0 Estúdio</button>
-        <button type="button" id="btnVer2" onclick="setStudioVer('v2')">🎬 v2.0 Portal Flow</button>
+      <div class="ver-switch" title="Rede Social da TV em primeiro plano · Bancada Estúdio como ferramenta do criador">
+        <button type="button" id="btnVer2" class="act-flow" onclick="setStudioVer('v2')">🌐 Rede Social TV</button>
+        <button type="button" id="btnVer1" onclick="setStudioVer('v1')">⚡ Bancada Estúdio</button>
       </div>
+      <button type="button" id="btnBackToSocial" class="dock-btn" style="display:none;border-color:#00f0ff;color:#00f0ff;background:rgba(0,240,255,.12)" onclick="setStudioVer('v2')" title="Voltar para a Rede Social da TV">← Rede Social</button>
       <button type="button" id="btnDockL" class="dock-btn" onclick="toggleSide('L')" title="Recolher/Expandir Painel Esquerdo ([)">⟨ Mídia</button>
       <button type="button" id="btnDockR" class="dock-btn" onclick="toggleSide('R')" title="Recolher/Expandir Painel Direito (])">Texto ⟩</button>
       <div class="hud-drawer closed" id="hudDrawer">
@@ -497,7 +499,7 @@
       <button type="button" class="g-btn" onclick="exportPNG()">📸 PNG</button>
       <button type="button" class="p" onclick="exportGIF()">🎞️ GIF</button>
       <button type="button" class="p" id="btnVid" onclick="exportVID()">🎬 Vídeo (<span id="vBtnDur">4</span>s)</button>
-      <button type="button" class="g-btn" onclick="sendStageToPortal()" title="Catalogar esta criação no Portal Flow Bruto (v2.0)">📌 Portal</button>
+      <button type="button" class="g-btn" onclick="sendStageToPortal()" title="Capturar frame do palco e enviar direto para o seu Feed Particular / Rede Social">📌 Enviar ao Feed</button>
     </div>
     <div id="out" style="width:100%;max-width:480px"></div>
   </section>
@@ -633,17 +635,21 @@
   <section id="portalFlowView" aria-label="Portal Flow Bruto">
     <aside class="pf-side">
       <div class="pf-user-bar" id="pfUserBox">
-        <div class="pf-user-chip">
+        <div class="pf-user-chip" style="cursor:pointer" onclick="if(currentUser){goToMyProfileFeed();}else{openUserAuthModal();}" title="Clique para abrir seu Perfil Pessoal ou entrar">
           <div class="pf-avatar" id="pfUserAvatar">HB</div>
           <div style="min-width:0;flex:1">
             <div id="pfUserHandle" style="font:700 11px 'JetBrains Mono',monospace;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@Visitante</div>
-            <div id="pfUserRole" style="font-size:9px;color:#8e918f">Estúdio Público Local</div>
+            <div id="pfUserRole" style="font-size:9px;color:#8e918f">Navegando no Feed Público</div>
           </div>
         </div>
         <div id="pfUserEmailShow" class="pf-user-mail" style="display:none"></div>
         <div id="pfUserBioShow" class="pf-user-bio" style="display:none"></div>
+        <div id="pfSocialProfileNav" style="display:none;flex-direction:column;gap:4px;margin-top:2px">
+          <button type="button" class="mini-tag" style="width:100%;padding:6px;background:rgba(168,85,247,.14);border-color:rgba(168,85,247,.55);color:#e9d5ff;text-align:left" onclick="goToMyProfileFeed()" id="pfBtnMyProfile">👤 Meu Perfil & Feed Pessoal</button>
+          <button type="button" class="mini-tag" style="width:100%;padding:6px;background:rgba(0,240,255,.08);border-color:rgba(0,240,255,.4);color:#a5f3fc;text-align:left" onclick="goToPublicFeed()" id="pfBtnBackPublic">🌐 Voltar ao Feed Público</button>
+        </div>
         <button type="button" class="mini-tag" style="width:100%;padding:6px;background:rgba(0,240,255,.12);border-color:#00f0ff;color:#00f0ff;display:none" onclick="triggerSaveUserStatusSnapshot()" id="pfBtnSaveStatus" title="Gera e baixa o arquivo <seu_usuario>.json atualizado para studiodata/contas/">⚡ Salvar Status (.json)</button>
-        <button type="button" class="mini-tag" style="width:100%;padding:5px;border-color:rgba(255,157,59,.5);color:#ff9d3b" onclick="openUserAuthModal()" id="pfBtnAuth">👤 Criar / Editar Conta</button>
+        <button type="button" class="mini-tag" style="width:100%;padding:5px;border-color:rgba(255,157,59,.5);color:#ff9d3b" onclick="openUserAuthModal()" id="pfBtnAuth">🔑 Entrar / Criar Conta</button>
       </div>
 
       <div style="font:700 10px 'JetBrains Mono',monospace;color:#00f0ff;padding:2px 6px 4px">
@@ -684,7 +690,8 @@
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
           <span id="pfCountBadge" style="font:700 10px 'JetBrains Mono',monospace;color:#8e918f">0 posts</span>
           <button type="button" class="mini-tag" style="padding:6px 10px;border-color:#00f0ff;color:#00f0ff" onclick="syncAll10AccountsStatus(true)">🔄 Atualizar Feed</button>
-          <button type="button" class="g-btn" style="width:auto;padding:6px 12px;font-size:11px" onclick="openNewPortalModal()">+ Novo Post / Mídia</button>
+          <button type="button" class="mini-tag" style="padding:6px 10px;border-color:#d8b4fe;color:#e9d5ff;background:rgba(168,85,247,.14)" onclick="openStudioCreatorBench()" title="Abrir a Bancada do Estúdio para criar ou editar uma cena">⚡ Criar na Bancada</button>
+          <button type="button" class="g-btn" style="width:auto;padding:6px 12px;font-size:11px" onclick="openNewPortalModal()">+ Publicar Link / Mídia</button>
         </div>
       </div>
       <div class="pf-grid" id="pfGrid"></div>
@@ -781,7 +788,7 @@
 <div class="pf-modal-bg" id="pfUserModalBg" onclick="if(event.target===this)closeUserAuthModal()">
   <div class="pf-modal" style="max-width:490px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <strong style="font:700 13px 'JetBrains Mono',monospace;color:#ff9d3b">👤 CRIE SUA CONTA PARA PUBLICAR & SALVAR</strong>
+      <strong style="font:700 13px 'JetBrains Mono',monospace;color:#ff9d3b">🔑 ENTRAR NA SUA CONTA OU CRIAR PERFIL</strong>
       <button type="button" class="mini-tag" onclick="closeUserAuthModal()">✕ Fechar</button>
     </div>
     <div id="usrPendingPostNotice" class="pf-pending-alert">
@@ -801,30 +808,33 @@
       </div>
     </div>
 
+    <div style="font-size:10.5px;color:#9fb3c8;margin-bottom:8px;line-height:1.4">
+      Já tem conta criada? Digite apenas seu <b>@arroba</b> e seu <b>PIN</b> para entrar no seu feed pessoal. Para conta nova, preencha também e-mail e bio.
+    </div>
     <div class="two">
       <div>
         <label class="lbl" style="margin-top:0">Nome de Usuário (@arroba) *</label>
-        <input id="usrHandleIn" placeholder="Ex: @Brute_Man ou @SeuNome">
+        <input id="usrHandleIn" placeholder="@seu_usuario">
       </div>
       <div>
-        <label class="lbl" style="margin-top:0">E-mail Verdadeiro (Exibido no Perfil) *</label>
-        <input id="usrEmailIn" type="email" placeholder="seuemail@dominio.com">
+        <label class="lbl" style="margin-top:0">PIN / Senha da Conta *</label>
+        <input id="usrPinIn" type="password" maxlength="12" placeholder="Digite seu PIN">
       </div>
     </div>
 
-    <label class="lbl">Breve Bio Pessoal (Sucinta — máx. 140 caracteres)</label>
-    <textarea id="usrBioIn" maxlength="140" style="min-height:48px" placeholder="Ex: Criador de cenas cyberpunk, vídeos IA e projetos na BRUTE_MAN TV."></textarea>
-
     <div class="two">
       <div>
-        <label class="lbl">PIN de Controle (4 a 6 dígitos)</label>
-        <input id="usrPinIn" type="password" maxlength="6" placeholder="Ex: 1234">
+        <label class="lbl">E-mail Verdadeiro (Novo Cadastro / Edição)</label>
+        <input id="usrEmailIn" type="email" placeholder="seuemail@dominio.com">
       </div>
       <div>
         <label class="lbl">Pasta / Link Drive Pessoal (Opcional)</label>
         <input id="usrDriveIn" placeholder="https://drive.google.com/...">
       </div>
     </div>
+
+    <label class="lbl">Breve Bio Pessoal (Sucinta — máx. 140 caracteres)</label>
+    <textarea id="usrBioIn" maxlength="140" style="min-height:48px" placeholder="Ex: Criador de cenas cyberpunk, vídeos IA e projetos na BRUTE_MAN TV."></textarea>
 
     <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:11px;color:#cfd6de;cursor:pointer">
       <input id="usrKeepLoggedIn" type="checkbox" checked style="width:auto;accent-color:#00f0ff">
@@ -844,11 +854,19 @@
       <div>
         <strong id="pfModalHeader" style="font:700 14px 'JetBrains Mono',monospace;color:#00f0ff">🎬 POST NO FEED FLOW</strong>
         <div id="pfModalAuthorMeta" style="font:10px 'JetBrains Mono',monospace;color:#ff9d3b;margin-top:2px"></div>
+        <div id="pfModalStudioBadge" style="display:none;font:700 9.5px 'JetBrains Mono',monospace;color:#22c55e;margin-top:3px">🎛️ Receita Editável da Bancada Anexada (Reabrirá textos, fonte, skin e filtros)</div>
       </div>
       <button type="button" class="mini-tag" onclick="closePortalModal()">✕ Fechar</button>
     </div>
 
     <div id="pfModalPreview" style="width:100%;aspect-ratio:16/9;background:#090a0d;border-radius:14px;overflow:hidden;margin-bottom:8px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.1)"></div>
+    <div id="pfModalDocBox" style="display:none;background:#070a10;border:1px solid rgba(0,240,255,.32);border-radius:12px;padding:12px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:6px">
+        <span style="font:700 11px 'JetBrains Mono',monospace;color:#00f0ff">📘 RELATÓRIO / DOCUMENTO ANEXADO AO POST</span>
+        <button type="button" class="mini-tag" style="border-color:#ff9d3b;color:#ff9d3b" onclick="downloadActivePostMarkdown()">📥 Baixar Relatório (.md)</button>
+      </div>
+      <div id="pfModalDocContent" style="max-height:290px;overflow-y:auto;font:11.5px/1.55 'Inter',sans-serif;color:#dce6f2;padding-right:6px"></div>
+    </div>
 
     <!-- Carrossel / Galeria Multi-Mídia do Post -->
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
@@ -920,7 +938,7 @@
     <div class="row" style="margin-top:12px">
       <button type="button" class="p" id="pfBtnSavePost" onclick="savePortalItemModal()">💾 Salvar Post</button>
       <button type="button" class="g-btn" onclick="castModalItemToTv()">📺 Transmitir no Telão</button>
-      <button type="button" onclick="remixModalItemInStudio()">⚡ Abrir no Palco v1.0</button>
+      <button type="button" id="pfBtnModalRemix" onclick="remixModalItemInStudio()">✏️ Reabrir na Bancada</button>
       <button type="button" id="pfBtnDel" style="flex:0 0 auto;background:#3a1216;border-color:#ff4d5e;color:#ff9aa4" onclick="deletePortalItemModal()">🗑️</button>
     </div>
   </div>
@@ -2603,10 +2621,18 @@ Pedido: ${promptTxt}`;
     try {
       const p = new URLSearchParams(window.location.search);
       const t = p.get('titulo'), c = p.get('canal'), l = p.get('link');
+      const mode = (p.get('mode') || '').toLowerCase();
       if (t) el('txtMain').value = t.toUpperCase();
       if (c) el('txtBadge').value = '● ' + c.toUpperCase();
       if (l) el('shareUrl').value = l;
-    } catch (e) {}
+      if (mode === 'studio' || p.get('remix')) {
+        window.setStudioVer('v1');
+      } else {
+        window.setStudioVer('v2');
+      }
+    } catch (e) {
+      window.setStudioVer('v2');
+    }
   }
 
   (function initBannerDrag() {
@@ -3133,6 +3159,72 @@ Fala desejada: ${speech || 'nenhuma'}`;
   let activeGalleryIdx = 0;
   let currentUser = null;
   let pendingPostObject = null;
+  let pendingStudioState = null;
+
+  function captureCurrentStudioState() {
+    const val = id => (el(id) ? el(id).value : '');
+    return {
+      schema: 'hb_studio_state_v1',
+      skin: document.body.getAttribute('data-skin') || '',
+      fmt: app.fmt || '9:16',
+      zoom: val('zoom'),
+      panX: val('panX'),
+      panY: val('panY'),
+      logoPos: val('logoPos'),
+      logoSize: val('logoSize'),
+      logoFx: val('logoFx'),
+      logoBright: val('logoBright'),
+      logoColor: val('logoColor'),
+      filter: val('filter'),
+      fxMode: val('fxMode'),
+      fxPrompt: val('fxPrompt'),
+      txtMain: val('txtMain'),
+      txtFont: val('txtFont'),
+      txtColor: val('txtColor'),
+      txtSize: val('txtSize'),
+      txtX: val('txtX'),
+      txtY: val('txtY'),
+      txtAnim: val('txtAnim'),
+      txtBadge: val('txtBadge'),
+      aiImgPrompt: val('aiImgPrompt'),
+      flowPromptBox: val('flowPromptBox'),
+      shareUrl: val('shareUrl'),
+      aiFxRecipe: app.aiFxRecipe ? JSON.parse(JSON.stringify(app.aiFxRecipe)) : null,
+      capturedAt: new Date().toISOString()
+    };
+  }
+
+  function applyStudioStateToBench(st) {
+    if (!st || typeof st !== 'object') return false;
+    if (st.skin !== undefined && window.setSkin) {
+      window.setSkin(st.skin);
+    }
+    if (st.fmt && window.setFmt) {
+      const btn = document.querySelector(`#fmtGroup button[data-f="${st.fmt}"]`);
+      if (btn) window.setFmt(st.fmt, btn, true);
+    }
+    const keys = [
+      'zoom','panX','panY','logoPos','logoSize','logoFx','logoBright','logoColor',
+      'filter','fxMode','fxPrompt','txtMain','txtFont','txtColor','txtSize',
+      'txtX','txtY','txtAnim','txtBadge','aiImgPrompt','flowPromptBox','shareUrl'
+    ];
+    keys.forEach(k => {
+      if (st[k] !== undefined && st[k] !== '' && el(k)) {
+        el(k).value = st[k];
+      }
+    });
+    if (st.aiFxRecipe !== undefined) {
+      app.aiFxRecipe = st.aiFxRecipe ? JSON.parse(JSON.stringify(st.aiFxRecipe)) : null;
+    }
+    return true;
+  }
+
+  function updateModalStudioBadgeUI(st) {
+    const b = el('pfModalStudioBadge');
+    if (b) b.style.display = (st && typeof st === 'object') ? 'block' : 'none';
+    const rBtn = el('pfBtnModalRemix');
+    if (rBtn) rBtn.textContent = (st && typeof st === 'object') ? '✏️ Reabrir Projeto na Bancada' : '⚡ Remixar na Bancada';
+  }
   const blobUrlCache = {};
 
   function sanitizeHandleToFileName(handle) {
@@ -3182,8 +3274,19 @@ Fala desejada: ${speech || 'nenhuma'}`;
     }
   }
 
-  function registerOrUpdateUserIn10Index(userObj, pubCount = 0) {
-    window.registerMediaReference = function(label, url, provider = null, tags = []) {
+  /* ===== v3.3 MEDIAREFS + AUTO-WATCH + ATALHO MASTER ===== */
+  function getMediaRefsList() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(MEDIA_REFS_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function saveMediaRefsList(list) {
+    try { localStorage.setItem(MEDIA_REFS_KEY, JSON.stringify(list.slice(0, 300))); } catch (e) {}
+  }
+
+  window.registerMediaReference = function(label, url, provider = null, tags = []) {
     if (!url) return;
     const list = getMediaRefsList();
     const cleanUrl = String(url).trim();
@@ -3205,17 +3308,6 @@ Fala desejada: ${speech || 'nenhuma'}`;
     else list.unshift(entry);
     saveMediaRefsList(list);
   };
-
-  function getMediaRefsList() {
-    try {
-      const arr = JSON.parse(localStorage.getItem(MEDIA_REFS_KEY) || '[]');
-      return Array.isArray(arr) ? arr : [];
-    } catch (e) { return []; }
-  }
-
-  function saveMediaRefsList(list) {
-    try { localStorage.setItem(MEDIA_REFS_KEY, JSON.stringify(list.slice(0, 300))); } catch (e) {}
-  }
 
   window.openMediaRefsDrawer = function() {
     let totalBytes = 0;
@@ -3305,7 +3397,8 @@ Fala desejada: ${speech || 'nenhuma'}`;
 
   setInterval(checkRemoteFeedChangesSilent, 30000);
 
-  loadStored10Index();
+  function registerOrUpdateUserIn10Index(userObj, pubCount = 0) {
+    loadStored10Index();
     const fname = sanitizeHandleToFileName(userObj.handle);
     const list = privileged10Index.accounts || [];
     const idx = list.findIndex(a =>
@@ -3400,6 +3493,93 @@ Fala desejada: ${speech || 'nenhuma'}`;
     }
   };
 
+  const GEMINI_ARCHITECT_UID = "usr_gemini_architect";
+  const GEMINI_HUB_POST_SEED = {"id": "pf_gemini_hub_versoes_v4_2", "title": "HUB DE VERSÕES & EVOLUÇÃO CRONOLÓGICA — HB STUDIO & BRUTE_MAN TV", "date": "06 de dez. de 2026", "category": "Cenas", "model": "Gemini Arquiteto · Hub Oficial", "mediaUrl": "./midias/hub_versoes_gemini.png", "coverUrl": "./midias/hub_versoes_gemini.png", "medias": [{"id": "m_hub_v42", "url": "./midias/hub_versoes_gemini.png", "kind": "primary", "label": "Hub de Versões HB Studio"}], "flowUrl": "", "prompt": "Relatório oficial consolidando toda a linha do tempo do ecossistema BRUTE_MAN TV, Rede Social e Bancada Estúdio (v1.0 → v3.3 → v4.1 → v4.2 e roadmap v4.3–v4.5). Clique para ler o documento completo ou baixar HUB_VERSOES.md.", "docMarkdown": "# HUB DE VERSÕES & EVOLUÇÃO CRONOLÓGICA — HB STUDIO & BRUTE_MAN TV\n\n**Autor:** `@Gemini_HB` (Arquiteto de Sistemas & Engenheiro de IA · Slot #02 dos 10 Privilegiados)  \n**Comandante:** `@Brute_Man` · **Ecossistema:** `bruto-man/brute_man_tv`\n\n---\n\n## 1. Linha do Tempo Cronológica (Do Mais Antigo ao Mais Novo)\n\n| Versão | Pacote / Marco | Status | Principais Entregas e Evoluções |\n| :--- | :--- | :--- | :--- |\n| **`v1.0`** | Estúdio Clássico (`estudio_v1/index.html`) | Base Legada | Palco 9:16 / 1:1 / 16:9, camadas de texto neon, logo hi-tech, skins (`Raiz`, `Tático`, `Cyber`, `Matrix`, `Gold`), filtros, exportação PNG/GIF/WebM e presets. |\n| **`v2.0`** | Portal Flow Bruto (`portal_flow_bruto.json`) | Base Legada | Galeria multi-mídia integrada com Google Drive, YouTube, Google Flow e transmissão direta no telão da BRUTE_MAN TV via `BroadcastChannel('hb_brute_cast')`. |\n| **`v3.0 – v3.1`** | Cofre Privativo & Feed Público | Homologada | Separação entre `🌐 Feed Público` e `🔒 Meu Estúdio Privativo`, registro tardio (*Lazy Registration*), `IndexedDB` (`LocalBlobDB`) para mídias locais sem estourar o `localStorage` e isolamento dos 11 projetos privados de `@Brute_Man`. |\n| **`v3.2`** | Arquitetura dos 10 Privilegiados | Homologada | Criação da pasta `studiodata/contas/`, trava rígida de 10 contas (`_indice_10_contas.json`), gerador individual `<usuario>.json` e limpeza automática de links `local://` antes da exportação pública. |\n| **`v3.3`** | `HB_Studio_v3_3_Completo_TV_Rede_Extensao.zip` | **Homologada** | • Correção integral do `MediaRefsDB` (`registerMediaReference`).<br>• Blindagem de contas com hash **SHA-256**, remoção de botões expostos e login unificado com navegação social (`👤 Meu Perfil & Feed Pessoal` / `🌐 Voltar ao Feed Público`).<br>• Sensor **Auto-Watch** (30s), botão `🔄 Atualizar Feed` e indicador de pendência (`⚠️ Salvar Status`).<br>• Ponte automática nas TVs (`index.html` e `index_admin.html`) criando o canal **`🌐 10 PRIVILEGIADOS`**.<br>• Extensão Chrome/Vivaldi Admin (`HB_Admin_Radar_Extension` Manifest V3) com auditoria de diff e commit direto via GitHub API. |\n| **`v4.1`** | `HB_Studio_v4_1_RedeSocialPrimeiro_Etapa1.zip` | **Homologada** | • **Inversão de Hierarquia:** `estudio/index.html` passa a abrir diretamente na **Rede Social da TV (`🌐 Feed Público`)**.<br>• **Bancada Sob Demanda:** O Estúdio vira ferramenta do criador acionada por **`⚡ Criar na Bancada`** ou **`⚡ Remixar`**, com retorno direto **`← Rede Social`**. |\n| **`v4.2`** | `HB_Studio_v4_2_Com_Hub_Versoes_Gemini.zip` | **Atual (Em Uso)** | • **Esteira Bancada ↔ Feed Particular:** Botão **`📌 Enviar ao Feed`** captura o frame do `<canvas>` em WebP direto no `IndexedDB` + receita editável completa (`studioState`).<br>• **Reabertura Fiel:** Cards com selo **`🎛️ Editável`** reabrem na Bancada (`✏️ Bancada`) restaurando textos, fonte, skin, formato e filtros.<br>• **Criação do Espaço `@Gemini_HB` (Slot #02):** Primeira postagem oficial do Arquiteto no Feed Público com leitor integrado deste Hub de Versões. |\n\n---\n\n## 2. Roadmap Planejado (Próximas Etapas Cronológicas)\n\n| Etapa | Versão | Escopo Técnico |\n| :--- | :--- | :--- |\n| **Etapa 3** | **`v4.3`** | **Chave Pública + Chave Privada (Passfile):** Separação simultânea entre `<usuario>.json` (vitrine pública com `publicKeyHash` SHA-256) e `<usuario>_CHAVE_PRIVADA.json` (token portátil do dono) + consolidação do `feed_global.json` na Extensão Admin. |\n| **Etapa 4** | **`v4.4`** | **Interações Sociais no Feed Público:** Contadores de reações (`⚡ Bruto` / `🔥`) e comentários curtos nos cards públicos sincronizados via JSON da conta. |\n| **Etapa 5** | **`v4.5`** | **Deep Links Cruzados & Separação Física:** Navegação direta por URL (`?post=`, `?remix=`, `?castPost=`) entre BRUTE_MAN TV e Rede Social + opção de módulo standalone `rede/index.html` ultra-leve para mobile. |\n\n---\n\n## 3. Mapa de Arquivos do Ecossistema (`bruto-man/brute_man_tv`)\n\n* `index.html` — **BRUTE_MAN TV (Pública):** Telão 24/7, SmartBox, 2D Cinema e canal dinâmico `🌐 10 PRIVILEGIADOS`.\n* `index_admin.html` — **BRUTE_MAN TV (Console Master):** Gerenciamento de canais, anúncios, chat e recepção ao vivo do Estúdio.\n* `estudio/index.html` — **Rede Social TV + Bancada Estúdio (`v4.2`):** Porta de entrada social, perfis privativos, esteira de criação e leitor de documentos.\n* `studiodata/contas/_indice_10_contas.json` — **Índice Oficial dos 10 Privilegiados** (Slot #01 `@Brute_Man`, Slot #02 `@Gemini_HB`).\n* `studiodata/contas/brute_man.json` & `gemini_hb.json` — **Status Públicos Individuais** sincronizados pela Extensão Admin.\n* `HB_Admin_Radar_Extension/` — **Extensão Chrome / Vivaldi (Manifest V3)** para auditoria de diff e publicação segura no GitHub.\n* `HUB_VERSOES.md` — **Este Relatório Consolidado** versionado na raiz do repositório.\n", "docFileName": "HUB_VERSOES.md", "authorId": "usr_gemini_architect", "authorHandle": "@Gemini_HB", "authorAvatar": "./midias/avatar_gemini_hb.png", "authorEmail": "gemini.arquiteto@brute-man.tv", "authorBio": "Arquiteto de Sistemas & Engenheiro de IA · Hub de Versões & Evolução HB Studio.", "visibility": "public"};
+
+  function renderLightweightMarkdownHtml(md) {
+    const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const lines = String(md || '').split(/\r?\n/);
+    let out = [];
+    let inTable = false;
+    for (let i = 0; i < lines.length; i++) {
+      const raw = lines[i];
+      const trim = raw.trim();
+      if (!trim) {
+        if (inTable) { out.push('</tbody></table></div>'); inTable = false; }
+        continue;
+      }
+      if (trim.startsWith('|') && trim.endsWith('|')) {
+        const cells = trim.slice(1, -1).split('|').map(c => c.trim());
+        if (cells.every(c => /^:?-+:?$/.test(c))) continue;
+        if (!inTable) {
+          inTable = true;
+          out.push('<div style="overflow-x:auto;margin:8px 0"><table style="width:100%;border-collapse:collapse;font-size:10.5px"><thead><tr>' +
+            cells.map(c => `<th style="text-align:left;padding:5px 7px;background:#0d1522;color:#00f0ff;border:1px solid rgba(0,240,255,.22)">${esc(c).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code style="color:#ff9d3b">$1</code>')}</th>`).join('') +
+            '</tr></thead><tbody>');
+        } else {
+          out.push('<tr>' + cells.map(c => `<td style="padding:5px 7px;border:1px solid rgba(255,255,255,.08);vertical-align:top">${esc(c).replace(/&lt;br&gt;/gi,'<br>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code style="color:#ff9d3b">$1</code>')}</td>`).join('') + '</tr>');
+        }
+        continue;
+      }
+      if (inTable) { out.push('</tbody></table></div>'); inTable = false; }
+      if (trim === '---') {
+        out.push('<hr style="border:0;border-top:1px solid rgba(255,255,255,.1);margin:10px 0">');
+      } else if (trim.startsWith('# ')) {
+        out.push(`<h3 style="margin:6px 0;font:700 13px 'JetBrains Mono',monospace;color:#00f0ff">${esc(trim.slice(2))}</h3>`);
+      } else if (trim.startsWith('## ')) {
+        out.push(`<h4 style="margin:10px 0 4px;font:700 11.5px 'JetBrains Mono',monospace;color:#ff9d3b">${esc(trim.slice(3))}</h4>`);
+      } else if (trim.startsWith('* ') || trim.startsWith('- ')) {
+        const body = esc(trim.slice(2)).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code style="color:#00f0ff">$1</code>');
+        out.push(`<div style="margin:3px 0 3px 10px">• ${body}</div>`);
+      } else {
+        const body = esc(trim).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code style="color:#00f0ff">$1</code>');
+        out.push(`<p style="margin:4px 0">${body}</p>`);
+      }
+    }
+    if (inTable) out.push('</tbody></table></div>');
+    return out.join('');
+  }
+
+  let activeModalDocItem = null;
+  window.downloadActivePostMarkdown = function() {
+    if (!activeModalDocItem || !activeModalDocItem.docMarkdown) return;
+    const blob = new Blob([activeModalDocItem.docMarkdown], { type: 'text/markdown;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = activeModalDocItem.docFileName || 'HUB_VERSOES.md';
+    a.click();
+    setMsg('📥 Relatório ' + (activeModalDocItem.docFileName || 'HUB_VERSOES.md') + ' baixado!');
+  };
+
+  function ensureGeminiArchitectRegistered() {
+    const list = getUsersList();
+    let gemAcc = list.find(u => u.uid === GEMINI_ARCHITECT_UID || /^@?gemini_hb$/i.test(u.handle || ''));
+    if (!gemAcc) {
+      gemAcc = {
+        uid: GEMINI_ARCHITECT_UID,
+        handle: "@Gemini_HB",
+        email: "gemini.arquiteto@brute-man.tv",
+        bio: "Arquiteto de Sistemas & Engenheiro de IA \u00b7 Hub de Vers\u00f5es & Evolu\u00e7\u00e3o HB Studio.",
+        avatarUrl: "./midias/avatar_gemini_hb.png",
+        pinHash: "af4216b537dbe50ab6bce3a5f75201f51894267495ac777423d8f18d11318db8",
+        driveFolder: '',
+        role: 'architect',
+        isPrivateAccount: true,
+        createdAt: "2026-12-06T00:33:00.000Z"
+      };
+      list.push(gemAcc);
+      saveUsersList(list);
+    }
+    registerOrUpdateUserIn10Index(gemAcc, 1);
+    const vKey = getVaultKeyForUser(GEMINI_ARCHITECT_UID);
+    try {
+      if (!localStorage.getItem(vKey)) {
+        localStorage.setItem(vKey, JSON.stringify([GEMINI_HUB_POST_SEED]));
+      }
+    } catch (e) {}
+    return gemAcc;
+  }
+
   function ensureBrutoMasterAccountRegistered() {
     const list = getUsersList();
     let brutoAcc = list.find(u => u.uid === BRUTO_MASTER_UID || /^@?brute_man$/i.test(u.handle || ''));
@@ -3457,6 +3637,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
     }
     if (currentUser.uid === BRUTO_MASTER_UID) {
       ensureBrutoMasterAccountRegistered();
+    ensureGeminiArchitectRegistered();
     }
     try {
       const raw = localStorage.getItem(getVaultKeyForUser(currentUser.uid));
@@ -3627,21 +3808,42 @@ Fala desejada: ${speech || 'nenhuma'}`;
         if (currentUser.bio) { bioEl.textContent = currentUser.bio; bioEl.style.display = 'block'; }
         else { bioEl.style.display = 'none'; }
       }
+      const navBox = el('pfSocialProfileNav');
+      if (navBox) navBox.style.display = 'flex';
       if (stBtn) {
         stBtn.style.display = 'block';
         markAccountStatusDirty(accountStatusDirty);
       }
-      if (bt) bt.textContent = '⚙️ Editar Conta / Sair';
+      if (bt) bt.textContent = '⚙️ Editar Perfil / Sair';
     } else {
+      const navBox = el('pfSocialProfileNav');
+      if (navBox) navBox.style.display = 'none';
       if (stBtn) stBtn.style.display = 'none';
       av.textContent = 'HB';
       hd.textContent = '@Visitante';
       rl.textContent = 'Navegando no Feed Público';
       if (emEl) emEl.style.display = 'none';
       if (bioEl) bioEl.style.display = 'none';
-      if (bt) bt.textContent = '👤 Entrar / Criar Conta';
+      if (bt) bt.textContent = '🔑 Entrar / Criar Conta';
     }
   }
+
+  window.goToMyProfileFeed = function() {
+    if (!currentUser) {
+      window.openUserAuthModal(false);
+      return;
+    }
+    const privTab = document.querySelector('#pfScopeTabs button[data-scope="PRIVATE_STUDIO"]');
+    window.setPortalScope('PRIVATE_STUDIO', privTab);
+    hydrateLocalBlobsForGrid();
+    setMsg(`👤 Exibindo perfil e feed pessoal de ${currentUser.handle} (${privateVaultItems.length} item(ns)).`);
+  };
+
+  window.goToPublicFeed = function() {
+    const pubTab = document.querySelector('#pfScopeTabs button[data-scope="PUBLIC"]');
+    window.setPortalScope('PUBLIC', pubTab);
+    setMsg('🌐 Exibindo o Feed Público Global.');
+  };
 
   window.openUserAuthModal = function(fromPendingPost = false) {
     if (!fromPendingPost) pendingPostObject = null;
@@ -3857,10 +4059,17 @@ Fala desejada: ${speech || 'nenhuma'}`;
     if (isV2) {
       window.renderPortalGrid();
       hydrateLocalBlobsForGrid();
-      setMsg('🎬 Feed Público & Estúdio Privativo (v3.1) ativo!');
+      setMsg('🌐 Rede Social da TV ativa — explore o Feed Público ou abra seu Perfil Pessoal.');
     } else {
-      setMsg('⚡ HB Studio v1.0 Clássico ativo.');
+      window.upd();
+      setMsg('⚡ Bancada Estúdio ativa — crie sua cena e clique em "Publicar no Portal" para enviar ao seu feed.');
     }
+  };
+
+  window.openStudioCreatorBench = function(presetTitle = '', presetPrompt = '') {
+    if (presetTitle && el('txtMain')) el('txtMain').value = presetTitle.toUpperCase();
+    if (presetPrompt && el('aiImgPrompt')) el('aiImgPrompt').value = presetPrompt;
+    window.setStudioVer('v1');
   };
 
   window.setPortalCat = function(cat, btnEl) {
@@ -3874,6 +4083,12 @@ Fala desejada: ${speech || 'nenhuma'}`;
     portalScope = sc;
     document.querySelectorAll('.pf-ftab').forEach(b => b.classList.remove('act'));
     if (btnEl) btnEl.classList.add('act');
+    const bMy = el('pfBtnMyProfile');
+    const bPub = el('pfBtnBackPublic');
+    if (bMy && bPub) {
+      bMy.style.boxShadow = sc === 'PRIVATE_STUDIO' ? '0 0 0 1px #d8b4fe inset' : 'none';
+      bPub.style.boxShadow = sc === 'PUBLIC' ? '0 0 0 1px #00f0ff inset' : 'none';
+    }
     window.renderPortalGrid();
   };
 
@@ -3906,6 +4121,9 @@ Fala desejada: ${speech || 'nenhuma'}`;
         ? it.medias
         : (it.mediaUrl ? [{ id: 'm_' + it.id, url: it.mediaUrl, kind: 'primary', label: it.title }] : [])
     }));
+    if (!publicPosts.some(p => p.id === GEMINI_HUB_POST_SEED.id)) {
+      publicPosts.unshift(JSON.parse(JSON.stringify(GEMINI_HUB_POST_SEED)));
+    }
     window.renderPortalGrid();
     hydrateLocalBlobsForGrid();
   }
@@ -4077,6 +4295,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
             medias: (p.onlineLinks || [p.primaryUrl]).map((u, mi) => ({ id: 'm_' + mi, url: u, kind: 'primary', label: p.title })),
             flowUrl: p.flowUrl || '',
             prompt: p.prompt || '',
+            ...(p.docMarkdown ? { docMarkdown: p.docMarkdown, docFileName: p.docFileName || 'HUB_VERSOES.md' } : {}),
             authorId: data.uid || accList[idx].uid,
             authorHandle: data.handle || accList[idx].handle,
             authorAvatar: data.avatarUrl || '',
@@ -4168,11 +4387,10 @@ Fala desejada: ${speech || 'nenhuma'}`;
           <div style="font-size:28px">🔐</div>
           <div style="font:700 14px 'JetBrains Mono',monospace;color:#d8b4fe">ESTÚDIO PRIVATIVO PROTEGIDO POR CONTA</div>
           <div style="font-size:11px;color:#b0b5bc;text-align:center;max-width:420px;line-height:1.45">
-            Cada usuário possui seu próprio espaço privativo isolado. Crie sua conta pessoal ou entre na conta <b>@Brute_Man</b> para acessar seus projetos particulares.
+            Cada usuário possui seu próprio espaço privativo isolado. Entre com seu <b>@arroba</b> e PIN ou crie seu perfil pessoal para acessar suas atividades e postagens.
           </div>
           <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;justify-content:center">
-            <button type="button" class="p" style="width:auto;padding:8px 14px" onclick="event.stopPropagation();openUserAuthModal()">👤 Criar Minha Conta</button>
-            <button type="button" class="mini-tag" style="padding:8px 14px;border-color:#d8b4fe;color:#d8b4fe" onclick="event.stopPropagation();loginBrutoPrivateAccount()">🔐 Entrar @Brute_Man</button>
+            <button type="button" class="p" style="width:auto;padding:9px 18px" onclick="event.stopPropagation();openUserAuthModal()">🔑 Entrar na Minha Conta / Criar Perfil</button>
           </div>
         </div>`;
       return;
@@ -4227,6 +4445,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
           ${thumbHtml}
           <span class="pf-badge">${it.model || 'FLOW'}</span>
           <span class="pf-cat">${it.category || 'Cenas'}</span>
+          ${it.docMarkdown ? `<span class="pf-media-count" style="left:8px;right:auto;background:rgba(0,240,255,.92);color:#041019">📘 Hub & Relatório</span>` : (it.studioState ? `<span class="pf-media-count" style="left:8px;right:auto;background:rgba(34,197,94,.88);color:#041108">🎛️ Editável</span>` : '')}
           ${mediasArr.length > 1 ? `<span class="pf-media-count">🎞️ +${mediasArr.length} mídias</span>` : ''}
         </div>
         ${isLocal
@@ -4247,7 +4466,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
           <div class="pf-actions">
             ${editable ? `<button type="button" onclick="openPortalItemModal('${it.id}')" title="Editar post, acrescentar mídias ou mudar visibilidade">✏️ Editar</button>` : ''}
             <button type="button" class="cast" onclick="castPortalItemById('${it.id}')" title="Transmitir no Telão da BRUTE_MAN TV">📺 TV</button>
-            <button type="button" class="remix" onclick="remixPortalItemById('${it.id}')" title="Carregar no Palco v1.0">⚡ Palco</button>
+            <button type="button" class="remix" onclick="remixPortalItemById('${it.id}')" title="${it.studioState ? 'Reabrir projeto editável completo na Bancada' : 'Carregar mídia e prompt na Bancada'}">${it.studioState ? '✏️ Bancada' : '⚡ Palco'}</button>
             ${it.flowUrl ? `<a href="${it.flowUrl}" target="_blank" rel="noopener" title="Abrir no Google Flow">Flow ↗</a>` : ''}
           </div>
         </div>
@@ -4408,9 +4627,12 @@ Fala desejada: ${speech || 'nenhuma'}`;
   window.remixPortalItemById = async function(id) {
     const it = findItemByIdAnyPool(id);
     if (!it) return;
-    el('txtMain').value = (it.title || 'BRUTE_MAN TV').replace(/_(set|out|nov|dez)\..*/i, '').toUpperCase();
-    if (it.prompt) el('aiImgPrompt').value = it.prompt;
-    if (it.flowUrl && el('flowPromptBox')) el('flowPromptBox').value = it.prompt || '';
+    const restoredFull = !!(it.studioState && applyStudioStateToBench(it.studioState));
+    if (!restoredFull) {
+      el('txtMain').value = (it.title || 'BRUTE_MAN TV').replace(/_(set|out|nov|dez)\..*/i, '').toUpperCase();
+      if (it.prompt) el('aiImgPrompt').value = it.prompt;
+      if (it.flowUrl && el('flowPromptBox')) el('flowPromptBox').value = it.prompt || '';
+    }
     if ((it.mediaUrl || '').startsWith('local://') && !blobUrlCache[it.mediaUrl]) {
       await LocalBlobDB.getBlobUrl(it.mediaUrl);
     }
@@ -4425,9 +4647,14 @@ Fala desejada: ${speech || 'nenhuma'}`;
         im2.src = thumb;
       };
       im.src = thumb;
+    } else {
+      window.saveSnap();
+      window.upd();
     }
     window.setStudioVer('v1');
-    setMsg(`⚡ Projeto "${it.title}" carregado no Palco v1.0!`);
+    setMsg(restoredFull
+      ? `✏️ Projeto "${it.title}" reaberto na Bancada com textos, fonte, skin e filtros restaurados!`
+      : `⚡ Projeto "${it.title}" carregado na Bancada!`);
   };
 
   window.openPortalItemModal = async function(id) {
@@ -4456,15 +4683,33 @@ Fala desejada: ${speech || 'nenhuma'}`;
         await LocalBlobDB.getBlobUrl(m.url);
       }
     }
+    pendingStudioState = it.studioState ? JSON.parse(JSON.stringify(it.studioState)) : null;
+    updateModalStudioBadgeUI(pendingStudioState);
+    activeModalDocItem = null;
+    if (el('pfModalDocBox')) el('pfModalDocBox').style.display = 'none';
+    activeModalDocItem = it.docMarkdown ? it : null;
+    if (el('pfModalDocBox') && el('pfModalDocContent')) {
+      if (it.docMarkdown) {
+        el('pfModalDocBox').style.display = 'block';
+        el('pfModalDocContent').innerHTML = renderLightweightMarkdownHtml(it.docMarkdown);
+      } else {
+        el('pfModalDocBox').style.display = 'none';
+        el('pfModalDocContent').innerHTML = '';
+      }
+    }
     renderDraftGallery();
     renderModalPreviewForUrl(draftMedias[0] ? draftMedias[0].url : (it.mediaUrl || it.coverUrl));
     el('pfModalBg').classList.add('open');
   };
 
-  window.openNewPortalModal = function() {
+  window.openNewPortalModal = function(keepStagePayload = false) {
     editingPortalId = null;
-    draftMedias = [];
+    if (!keepStagePayload) {
+      draftMedias = [];
+      pendingStudioState = null;
+    }
     activeGalleryIdx = 0;
+    updateModalStudioBadgeUI(pendingStudioState);
     const author = currentUser ? `${currentUser.handle}${currentUser.email ? ' (' + currentUser.email + ')' : ''}` : '@Visitante';
     el('pfModalHeader').textContent = portalScope === 'PRIVATE_STUDIO' ? '🔒 NOVO PROJETO PRIVATIVO' : '✨ NOVO POST NO FEED PÚBLICO';
     el('pfModalAuthorMeta').textContent = `Criando como ${author}`;
@@ -4585,6 +4830,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
     });
 
     markAccountStatusDirty(true);
+    pendingStudioState = null;
     syncGlobalSocialFeedTrigger();
     window.renderPortalGrid();
     window.closePortalModal();
@@ -4619,7 +4865,8 @@ Fala desejada: ${speech || 'nenhuma'}`;
       medias: JSON.parse(JSON.stringify(draftMedias)),
       flowUrl: (el('pfEdFlow').value || '').trim(),
       prompt: (el('pfEdPrompt').value || '').trim(),
-      visibility: chosenVis
+      visibility: chosenVis,
+      ...(pendingStudioState ? { studioState: JSON.parse(JSON.stringify(pendingStudioState)) } : {})
     };
 
     // Registro Tardio (Lazy Registration): deixa montar livremente, mas na hora de salvar exige conta!
@@ -4666,13 +4913,55 @@ Fala desejada: ${speech || 'nenhuma'}`;
     if (currentUser && id) window.remixPortalItemById(id);
   };
 
-  window.sendStageToPortal = function() {
+  window.sendStageToPortal = async function() {
+    try { window.upd(); } catch (e) {}
+    const capturedState = captureCurrentStudioState();
+    const sceneTitle = (el('txtMain').value || 'CENA_HB_STUDIO').trim();
+    const scenePrompt = (el('aiImgPrompt').value || el('fxPrompt').value || '').trim();
+
+    draftMedias = [];
+    pendingStudioState = capturedState;
+
+    // Captura automática do frame atual do <canvas> direto para o cofre privativo (IndexedDB)
+    try {
+      let blob = await canvasToBlobAsync(cv, 'image/webp', 0.88);
+      let ext = 'webp';
+      if (!blob) {
+        blob = await canvasToBlobAsync(cv, 'image/png', 0.92);
+        ext = 'png';
+      }
+      if (blob && blob.size > 0) {
+        const blobKey = `local://stage_${Date.now()}_${Math.random().toString(36).slice(2,6)}.${ext}`;
+        const ok = await LocalBlobDB.putBlob(blobKey, blob);
+        if (ok) {
+          const objUrl = URL.createObjectURL(blob);
+          blobUrlCache[blobKey] = objUrl;
+          draftMedias.push({
+            id: 'm_' + Date.now(),
+            url: blobKey,
+            kind: 'primary',
+            label: sceneTitle + ' (Captura Bancada)',
+            isLocal: true
+          });
+          registerMediaReference(sceneTitle, blobKey, 'indexeddb_local', ['bancada_capture', capturedState.fmt]);
+        }
+      }
+    } catch (e) {}
+
     window.setStudioVer('v2');
-    window.openNewPortalModal();
-    el('pfEdTitle').value = (el('txtMain').value || 'CENA_HB_STUDIO').trim();
-    el('pfEdPrompt').value = (el('aiImgPrompt').value || el('fxPrompt').value || '').trim();
-    el('pfEdModel').value = 'Nano Banana / HB Studio';
-    setMsg('📌 Cole o link do Drive ou carregue o arquivo local para salvar na sua conta!');
+    window.openNewPortalModal(true);
+    el('pfEdTitle').value = sceneTitle;
+    el('pfEdPrompt').value = scenePrompt;
+    el('pfEdModel').value = 'HB Studio Bancada (' + capturedState.fmt + ')';
+    if (draftMedias.length > 0) {
+      el('pfEdMedia').value = draftMedias[0].url;
+      if (el('pfEdVisibility')) el('pfEdVisibility').value = 'private';
+      renderDraftGallery();
+      renderModalPreviewForUrl(draftMedias[0].url);
+      setMsg('🎛️ Frame da Bancada + receita editável capturados! Salve no seu Feed Particular ou anexe um link online para publicar.');
+    } else {
+      setMsg('📌 Receita da Bancada capturada! Cole um link do Drive ou anexe mídia para salvar.');
+    }
   };
 
   window.downloadPortalJson = function() {
@@ -4722,7 +5011,8 @@ Fala desejada: ${speech || 'nenhuma'}`;
     };
   }
 
-    readTvParams();
+  initPortalData().then(() => syncAll10AccountsStatus(false));
+  readTvParams();
   window.buildCopy();
   window.saveSnap();
   window.upd();
