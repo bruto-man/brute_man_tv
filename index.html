@@ -1134,17 +1134,21 @@
         const idx = await rIdx.json();
         const accs = Array.isArray(idx && idx.accounts) ? idx.accounts.slice(0, 10) : [];
         if (!accs.length) return null;
-        const files = await Promise.all(accs.map(a =>
-          fetch(baseUrl + "studiodata/contas/" + a.file + "?v=" + Date.now(), { cache: "no-store" })
-            .then(r => r.ok ? r.json() : null).catch(() => null)
-        ));
+        const files = await Promise.all(accs.map(a => {
+          const slug = String(a.folder || a.handle || "user").replace(/^@/, "").toLowerCase();
+          const targetRel = a.file ? a.file : (slug + "/perfil.json");
+          return fetch(baseUrl + "studiodata/contas/" + targetRel + "?v=" + Date.now(), { cache: "no-store" })
+            .then(r => r.ok ? r.json() : null)
+            .then(d => d || fetch(baseUrl + "studiodata/contas/" + slug + ".json?v=" + Date.now(), { cache: "no-store" }).then(r2 => r2.ok ? r2.json() : null).catch(() => null))
+            .catch(() => null);
+        }));
         const items = [];
         files.forEach((accData, i) => {
           if (!accData || !Array.isArray(accData.publicPosts)) return;
           accData.publicPosts.forEach((p, pi) => {
             if (!p || !p.primaryUrl || String(p.primaryUrl).startsWith("local://")) return;
             const rawMedia = String(p.primaryUrl || "").trim();
-            const tvMediaUrl = rawMedia.startsWith("./midias/") ? ("./estudio/" + rawMedia.slice(2)) : rawMedia;
+            const tvMediaUrl = rawMedia.startsWith("../studiodata/") ? ("./" + rawMedia.slice(3)) : (rawMedia.startsWith("./midias/") ? ("./estudio/" + rawMedia.slice(2)) : rawMedia);
             items.push({
               id: p.postId || ("c10_" + i + "_" + pi),
               label: (p.title || "Post") + " · " + (accData.handle || accs[i].handle || "@Criador"),
@@ -3765,7 +3769,7 @@
         if (title) p.set("titulo", title);
         if (chName) p.set("canal", chName);
         if (shareLk) p.set("link", shareLk);
-        p.set("v", "4.3.3_" + Date.now()); setStudioUrl("./estudio/index.html?" + p.toString());
+        p.set("v", "4.3.4_" + Date.now()); setStudioUrl("./estudio/index.html?" + p.toString());
         setIsStudioMin(false);
         setIsStudioOpen(true);
       };
@@ -4024,7 +4028,7 @@
                 if (mIt && mIt.label) p.set("titulo", mIt.label);
                 if (mCh && mCh.title) p.set("canal", mCh.title);
                 p.set("link", buildItemShareUrl(mCi, mIi));
-                p.set("v", "4.3.3_" + Date.now()); setStudioUrl("./estudio/index.html?" + p.toString());
+                p.set("v", "4.3.4_" + Date.now()); setStudioUrl("./estudio/index.html?" + p.toString());
                 setIsStudioMin(false);
                 setIsStudioOpen(true);
               }}
