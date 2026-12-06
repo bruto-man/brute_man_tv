@@ -808,8 +808,22 @@
       </div>
     </div>
 
+    <div style="background:rgba(0,240,255,.07);border:1px solid rgba(0,240,255,.32);border-radius:10px;padding:9px 10px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div style="min-width:0;flex:1">
+          <div style="font:700 10.5px 'JetBrains Mono',monospace;color:#00f0ff">🗝️ ACESSO POR CHAVE PRIVADA (PASSFILE .JSON)</div>
+          <div id="usrKeyStatusText" style="font-size:9.5px;color:#b8c7d9;margin-top:2px">Carregue seu arquivo <b>&lt;usuario&gt;_CHAVE_PRIVADA.json</b> para destravar sua conta em qualquer aparelho.</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <label for="usrPassfileIn" class="mini-tag" style="cursor:pointer;background:rgba(0,240,255,.16);border-color:#00f0ff;color:#00f0ff;padding:6px 10px">🔑 Carregar Chave (.json)</label>
+          <input id="usrPassfileIn" class="sr" type="file" accept=".json,application/json">
+          <button type="button" id="btnExportMyPrivateKey" class="mini-tag" style="display:none;border-color:#ff9d3b;color:#ff9d3b;padding:6px 10px" onclick="downloadCurrentUserPrivateKey()">⬇️ Baixar Minha Chave</button>
+        </div>
+      </div>
+    </div>
+
     <div style="font-size:10.5px;color:#9fb3c8;margin-bottom:8px;line-height:1.4">
-      Já tem conta criada? Digite apenas seu <b>@arroba</b> e seu <b>PIN</b> para entrar no seu feed pessoal. Para conta nova, preencha também e-mail e bio.
+      Ou entre com <b>@arroba + PIN</b> (ou crie uma conta nova preenchendo e-mail e bio — o par de chaves pública/privada será gerado automaticamente):
     </div>
     <div class="two">
       <div>
@@ -843,6 +857,7 @@
     <div class="row" style="margin-top:10px">
       <button type="button" class="p" onclick="submitUserAuth()">✅ Entrar / Salvar Perfil</button>
       <button type="button" onclick="logoutUserProfile()">🚪 Sair para Visitante</button>
+      <button type="button" id="btnDeleteOwnAccountModal" style="display:none;flex:0 0 auto;background:#3a1216;border-color:#ff4d5e;color:#ff9aa4;padding:8px 10px" onclick="deleteOwnPrivilegedAccount()" title="Excluir permanentemente sua conta e liberar vaga">🗑️ Excluir Conta</button>
     </div>
   </div>
 </div>
@@ -867,6 +882,16 @@
       </div>
       <div id="pfModalDocContent" style="max-height:290px;overflow-y:auto;font:11.5px/1.55 'Inter',sans-serif;color:#dce6f2;padding-right:6px"></div>
     </div>
+    <div id="pfReadOnlyInfoBox" style="display:none;background:#0b0f17;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:11px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+        <span id="pfRoCategoryBadge" style="font:700 10px 'JetBrains Mono',monospace;color:#00f0ff;background:rgba(0,240,255,.12);border:1px solid rgba(0,240,255,.3);padding:2px 8px;border-radius:999px">CENAS · FLOW</span>
+        <a id="pfRoFlowLink" href="#" target="_blank" rel="noopener" class="mini-tag" style="display:none;border-color:#ff9d3b;color:#ff9d3b">Abrir no Google Flow ↗</a>
+      </div>
+      <div id="pfRoPromptText" style="font:11.5px/1.55 'Inter',sans-serif;color:#d6dee8;white-space:pre-wrap"></div>
+      <div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,.07);font:10px 'JetBrains Mono',monospace;color:#8e918f">
+        🔒 Modo Visualização Pública (Somente Leitura) · Apenas o criador autenticado pode editar esta postagem.
+      </div>
+    </div>
 
     <!-- Carrossel / Galeria Multi-Mídia do Post -->
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
@@ -875,6 +900,7 @@
     </div>
     <div class="pf-gallery-strip" id="pfGalleryStrip"></div>
 
+    <div id="pfOwnerEditorFields">
     <!-- Carregador Inteligente: Online (Recomendado para Feed Global) + Local (Registro Local do Usuário) -->
     <div style="background:#0c0e13;border:1px solid rgba(0,240,255,.28);border-radius:12px;padding:10px;margin-bottom:10px">
       <div style="font:700 10px 'JetBrains Mono',monospace;color:#00f0ff;margin-bottom:4px">🌐 RECOMENDADO: COLE O LINK ONLINE (APARECE NO FEED GLOBAL PARA TODOS)</div>
@@ -934,6 +960,7 @@
         <option value="public">🌐 Público (Feed Público para Todos)</option>
       </select>
     </div>
+    </div><!-- /pfOwnerEditorFields -->
 
     <div class="row" style="margin-top:12px">
       <button type="button" class="p" id="pfBtnSavePost" onclick="savePortalItemModal()">💾 Salvar Post</button>
@@ -3415,6 +3442,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
         email: userObj.email || list[idx].email || '',
         bio: userObj.bio || list[idx].bio || '',
         avatarUrl: userObj.avatarUrl !== undefined ? userObj.avatarUrl : (list[idx].avatarUrl || ''),
+        ...(userObj.publicKeyHash ? { publicKeyHash: userObj.publicKeyHash } : (list[idx].publicKeyHash ? { publicKeyHash: list[idx].publicKeyHash } : {})),
         role: userObj.role || list[idx].role || 'creator',
         status: 'active',
         updatedAt: new Date().toISOString(),
@@ -3432,6 +3460,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
         email: userObj.email || '',
         bio: userObj.bio || '',
         avatarUrl: userObj.avatarUrl || '',
+        ...(userObj.publicKeyHash ? { publicKeyHash: userObj.publicKeyHash } : {}),
         role: userObj.role || 'creator',
         status: 'active',
         updatedAt: new Date().toISOString(),
@@ -3591,6 +3620,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
         bio: 'Comandante BRUTE_MAN TV · Arsenal IA, Flow & Cinema Cyberpunk.',
         avatarUrl: '',
         pinHash: '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4',
+        publicKeyHash: BRUTO_PRE_PUB_HASH,
         driveFolder: '',
         role: 'admin',
         isPrivateAccount: true,
@@ -3845,6 +3875,126 @@ Fala desejada: ${speech || 'nenhuma'}`;
     setMsg('🌐 Exibindo o Feed Público Global.');
   };
 
+  /* ===== v4.3 PAR DE CHAVES ASSIMÉTRICAS (CHAVE PÚBLICA + PASSFILE PRIVADO) ===== */
+  const BRUTO_PRE_PUB_HASH = "d5152439c7dd75455cb84a4aabc4a21a58368e9b9546ce79b6a7c8512128c3bd";
+  const GEMINI_PRE_PUB_HASH = "ed1fd9b3ea0a522b79f2c7ecf3bb657c72cadbc095f1ef1c5e88d7fa1b8de300";
+
+  function generatePrivateTokenHex(handle) {
+    const rnd = new Uint8Array(24);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(rnd);
+    } else {
+      for (let i = 0; i < rnd.length; i++) rnd[i] = Math.floor(Math.random() * 256);
+    }
+    const hex = Array.from(rnd).map(b => b.toString(16).padStart(2, '0')).join('');
+    const slug = sanitizeHandleToFileName(handle).replace(/\.json$/i, '');
+    return `hb_priv_${slug}_${hex}`;
+  }
+
+  async function ensureUserKeyPair(userObj) {
+    if (!userObj) return null;
+    if (!userObj.privateToken) {
+      userObj.privateToken = generatePrivateTokenHex(userObj.handle);
+    }
+    userObj.publicKeyHash = await sha256Hex(userObj.privateToken);
+    return {
+      privateToken: userObj.privateToken,
+      publicKeyHash: userObj.publicKeyHash
+    };
+  }
+
+  function buildPrivatePassfileObject(userObj) {
+    const fname = sanitizeHandleToFileName(userObj.handle);
+    const slotObj = (privileged10Index.accounts || []).find(a => a.file === fname || a.uid === userObj.uid);
+    return {
+      schema: 'hb_chave_privada_passfile_v1',
+      warning: 'ARQUIVO CONFIDENCIAL DO CRIADOR — NÃO SUBIR NO GITHUB PÚBLICO!',
+      slot: slotObj ? slotObj.slot : 1,
+      uid: userObj.uid,
+      handle: userObj.handle,
+      email: userObj.email || '',
+      bio: userObj.bio || '',
+      avatarUrl: userObj.avatarUrl || '',
+      driveFolder: userObj.driveFolder || '',
+      role: userObj.role || 'creator',
+      privateToken: userObj.privateToken,
+      publicKeyHash: userObj.publicKeyHash,
+      issuedAt: new Date().toISOString()
+    };
+  }
+
+  window.downloadCurrentUserPrivateKey = async function() {
+    if (!currentUser) return setMsg('⚠️ Entre na sua conta primeiro.');
+    await ensureUserKeyPair(currentUser);
+    const list = getUsersList();
+    const idx = list.findIndex(u => u.uid === currentUser.uid);
+    if (idx >= 0) { list[idx] = currentUser; saveUsersList(list); }
+    try { localStorage.setItem(SESSION_USER_KEY, JSON.stringify(currentUser)); } catch (e) {}
+    const passObj = buildPrivatePassfileObject(currentUser);
+    const baseName = sanitizeHandleToFileName(currentUser.handle).replace(/\.json$/i, '');
+    const blob = new Blob([JSON.stringify(passObj, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${baseName}_CHAVE_PRIVADA.json`;
+    a.click();
+    setMsg(`🗝️ Chave Privada (${baseName}_CHAVE_PRIVADA.json) baixada! Guarde somente com você.`);
+  };
+
+  window.loginWithPrivatePassfile = async function(rawText) {
+    let pf;
+    try { pf = JSON.parse(rawText); } catch (e) {
+      return setMsg('❌ Arquivo JSON inválido.');
+    }
+    if (!pf || pf.schema !== 'hb_chave_privada_passfile_v1' || !pf.privateToken || !pf.handle) {
+      return setMsg('⚠️ Este arquivo não é uma Chave Privada válida (hb_chave_privada_passfile_v1).');
+    }
+    const computedHash = await sha256Hex(String(pf.privateToken).trim());
+    loadStored10Index();
+    const cleanHandle = pf.handle.startsWith('@') ? pf.handle : ('@' + pf.handle);
+    const fname = sanitizeHandleToFileName(cleanHandle);
+    const remoteSlot = (privileged10Index.accounts || []).find(a =>
+      a.file === fname || a.uid === pf.uid || String(a.handle || '').toLowerCase() === cleanHandle.toLowerCase()
+    );
+    if (remoteSlot && remoteSlot.publicKeyHash && remoteSlot.publicKeyHash !== computedHash) {
+      return setMsg('🔒 Chave Privada rejeitada: o hash não corresponde à Chave Pública registrada para ' + cleanHandle + '!');
+    }
+
+    const list = getUsersList();
+    let acc = list.find(u => u.uid === pf.uid || String(u.handle || '').toLowerCase() === cleanHandle.toLowerCase());
+    if (!acc) {
+      acc = {
+        uid: pf.uid || ('usr_' + Date.now().toString(36)),
+        handle: cleanHandle,
+        email: pf.email || '',
+        bio: pf.bio || '',
+        avatarUrl: pf.avatarUrl || '',
+        driveFolder: pf.driveFolder || '',
+        role: pf.role || (/^@?brute_man$/i.test(cleanHandle) ? 'admin' : 'creator'),
+        isPrivateAccount: true,
+        privateToken: String(pf.privateToken).trim(),
+        publicKeyHash: computedHash,
+        createdAt: pf.issuedAt || new Date().toISOString()
+      };
+      list.unshift(acc);
+    } else {
+      acc.privateToken = String(pf.privateToken).trim();
+      acc.publicKeyHash = computedHash;
+      if (pf.email) acc.email = pf.email;
+      if (pf.bio) acc.bio = pf.bio;
+      if (pf.avatarUrl) acc.avatarUrl = pf.avatarUrl;
+      if (pf.driveFolder) acc.driveFolder = pf.driveFolder;
+    }
+    saveUsersList(list);
+    currentUser = acc;
+    registerOrUpdateUserIn10Index(currentUser, publicPosts.filter(p => p.authorId === currentUser.uid).length);
+    try { localStorage.setItem(SESSION_USER_KEY, JSON.stringify(currentUser)); } catch (e) {}
+    loadPrivateVaultForCurrentUser();
+    updateUserBadgeUI();
+    window.closeUserAuthModal();
+    window.goToMyProfileFeed();
+    setMsg(`🗝️ Acesso liberado via Chave Privada para ${currentUser.handle}! (${privateVaultItems.length} item(ns) no cofre)`);
+  };
+
   window.openUserAuthModal = function(fromPendingPost = false) {
     if (!fromPendingPost) pendingPostObject = null;
     if (el('usrPendingPostNotice')) {
@@ -3857,8 +4007,27 @@ Fala desejada: ${speech || 'nenhuma'}`;
     el('usrDriveIn').value = currentUser ? (currentUser.driveFolder || '') : '';
     draftAvatarDataUrl = currentUser ? (currentUser.avatarUrl || '') : '';
     renderAvatarPreviewBox(draftAvatarDataUrl, el('usrHandleIn').value);
+    const kBtn = el('btnExportMyPrivateKey');
+    const kTxt = el('usrKeyStatusText');
+    if (kBtn) kBtn.style.display = currentUser ? 'inline-block' : 'none';
+    const delAccBtn = el('btnDeleteOwnAccountModal');
+    if (delAccBtn) delAccBtn.style.display = currentUser ? 'inline-block' : 'none';
+    if (kTxt) {
+      kTxt.innerHTML = currentUser
+        ? `Conta ativa: <b>${currentUser.handle}</b> · Hash Público: <code>${(currentUser.publicKeyHash || 'pendente').slice(0, 14)}…</code>`
+        : 'Carregue seu arquivo <b>&lt;usuario&gt;_CHAVE_PRIVADA.json</b> para destravar sua conta em qualquer aparelho.';
+    }
     el('pfUserModalBg').classList.add('open');
   };
+
+  if (el('usrPassfileIn')) {
+    el('usrPassfileIn').onchange = async ev => {
+      const f = ev.target.files && ev.target.files[0];
+      ev.target.value = '';
+      if (!f) return;
+      await window.loginWithPrivatePassfile(await f.text());
+    };
+  }
 
   window.closeUserAuthModal = function() {
     el('pfUserModalBg').classList.remove('open');
@@ -3974,6 +4143,108 @@ Fala desejada: ${speech || 'nenhuma'}`;
     window.setPortalScope('PRIVATE_STUDIO', privTab);
     hydrateLocalBlobsForGrid();
     setMsg(`✅ Sessão de ${currentUser.handle} ativada (${keepLogged ? 'conectado' : 'apenas nesta aba'})!`);
+  };
+
+  function isOwnPrivilegedAccount(acc) {
+    if (!currentUser || !acc) return false;
+    if (acc.uid && currentUser.uid && acc.uid === currentUser.uid) return true;
+    const h1 = String(acc.handle || '').trim().toLowerCase().replace(/^@/, '');
+    const h2 = String(currentUser.handle || '').trim().toLowerCase().replace(/^@/, '');
+    return !!(h1 && h2 && h1 === h2);
+  }
+
+  window.deleteOwnPrivilegedAccount = function(targetUid) {
+    if (!currentUser) {
+      return setMsg('⚠️ Entre na sua conta primeiro para poder excluí-la.');
+    }
+    const uidToDelete = targetUid || currentUser.uid;
+    if (uidToDelete !== currentUser.uid) {
+      return setMsg('🔒 Bloqueado: você só pode excluir a sua própria conta autenticada.');
+    }
+    const handle = currentUser.handle;
+    const fname = sanitizeHandleToFileName(handle);
+    const ok = confirm(
+      `⚠️ EXCLUIR CONTA PERMANENTEMENTE?\n\n` +
+      `Conta: ${handle} (${fname})\n\n` +
+      `Isso vai:\n` +
+      `• Remover sua vaga de Os 10 Privilegiados (liberando o slot);\n` +
+      `• Apagar seu cofre privativo, posts locais e chave deste navegador;\n` +
+      `• Baixar o _indice_10_contas.json e feed_global.json atualizados sem a sua conta (para sincronizar no GitHub se ela já estava publicada).\n\n` +
+      `Deseja confirmar a exclusão de ${handle}?`
+    );
+    if (!ok) return;
+
+    // 1. Remove from local users DB
+    const nextUsers = getUsersList().filter(u =>
+      u.uid !== uidToDelete && String(u.handle || '').toLowerCase() !== handle.toLowerCase()
+    );
+    saveUsersList(nextUsers);
+
+    // 2. Remove private vault & cached account status
+    try {
+      localStorage.removeItem(getVaultKeyForUser(uidToDelete));
+      localStorage.removeItem('hb_account_status_' + fname);
+    } catch (e) {}
+
+    // 3. Remove public posts authored by this user from local feeds
+    publicPosts = publicPosts.filter(p =>
+      p.authorId !== uidToDelete && String(p.authorHandle || '').toLowerCase() !== handle.toLowerCase()
+    );
+    remote10AccountsPosts = remote10AccountsPosts.filter(p =>
+      p.authorId !== uidToDelete && String(p.authorHandle || '').toLowerCase() !== handle.toLowerCase()
+    );
+    savePublicFeedLocal();
+
+    // 4. Remove from _indice_10_contas.json and renumber slots cleanly
+    loadStored10Index();
+    const remainingAccs = (privileged10Index.accounts || [])
+      .filter(a => a.uid !== uidToDelete && a.file !== fname && String(a.handle || '').toLowerCase() !== handle.toLowerCase())
+      .map((a, idx) => ({ ...a, slot: idx + 1 }));
+
+    privileged10Index = {
+      schema: 'hb_10_privilegiados_index_v1',
+      maxSlots: MAX_PRIVILEGED_SLOTS,
+      updatedAt: new Date().toISOString(),
+      accounts: remainingAccs
+    };
+    saveStored10Index();
+
+    // 5. Export updated _indice_10_contas.json & feed_global.json so GitHub stays in sync if needed
+    try {
+      const idxBlob = new Blob([JSON.stringify(privileged10Index, null, 2)], { type: 'application/json' });
+      const aIdx = document.createElement('a');
+      aIdx.href = URL.createObjectURL(idxBlob);
+      aIdx.download = '_indice_10_contas.json';
+      aIdx.click();
+
+      const globalSnapshot = {
+        schema: 'hb_feed_global_consolidado_v1',
+        generatedAt: new Date().toISOString(),
+        totalAccounts: remainingAccs.length,
+        totalPosts: remote10AccountsPosts.length,
+        posts: remote10AccountsPosts
+      };
+      setTimeout(() => {
+        const gBlob = new Blob([JSON.stringify(globalSnapshot, null, 2)], { type: 'application/json' });
+        const aGlob = document.createElement('a');
+        aGlob.href = URL.createObjectURL(gBlob);
+        aGlob.download = 'feed_global.json';
+        aGlob.click();
+      }, 300);
+    } catch (e) {}
+
+    // 6. Log out cleanly to @Visitante
+    currentUser = null;
+    privateVaultItems = [];
+    accountStatusDirty = false;
+    persistActiveSession(null);
+    updateUserBadgeUI();
+    window.closeUserAuthModal();
+    if (typeof window.closePrivileged10Modal === 'function') window.closePrivileged10Modal();
+    const pubTab = document.querySelector('#pfScopeTabs button[data-scope="PUBLIC"]');
+    window.setPortalScope('PUBLIC', pubTab);
+    window.renderPortalGrid();
+    setMsg(`🗑️ Conta ${handle} excluída e vaga liberada (${remainingAccs.length}/${MAX_PRIVILEGED_SLOTS} ocupadas)!`);
   };
 
   window.logoutUserProfile = function() {
@@ -4121,18 +4392,27 @@ Fala desejada: ${speech || 'nenhuma'}`;
         ? it.medias
         : (it.mediaUrl ? [{ id: 'm_' + it.id, url: it.mediaUrl, kind: 'primary', label: it.title }] : [])
     }));
-    if (!publicPosts.some(p => p.id === GEMINI_HUB_POST_SEED.id)) {
+    const gIdx = publicPosts.findIndex(p => p.id === GEMINI_HUB_POST_SEED.id);
+    if (gIdx >= 0) {
+      publicPosts[gIdx] = JSON.parse(JSON.stringify(GEMINI_HUB_POST_SEED));
+    } else {
       publicPosts.unshift(JSON.parse(JSON.stringify(GEMINI_HUB_POST_SEED)));
     }
     window.renderPortalGrid();
     hydrateLocalBlobsForGrid();
   }
 
-  window.triggerSaveUserStatusSnapshot = function() {
+  window.triggerSaveUserStatusSnapshot = async function() {
     if (!currentUser) {
       window.openUserAuthModal();
       return setMsg('⚠️ Entre ou crie sua conta entre os 10 Privilegiados primeiro.');
     }
+    const hadToken = !!currentUser.privateToken;
+    const keyPair = await ensureUserKeyPair(currentUser);
+    const uList = getUsersList();
+    const uIdx = uList.findIndex(u => u.uid === currentUser.uid);
+    if (uIdx >= 0) { uList[uIdx] = currentUser; saveUsersList(uList); }
+    try { localStorage.setItem(SESSION_USER_KEY, JSON.stringify(currentUser)); } catch (e) {}
     const fname = sanitizeHandleToFileName(currentUser.handle);
     const myPublicItems = [
       ...privateVaultItems.filter(it => it.visibility === 'public' && !it.isLocalOnly),
@@ -4172,6 +4452,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
       bio: currentUser.bio || '',
       avatarUrl: currentUser.avatarUrl || '',
       driveFolder: currentUser.driveFolder || '',
+      publicKeyHash: keyPair.publicKeyHash,
       updatedAt: new Date().toISOString(),
       publicPosts: cleanPublicPosts
     };
@@ -4187,6 +4468,16 @@ Fala desejada: ${speech || 'nenhuma'}`;
     markAccountStatusDirty(false);
     try { if (typeof BroadcastChannel !== 'undefined') { const bc = new BroadcastChannel('hb_brute_cast'); bc.postMessage({ type: 'HB_ACCOUNT_STATUS_SAVED', handle: currentUser.handle, publicPostsCount: cleanPublicPosts.length }); bc.close(); } } catch (e) {}
     window.downloadLastStatusJsonFile();
+    if (!hadToken) {
+      const baseName = fname.replace(/\.json$/i, '');
+      const passObj = buildPrivatePassfileObject(currentUser);
+      setTimeout(() => {
+        const aPriv = document.createElement('a');
+        aPriv.href = URL.createObjectURL(new Blob([JSON.stringify(passObj, null, 2)], { type: 'application/json' }));
+        aPriv.download = `${baseName}_CHAVE_PRIVADA.json`;
+        aPriv.click();
+      }, 350);
+    }
 
     if (el('pfSnapModalTitle')) el('pfSnapModalTitle').textContent = `⚡ STATUS GERADO: ${fname.toUpperCase()}`;
     if (el('pfSnapFileName')) el('pfSnapFileName').textContent = fname;
@@ -4333,13 +4624,18 @@ Fala desejada: ${speech || 'nenhuma'}`;
       if (a) {
         const clean = String(a.handle || 'user').replace(/^@/, '');
         const dtStr = a.updatedAt ? new Date(a.updatedAt).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
-        cards.push(`<div class="pf-slot-card filled">
+        const isMine = isOwnPrivilegedAccount(a);
+        cards.push(`<div class="pf-slot-card filled" style="${isMine ? 'border-color:rgba(0,240,255,.55);box-shadow:0 0 0 1px rgba(0,240,255,.18) inset' : ''}">
           <span class="pf-slot-num">#${String(slotNum).padStart(2,'0')}</span>
           <div class="pf-avatar" style="width:28px;height:28px;font-size:10px">${a.avatarUrl ? `<img src="${a.avatarUrl}" alt="">` : clean.slice(0,2).toUpperCase()}</div>
           <div style="min-width:0;flex:1">
-            <div style="font:700 11px 'JetBrains Mono',monospace;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@${clean}</div>
+            <div style="display:flex;align-items:center;gap:5px">
+              <span style="font:700 11px 'JetBrains Mono',monospace;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@${clean}</span>
+              ${isMine ? `<span style="font:700 8px 'JetBrains Mono',monospace;background:rgba(0,240,255,.16);color:#00f0ff;border:1px solid rgba(0,240,255,.4);border-radius:999px;padding:1px 5px">VOCÊ</span>` : ''}
+            </div>
             <div style="font-size:9px;color:#00f0ff">${a.file} · ${a.publicPostsCount || 0} post(s)</div>
             <div style="font-size:8.5px;color:#8e918f">${dtStr ? 'Sync: ' + dtStr : 'Ativo'}</div>
+            ${isMine ? `<button type="button" class="mini-tag" style="margin-top:5px;padding:3px 7px;font-size:9px;background:#3a1216;border-color:#ff4d5e;color:#ff9aa4" onclick="event.stopPropagation();deleteOwnPrivilegedAccount('${a.uid}')" title="Excluir permanentemente sua própria conta e liberar esta vaga">🗑️ Excluir Minha Conta</button>` : ''}
           </div>
         </div>`);
       } else {
@@ -4366,13 +4662,15 @@ Fala desejada: ${speech || 'nenhuma'}`;
     if (portalScope === 'PRIVATE_STUDIO') {
       return currentUser ? privateVaultItems : [];
     }
-    const combined = [...publicPosts];
-    remote10AccountsPosts.forEach(rp => {
-      if (!combined.some(lp => lp.id === rp.id)) {
-        combined.push(rp);
-      }
+    const mergedMap = new Map();
+    publicPosts.forEach(lp => {
+      if (lp && lp.id) mergedMap.set(lp.id, lp);
     });
-    return combined;
+    // Os JSONs oficiais em studiodata/contas/ têm prioridade absoluta de autoria e metadados
+    remote10AccountsPosts.forEach(rp => {
+      if (rp && rp.id) mergedMap.set(rp.id, rp);
+    });
+    return Array.from(mergedMap.values());
   }
 
   window.renderPortalGrid = function() {
@@ -4494,7 +4792,7 @@ Fala desejada: ${speech || 'nenhuma'}`;
       const isVid = m.kind === 'video' || /\.(mp4|webm|ogg)($|\?)/i.test(m.url) || m.url.includes('_vid_');
       return `<div class="pf-gitem ${idx === activeGalleryIdx ? 'act' : ''}" onclick="selectDraftMedia(${idx})" title="${(m.label || 'Mídia ' + (idx+1)).replace(/"/g,'')}">
         ${thumb && !isVid ? `<img src="${thumb}" alt="">` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:700 10px 'JetBrains Mono',monospace;color:#00f0ff">${isVid ? '🎞️ VÍDEO' : '☁️ LINK'}</div>`}
-        <button type="button" class="pf-gitem-del" onclick="event.stopPropagation();removeDraftMedia(${idx})" title="Remover esta mídia">✕</button>
+        ${modalIsReadOnly ? '' : `<button type="button" class="pf-gitem-del" onclick="event.stopPropagation();removeDraftMedia(${idx})" title="Remover esta mídia">✕</button>`}
       </div>`;
     }).join('');
   }
@@ -4594,13 +4892,19 @@ Fala desejada: ${speech || 'nenhuma'}`;
     if (url.startsWith('local://')) {
       const bUrl = await LocalBlobDB.getBlobUrl(url);
       if (bUrl) url = bUrl;
+    } else if (!/^(https?:|data:|blob:|<iframe)/i.test(url)) {
+      try { url = new URL(url, window.location.href).href; } catch (e) {}
+    }
+    let capaUrl = resolvePortalThumb(it);
+    if (capaUrl && !/^(https?:|data:|blob:)/i.test(capaUrl)) {
+      try { capaUrl = new URL(capaUrl, window.location.href).href; } catch (e) {}
     }
     const payload = {
       type: 'HB_PORTAL_CAST',
       url,
       title: it.title || 'PORTAL FLOW BRUTO',
       desc: it.prompt || '',
-      capa: resolvePortalThumb(it),
+      capa: capaUrl,
       minimizeStudio: true
     };
     let sent = false;
@@ -4657,11 +4961,13 @@ Fala desejada: ${speech || 'nenhuma'}`;
       : `⚡ Projeto "${it.title}" carregado na Bancada!`);
   };
 
+  let modalIsReadOnly = false;
   window.openPortalItemModal = async function(id) {
     const it = findItemByIdAnyPool(id);
     if (!it) return;
     editingPortalId = id;
     const editable = canEditPost(it);
+    modalIsReadOnly = !editable;
     el('pfModalHeader').textContent = editable ? `✏️ EDITAR: ${it.title}` : `🎬 ${it.title}`;
     el('pfModalAuthorMeta').textContent = `Por ${it.authorHandle || '@Criador'}${it.authorEmail ? ' (' + it.authorEmail + ')' : ''}${it.authorBio ? ' — ' + it.authorBio : ''} · ${it.date || ''}`;
     el('pfEdTitle').value = it.title || '';
@@ -4673,6 +4979,23 @@ Fala desejada: ${speech || 'nenhuma'}`;
     if (el('pfEdVisibility')) el('pfEdVisibility').value = it.visibility === 'public' ? 'public' : 'private';
     el('pfBtnDel').style.display = editable ? 'inline-block' : 'none';
     el('pfBtnSavePost').style.display = editable ? 'inline-block' : 'none';
+
+    if (el('pfOwnerEditorFields')) el('pfOwnerEditorFields').style.display = editable ? 'block' : 'none';
+    if (el('pfReadOnlyInfoBox')) {
+      el('pfReadOnlyInfoBox').style.display = editable ? 'none' : 'block';
+      if (!editable) {
+        if (el('pfRoCategoryBadge')) el('pfRoCategoryBadge').textContent = `${(it.category || 'Cenas').toUpperCase()} · ${(it.model || 'FLOW').toUpperCase()}`;
+        if (el('pfRoPromptText')) el('pfRoPromptText').textContent = it.prompt || 'Sem descrição adicional.';
+        if (el('pfRoFlowLink')) {
+          if (it.flowUrl) {
+            el('pfRoFlowLink').href = it.flowUrl;
+            el('pfRoFlowLink').style.display = 'inline-block';
+          } else {
+            el('pfRoFlowLink').style.display = 'none';
+          }
+        }
+      }
+    }
 
     draftMedias = Array.isArray(it.medias) && it.medias.length
       ? JSON.parse(JSON.stringify(it.medias))
@@ -4704,6 +5027,9 @@ Fala desejada: ${speech || 'nenhuma'}`;
 
   window.openNewPortalModal = function(keepStagePayload = false) {
     editingPortalId = null;
+    modalIsReadOnly = false;
+    if (el('pfOwnerEditorFields')) el('pfOwnerEditorFields').style.display = 'block';
+    if (el('pfReadOnlyInfoBox')) el('pfReadOnlyInfoBox').style.display = 'none';
     if (!keepStagePayload) {
       draftMedias = [];
       pendingStudioState = null;
