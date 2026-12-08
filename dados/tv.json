@@ -20,6 +20,29 @@
    ],
    "offers": []
   },
+
+
+
+  {
+   "id": "CH_1796719204426",
+   "slug": "family-guy",
+   "title": "FAMILY GUY",
+   "badge": "PETER GRIFINN",
+   "auraScore": "99.9% AURA",
+   "caseStudy": "FAMILY GUY, CRAZY.",
+   "videos": [
+    {
+     "label": "PRIMEIRO EPISODIO FAMILY GUY",
+     "url": "<iframe src=\"https://archive.org/embed/adult-swim-2004\" width=\"560\" height=\"384\" frameborder=\"0\" webkitallowfullscreen=\"true\" mozallowfullscreen=\"true\" allowfullscreen></iframe>",
+     "data": "2026-12-08T08:40:04.426Z",
+     "capa": "https://drive.google.com/open?id=1aDCX_kvd4qU4WKvqoAirphKthuYQuouL&usp=drive_fs"
+    }
+   ],
+   "offers": [],
+   "category": "FAMILIA DA PESADA",
+  },
+
+
   {
    "id": "CH_1795296939344",
    "slug": "fic--o-cientifica",
