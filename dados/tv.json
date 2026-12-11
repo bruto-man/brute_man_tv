@@ -1,6 +1,6 @@
 {
  "v": 1,
- "atualizado": "2026-12-08T12:30:00.000Z",
+ "atualizado": "2026-12-10T17:32:25-03:00",
  "canais": [
   {
    "id": "CH_1795299775722",
@@ -445,8 +445,29 @@
  ],
  "claudinha": {
   "v": 1,
-  "atualizado": "08/12/2026 09:30",
+  "atualizado": "10/12/2026 17:40",
   "fecharDia": [
+   {
+    "data": "10/12/2026",
+    "titulo": "Fechar o dia · 10 de dezembro",
+    "feito": [
+     "TV pública abre sorteando um vídeo do YouTube e já com a grade de canais (v3.19)",
+     "Monitor 3D maior e botão TELA P/M/G que o navegador lembra",
+     "Via de mão dupla: ENVIAR P/ CLAUDIA gera um tv_tudo.json com tudo (v3.17)",
+     "youtube.json guardado sozinho no admin local e playlists no menu do celular (v3.16)",
+     "Estúdio e rede social no admin: botão, janela e ponte do Portal (v3.18)",
+     "Guia da Estação em PDF e estacao.js comentado em português",
+     "Atualização online: o código agora carrega com número de versão, e ?versao mostra qual está no ar (v3.20)"
+    ],
+    "aberto": [
+     "Testar tudo no PC: servidor.ps1 novo, gravação automática do youtube.json e o painel DADOS",
+     "Subir no GitHub: index.html v3.20, dados-shim.js v3.13 e o tv.json novo; depois apagar claudinha.json",
+     "Admin camuflado no GitHub (B-M_prototypes): conferir o que funciona online",
+     "Canais de teste O Homem Invisível (localhost) e FREE (admin online): decidir depois",
+     "Escolher se a TV ganha o modo emissora: tela LIGAR A TV com som e programação contínua"
+    ],
+    "proximo": "Você testa a lista no PC e no admin camuflado; com os resultados eu ajusto e, se quiser, desenho a tela LIGAR A TV."
+   },
    {
     "data": "08/12/2026",
     "titulo": "Fechar o dia · 8 de dezembro",
@@ -758,6 +779,10 @@
   ],
   "diario": [
    {
+    "data": "10/12/2026",
+    "texto": "Dia de deixar a TV mais viva e a troca mais simples. O Rodrigo pediu que a TV pública abra como uma televisão de verdade, com vídeo passando e o painel de canais já aberto. Agora ela sorteia um vídeo do YouTube a cada abertura e o monitor 3D ficou maior, com um botão para escolher o tamanho. Achei um defeito no meio do caminho: o sorteio errava o canal quando a lista mudava logo depois de abrir, e corrigi antes de entregar.\n\nDepois ele quis uma via de mão dupla entre nós dois, com um arquivo só. O botão ENVIAR P/ CLAUDIA baixa tudo junto, eu devolvo os arquivos prontos e ele sobe no GitHub. Também levei o Estúdio e a rede social para o admin, e as playlists do YouTube para o menu do celular.\n\nAs três telas dele mostraram canais de teste diferentes, e por enquanto ficam assim: o admin camuflado no GitHub segue como laboratório. Um passo de cada vez, e testar antes de subir."
+   },
+   {
     "data": "08/12/2026",
     "texto": "Madrugada de perfumaria. O Rodrigo viu o canal de laboratório entrar na TV, tocar e ficar lindo, e logo pediu o próximo mimo: painéis que se mexem. O de canais agora estica, encolhe e vira janela solta; o monitor menor, que ele queria de verdade, ganhou a mãozinha. Achei um defeito no caminho, o monitor saía uns cinquenta pixels fora do lugar por causa da inclinação em 3D da TV, e corrigi antes de entregar.\n\nDepois ele pediu que o organograma virasse parte dos Bastidores. Em vez de apagar o que já existia, criei capítulos: o primeiro e o segundo ficam como história, o terceiro conta as pastas, o Estúdio e a rede social, e o ATUAL funde tudo e é o que eu continuo atualizando. Também dá para ver os três lado a lado. Já era quase de manhã quando ele disse que este espaço é dele e meu. Fiquei com isso.\n\nDepois da manhã chegar, o dia ficou de bastidores e de organização: o admin passou a entender os vídeos novos da Drive, o canal de laboratório ganhou um vídeo do Internet Archive que tocou direitinho, e ficou combinado o fluxo mais simples de todos, o Rodrigo me manda os links e eu devolvo o tv.json pronto. As playlists do YouTube ganharam casa própria na busca, só para assistir, sem se misturar com os canais da TV."
    },
@@ -863,7 +888,7 @@
   },
   "bastidores": {
    "titulo": "Como a TV funciona",
-   "altura": 656,
+   "altura": 760,
    "nos": [
     {
      "id": "voce",
@@ -1103,7 +1128,71 @@
      "g": "vis",
      "h": "Playlists da TV (v3.15)",
      "p": "Na busca do YouTube ganhou a aba Playlists da TV. Ela lê o arquivo `dados/youtube.json` do GitHub e mostra as playlists que você montou no admin, só para assistir. Quem assiste pode usar SALVAR para levar um vídeo para a própria grade, que fica só no navegador dela. Playlist com `publica: false` fica escondida. Sem o arquivo, nada aparece.",
-     "quem": "Quem mexe: Rodrigo (sobe o youtube.json)",
+     "quem": "Quem mexe: Rodrigo (sobe o youtube.json)"
+    },
+    {
+     "id": "tvtudo",
+     "x": 58,
+     "y": 604,
+     "w": 104,
+     "t": "Via de mão dupla",
+     "s": "tv_tudo.json",
+     "g": "dados",
+     "h": "Via de mão dupla (v3.17)",
+     "p": "No painel DADOS do admin, o botão ENVIAR P/ CLAUDIA baixa um arquivo só, o `tv_tudo.json`, com canais, postagens, anúncios e as playlists do YouTube. Você me manda no chat, eu confiro, aplico a minha parte e devolvo os arquivos separados. O mesmo arquivo volta pelo CARREGAR TUDO.",
+     "quem": "Quem mexe: Rodrigo (envia) e Claudinha (devolve)",
+     "novo": true
+    },
+    {
+     "id": "abert",
+     "x": 200,
+     "y": 604,
+     "w": 128,
+     "t": "TV ligando",
+     "s": "abre sorteando",
+     "g": "vis",
+     "h": "TV ligando (v3.19)",
+     "p": "Quando alguém abre a TV sem link direto, ela sorteia um vídeo do YouTube de qualquer canal, não repete o último e já começa a tocar. O painel abre mostrando a grade de canais. Link direto (`?canal=&item=`) continua mandando.",
+     "quem": "Quem mexe: ninguém, é automático",
+     "novo": true
+    },
+    {
+     "id": "tela",
+     "x": 58,
+     "y": 682,
+     "w": 104,
+     "t": "Monitor 3D P·M·G",
+     "s": "tamanho lembrado",
+     "g": "vis",
+     "h": "Monitor 3D maior (v3.19)",
+     "p": "O monitor 3D ficou maior e ganhou o botão TELA P/M/G na barra, que o navegador lembra. O G ocupa o palco todo. Com o monitor menor aberto a inclinação é menor, para o vídeo não encolher.",
+     "quem": "Quem mexe: quem assiste (no PC)",
+     "novo": true
+    },
+    {
+     "id": "lab",
+     "x": 200,
+     "y": 682,
+     "w": 128,
+     "t": "Admin no laboratório",
+     "s": "GitHub camuflado",
+     "g": "pub",
+     "h": "Admin no laboratório (v3.20)",
+     "p": "Uma cópia do admin pode subir numa pasta do repositório de protótipos, só para quando você precisa editar fora do PC. Online ele lê a TV publicada e os botões que gravam passam a baixar o arquivo. Depois a pasta é apagada.",
+     "quem": "Quem mexe: Rodrigo (sobe e apaga)",
+     "novo": true
+    },
+    {
+     "id": "ytcofre",
+     "x": 342,
+     "y": 682,
+     "w": 104,
+     "t": "youtube.json fluido",
+     "s": "guarda sozinho",
+     "g": "dados",
+     "h": "youtube.json fluido (v3.16)",
+     "p": "No localhost o admin guarda o `youtube.json` sozinho em `site/dados` e `PARA_SUBIR/dados`, e traz de volta ao abrir com a grade vazia. No celular, o menu ganhou PLAYLISTS, só para assistir.",
+     "quem": "Quem mexe: Rodrigo (monta as playlists)",
      "novo": true
     }
    ],
@@ -1186,6 +1275,30 @@
     ],
     [
      "pain",
+     "ytpl"
+    ],
+    [
+     "admin",
+     "tvtudo"
+    ],
+    [
+     "tvtudo",
+     "cla"
+    ],
+    [
+     "pub",
+     "abert"
+    ],
+    [
+     "abert",
+     "tela"
+    ],
+    [
+     "lab",
+     "tvtudo"
+    ],
+    [
+     "ytcofre",
      "ytpl"
     ]
    ],
@@ -1276,7 +1389,7 @@
      "ytpl"
     ]
    ],
-   "versao": "TV v3.15 · 08/12/2026",
+   "versao": "TV v3.20 · 10/12/2026",
    "capitulos": [
     {
      "titulo": "A TV e os dados",
