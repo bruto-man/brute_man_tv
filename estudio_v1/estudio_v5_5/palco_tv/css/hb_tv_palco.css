@@ -1,0 +1,268 @@
+/* =====================================================================
+ * BRUTE_MAN TV™ · PALCO DE MONITORES v5.5 (hb_tv_palco.css)
+ * Engenharia: Ambilight CSS Ultraleve · 2 Cards 1:1 · 4 Modos de Escala
+ *   + Mãozinha (✋) · 3 Modos de Tela (2D Cinema / Cabine Curva / 3D Lite)
+ * ===================================================================== */
+:root {
+  --bg: #02070d;
+  --cyan: #00f0ff;
+  --amber: #ff9d3b;
+  --green: #22c55e;
+  --tx: #e6f6ff;
+  --mt: #7ca7bd;
+  --line: rgba(0, 240, 255, 0.34);
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; background: var(--bg); color: var(--tx);
+  font: 13px/1.35 system-ui, -apple-system, sans-serif; overflow: hidden;
+}
+
+.tv-shell {
+  display: flex; flex-direction: column; height: 100vh; width: 100vw;
+  background: radial-gradient(circle at 50% 0%, #071929 0%, #02070d 65%);
+}
+
+/* Barra Superior (Preserva identidade BRUTE_MAN TV) */
+.tv-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 14px; background: rgba(3, 10, 18, 0.94);
+  border-bottom: 1px solid rgba(0, 240, 255, 0.28); flex: none; z-index: 20;
+}
+.tv-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.tv-logo-badge {
+  width: 32px; height: 32px; border-radius: 8px; flex: none;
+  background: linear-gradient(135deg, #ff5e1a, #ff9d3b); color: #05070d;
+  font: 800 13px 'JetBrains Mono', monospace;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 10px rgba(255, 157, 59, 0.45);
+}
+.tv-brand-title { font: 800 14px 'JetBrains Mono', monospace; color: var(--amber); letter-spacing: .04em; white-space: nowrap; }
+.tv-brand-sub { font: 600 9.5px 'JetBrains Mono', monospace; color: var(--mt); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.tv-url-bar {
+  display: flex; align-items: center; gap: 6px; flex: 1; max-width: 470px;
+}
+.tv-url-bar input {
+  flex: 1; min-width: 0; background: #07121e; color: var(--tx);
+  border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 999px;
+  padding: 6px 12px; font: 600 11.5px 'JetBrains Mono', monospace;
+}
+.tv-btn {
+  padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(0, 240, 255, 0.36);
+  background: rgba(5, 18, 30, 0.92); color: var(--tx);
+  font: 700 10.5px 'JetBrains Mono', monospace; cursor: pointer;
+  white-space: nowrap; transition: transform .12s, border-color .15s;
+}
+.tv-btn:hover { border-color: var(--cyan); color: #fff; }
+.tv-btn.act { background: rgba(0, 240, 255, 0.18); border-color: var(--cyan); color: var(--cyan); }
+.tv-btn.amber { background: linear-gradient(135deg, #ff6b2b, #ff9d3b); color: #05070d; border: 0; }
+
+.tv-mode-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+
+/* Moldura Externa HUD */
+.tv-stage-frame {
+  position: relative; flex: 1; margin: 10px 14px 12px;
+  border-radius: 14px; border: 1px solid var(--line);
+  background: #03070e; overflow: hidden;
+  display: flex; flex-direction: column;
+  contain: layout paint;
+  perspective: 1400px;
+}
+/* Camada 1: Ambilight Estático (Zero vídeo duplicado, pointer-events none) */
+.tv-ambilight {
+  position: absolute; inset: -30px; z-index: 0; pointer-events: none;
+  background-size: cover; background-position: center;
+  filter: blur(42px) brightness(0.24) saturate(1.35);
+  opacity: 0; transition: opacity 0.45s ease;
+}
+.tv-stage-frame.mode-shorts .tv-ambilight { opacity: 1; }
+
+/* Camada 2: Textura Obsidiana + Micro-grade Tática (Zero repaint) */
+.tv-grid-bg {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background-image:
+    radial-gradient(circle at 22% 48%, rgba(255, 157, 59, 0.10), transparent 46%),
+    radial-gradient(circle at 78% 48%, rgba(0, 240, 255, 0.10), transparent 46%),
+    linear-gradient(rgba(0, 240, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 240, 255, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+}
+
+/* Barra HUD Interna do Palco */
+.tv-stage-hud {
+  position: relative; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 14px; font: 700 10px 'JetBrains Mono', monospace;
+}
+.tv-pill-tag {
+  background: rgba(2, 12, 22, 0.88); border: 1px solid rgba(0, 240, 255, 0.35);
+  color: var(--cyan); padding: 3px 9px; border-radius: 6px;
+}
+
+/* Grade Tripla Inteligente: 1:1 | 9:16 | 1:1 (recolhe sozinha em 16:9) */
+.tv-arena {
+  position: relative; z-index: 5; flex: 1; min-height: 0;
+  display: grid; grid-template-columns: 1fr auto 1fr;
+  align-items: center; justify-items: center;
+  gap: 18px; padding: 6px 22px 12px;
+  transition: transform 0.35s ease;
+}
+.tv-stage-frame.mode-wide .tv-arena {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 6px 14px 12px;
+}
+.tv-stage-frame.mode-wide .tv-wing { display: none !important; }
+
+/* Asas Laterais (Cards 1:1) */
+.tv-wing {
+  width: 100%; max-width: 280px;
+  background: rgba(6, 14, 24, 0.90); /* Vidro fumê rápido (sem backdrop-filter no 3D) */
+  border: 1px solid rgba(255, 157, 59, 0.45);
+  border-radius: 16px; padding: 12px;
+  display: flex; flex-direction: column; gap: 9px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+  contain: layout paint;
+  transition: transform 0.35s ease, border-color 0.2s;
+}
+.tv-wing.right { border-color: rgba(0, 240, 255, 0.42); }
+.tv-wing-media {
+  position: relative; width: 100%; aspect-ratio: 1 / 1;
+  border-radius: 12px; overflow: hidden; background: #040911;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex; align-items: center; justify-content: center;
+}
+.tv-wing-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tv-wing-badge {
+  position: absolute; top: 8px; left: 8px;
+  padding: 3px 8px; border-radius: 6px;
+  font: 800 9px 'JetBrains Mono', monospace; letter-spacing: .05em;
+  background: rgba(255, 115, 29, 0.92); color: #05070d;
+}
+.tv-wing.right .tv-wing-badge { background: rgba(0, 240, 255, 0.18); color: var(--cyan); border: 1px solid var(--cyan); }
+.tv-wing-info { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.tv-wing-title { font: 800 12px 'JetBrains Mono', monospace; color: #f8fafc; line-height: 1.25; }
+.tv-wing-sub { font-size: 10.5px; color: var(--mt); margin-top: 2px; }
+.tv-wing-price { font: 800 17px 'JetBrains Mono', monospace; color: var(--amber); margin-top: 3px; }
+.tv-wing-qr {
+  width: 48px; height: 48px; border-radius: 7px; padding: 3px;
+  background: #fff; flex: none; display: block;
+}
+.tv-wing-cta {
+  display: block; width: 100%; text-align: center; text-decoration: none;
+  padding: 8px 10px; border-radius: 9px;
+  font: 800 10.5px 'JetBrains Mono', monospace; letter-spacing: .04em;
+  background: rgba(255, 157, 59, 0.16); border: 1px solid var(--amber); color: #ffd88e;
+  transition: background .15s;
+}
+.tv-wing-cta:hover { background: var(--amber); color: #05070d; }
+.tv-wing.right .tv-wing-cta {
+  background: rgba(34, 197, 94, 0.15); border-color: #22c55e; color: #86efac;
+}
+.tv-wing.right .tv-wing-cta:hover { background: #22c55e; color: #041209; }
+
+/* Palco Central do Vídeo */
+.tv-center-wrap {
+  position: relative; height: 100%; max-height: calc(100vh - 165px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 0;
+}
+.tv-player-box {
+  position: relative; height: 100%; aspect-ratio: 9 / 16; max-width: 100%;
+  border-radius: 16px; overflow: hidden; background: #000;
+  border: 1.5px solid rgba(255, 157, 59, 0.85);
+  contain: layout paint;
+  transition: transform 0.35s ease;
+}
+/* Neon estático em pseudo-elemento (zero repaint) */
+.tv-player-box::before {
+  content: ""; position: absolute; inset: -2px; border-radius: 17px;
+  pointer-events: none; z-index: 8;
+  box-shadow: inset 0 0 18px rgba(255, 157, 59, 0.25);
+}
+.tv-stage-frame.mode-wide .tv-center-wrap { width: 100%; }
+.tv-stage-frame.mode-wide .tv-player-box {
+  width: 100%; height: 100%; aspect-ratio: 16 / 9;
+  border-color: rgba(0, 240, 255, 0.55);
+}
+
+.tv-media-transform {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  transform-origin: center center;
+  transition: transform 0.18s ease-out;
+}
+.tv-media-transform.dragging { transition: none; }
+.tv-media-transform.mode-real > img,
+.tv-media-transform.mode-real > video {
+  width: auto !important; height: auto !important;
+  max-width: none !important; max-height: none !important;
+}
+.tv-media-transform > iframe,
+.tv-media-transform > video,
+.tv-media-transform > img {
+  width: 100%; height: 100%; border: 0; object-fit: contain; display: block;
+}
+
+/* Película Mãozinha (✋) — só intercepta quando ligada */
+.tv-hand-shield {
+  position: absolute; inset: 0; z-index: 9; display: none;
+  cursor: grab; touch-action: none;
+}
+.tv-hand-shield.active { display: block; }
+.tv-hand-shield.dragging { cursor: grabbing; }
+
+/* Barra Flutuante de 4 Escalas + Mãozinha abaixo do Vídeo */
+.tv-scale-dock {
+  position: relative; z-index: 15;
+  display: inline-flex; align-items: center; gap: 4px;
+  margin-top: 8px; padding: 4px 7px; border-radius: 999px;
+  background: rgba(5, 12, 22, 0.94); border: 1px solid rgba(0, 240, 255, 0.35);
+}
+.tv-sc-btn {
+  padding: 4px 9px; border-radius: 999px; border: 1px solid transparent;
+  background: transparent; color: #9fb8c9;
+  font: 700 10px 'JetBrains Mono', monospace; cursor: pointer;
+}
+.tv-sc-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.tv-sc-btn.act { background: rgba(0, 240, 255, 0.18); border-color: var(--cyan); color: var(--cyan); }
+.tv-sc-btn.hand-on { background: rgba(255, 157, 59, 0.24); border-color: var(--amber); color: #ffd88e; }
+
+/* ===== OS 3 MODOS DE TELA (SEM REMOVER NENHUM) ===== */
+/* 1. 2D Cinema (Padrão reto, 0deg) -> já é o estado base */
+
+/* 2. Cabine Curva (3D Leve — Vídeo Central 100% Reto a 60 FPS + Asas inclinadas para dentro) */
+.tv-stage-frame[data-screen="cabine"] .tv-wing.left {
+  transform: rotateY(15deg) translateZ(10px);
+}
+.tv-stage-frame[data-screen="cabine"] .tv-wing.right {
+  transform: rotateY(-15deg) translateZ(10px);
+}
+.tv-stage-frame[data-screen="cabine"] .tv-player-box {
+  transform: translateZ(0);
+}
+
+/* 3. 3D Clássico Otimizado ([data-perf="3d-lite"] — Pose fixa sem backdrop-filter e sem blur animado) */
+.tv-stage-frame[data-screen="3d-lite"] .tv-arena {
+  transform: rotateY(-7deg) rotateX(2deg) scale(0.96);
+}
+.tv-stage-frame[data-screen="3d-lite"] .tv-wing.left {
+  transform: rotateY(10deg);
+}
+.tv-stage-frame[data-screen="3d-lite"] .tv-wing.right {
+  transform: rotateY(-10deg);
+}
+
+/* Rodapé discreto */
+.tv-foot {
+  position: relative; z-index: 12;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 5px 14px 8px; font: 700 9.5px 'JetBrains Mono', monospace; color: var(--mt);
+}
+
+/* Mobile: oculta asas laterais automaticamente para o Shorts ocupar a tela inteira */
+@media (max-width: 900px) {
+  .tv-wing { display: none !important; }
+  .tv-arena { grid-template-columns: minmax(0, 1fr); padding: 6px 8px; }
+  .tv-url-bar { display: none; }
+}

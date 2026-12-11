@@ -1,0 +1,71 @@
+{
+  "schema": "hb_tv_vitrine_cards_1x1_v1",
+  "updatedAt": "2026-12-11",
+  "observacao": "Edite suas ofertas (Asa Esquerda) e patrocinadores locais (Asa Direita) aqui. As tags ligam cada card automaticamente ao canal ativo.",
+  "ofertas": [
+    {
+      "id": "of_fone_x55",
+      "tags": [
+        "all",
+        "beauty",
+        "tech",
+        "cyberpunk",
+        "shorts"
+      ],
+      "badge": "OFERTA",
+      "title": "FONE X55 BLUETOOTH PRO",
+      "subtitle": "Grave reforçado · Cancelamento ativo",
+      "price": "R$ 33,90",
+      "cta": "VER OFERTA ↗",
+      "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=640&q=80",
+      "url": "https://shopee.com.br/"
+    },
+    {
+      "id": "of_ferramenta_bruta",
+      "tags": [
+        "ferramentas",
+        "raiz",
+        "carros",
+        "motos"
+      ],
+      "badge": "INDICADO",
+      "title": "ALICATE MULTIFUNÇÃO TÁTICO",
+      "subtitle": "Aço carbono · Estojo de cinto",
+      "price": "R$ 59,90",
+      "cta": "VER OFERTA ↗",
+      "image": "https://images.unsplash.com/photo-1581783898377-1c85bf937427?auto=format&fit=crop&w=640&q=80",
+      "url": "https://shopee.com.br/"
+    }
+  ],
+  "patrocinadores": [
+    {
+      "id": "pat_maria_morena",
+      "tags": [
+        "all",
+        "beauty",
+        "shorts",
+        "moda"
+      ],
+      "badge": "PATROCINADOR",
+      "title": "MARIA MORENA STUDIO",
+      "subtitle": "Infusion Professional Oil · Cabelos de Luxo",
+      "cta": "WHATSAPP",
+      "image": "https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?auto=format&fit=crop&w=640&q=80",
+      "url": "https://wa.me/5538999999999?text=Oi%20vim%20pela%20BRUTE_MAN%20TV"
+    },
+    {
+      "id": "pat_ecossistema_hb",
+      "tags": [
+        "tech",
+        "cyberpunk",
+        "raiz"
+      ],
+      "badge": "CLUBE 10 PRIVILEGIADOS",
+      "title": "BRUTE_MAN SOCIAL & TV",
+      "subtitle": "Publique seus projetos e entre na grade 24/7",
+      "cta": "ABRIR REDE SOCIAL",
+      "image": "",
+      "url": "../index.html"
+    }
+  ]
+}

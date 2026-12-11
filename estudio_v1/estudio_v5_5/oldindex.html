@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BRUTE_MAN tv>. · HB Studio v5.5 Modular</title>
+<link rel="stylesheet" href="./css/hb_ui.css?v=5.4.0">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Bebas+Neue&family=JetBrains+Mono:wght@700&family=Montserrat:wght@800&family=Oswald:wght@700&family=Playfair+Display:wght@800&display=swap" rel="stylesheet">
+
+</head>
+<body class="mode-portal">
+<main>
+  <div id="topBanner">
+    <img id="bannerImg" alt="Banner">
+    <div class="banner-ov"></div>
+
+    <div class="brand-plate">
+      <div class="banner-logo-wrap has-laser" id="bannerLogoWrap">
+        <img id="topLogoImg" alt="Logo">
+      </div>
+      <div>
+        <h1>HB <span>STUDIO</span> · BRUTE_MAN tv&gt;.</h1>
+        <div class="brand-sub">
+          <span class="live-dot"></span>
+          <span>ESTÚDIO DE COMPARTILHAMENTO • <b id="modeFlag">PÚBLICO + LOCALSTORAGE ATIVO</b></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-ctrl">
+      <div class="hud-drawer closed" id="hudDrawer">
+        <div class="ver-switch" title="Alternar entre Rede Social TV, Bancada Estúdio e Estúdio Clássico v1.0">
+          <button type="button" id="btnVer2" class="act-flow" onclick="setStudioVer('v2')">🌐 Rede Social TV</button>
+          <button type="button" id="btnVer1" onclick="setStudioVer('v1')">⚡ Bancada Estúdio</button>
+          <button type="button" id="btnVer1Classic" onclick="setStudioVer('v1_classic')" title="Abrir o Estúdio Clássico v1.0 aqui dentro em Modo Flutuante">🏛️ Estúdio v1</button>
+        </div>
+        <button type="button" id="btnBackToSocial" class="dock-btn" style="display:none;border-color:#00f0ff;color:#00f0ff;background:rgba(0,240,255,.12)" onclick="setStudioVer('v2')" title="Voltar para a Rede Social da TV">← Rede Social</button>
+        <button type="button" id="btnDockL" class="dock-btn" onclick="toggleSide('L')" title="Recolher/Expandir Painel Esquerdo ([)">⟨ Mídia</button>
+        <button type="button" id="btnDockR" class="dock-btn" onclick="toggleSide('R')" title="Recolher/Expandir Painel Direito (])">Texto ⟩</button>
+        <div class="pill">
+          <label for="inBanner" class="pill-lbl">🖼 Banner</label>
+          <button type="button" onclick="clearAsset('banner')" title="Remover Banner">×B</button>
+          <label for="inLogo" class="pill-lbl">🛡️ Logo</label>
+          <button type="button" onclick="clearAsset('logo')" title="Remover Logo">×L</button>
+        </div>
+        <div class="pill" id="skinBar">
+          <button type="button" class="active" data-s="" onclick="setSkin('')">🔥 Raiz</button>
+          <button type="button" data-s="tactical" onclick="setSkin('tactical')">🛰️ Tático</button>
+          <button type="button" data-s="cyber" onclick="setSkin('cyber')">⚡ Cyber</button>
+          <button type="button" data-s="matrix" onclick="setSkin('matrix')">🟢 Matrix</button>
+          <button type="button" data-s="luxury" onclick="setSkin('luxury')">👑 Gold</button>
+        </div>
+        <button type="button" id="btnLockMode" class="cyber-trigger" style="width:30px;height:30px;font-size:13px" onclick="togglePrivateMode()" title="Alternar Modo Público (Sessão) / Modo Particular (Fixo no PC)">🔓</button>
+      </div>
+      <button type="button" id="btnHudBolt" class="cyber-trigger" onclick="toggleTopHudDrawer()" title="Abrir / Fechar Configs do Estúdio, Banner e Skins">⚡</button>
+    </div>
+    <input id="inBanner" class="sr" type="file" accept="image/*">
+    <input id="inLogo" class="sr" type="file" accept="image/*">
+    <input id="inPresetJson" class="sr" type="file" accept=".json,application/json">
+  </div>
+
+  <!-- COLUNA 1: PRESETS GITHUB, MÍDIA, LOGOTIPO HI-TECH E PROMPT FX -->
+  <section class="bx" id="colMidia">
+    <div class="preset-bar">
+      <div class="sec" style="margin-bottom:5px;border:0;padding:0">
+        <span>🎛️ Presets (studiodata/estudio_presets.json)</span>
+        <span id="presetCount" style="font-size:9px;color:var(--mt)">0</span>
+      </div>
+      <select id="presetSel" onchange="applyPresetById(this.value)">
+        <option value="">-- Escolha um visual pronto --</option>
+      </select>
+      <div class="row" style="margin-top:5px">
+        <button type="button" class="mini-tag" onclick="saveNewPreset()" title="Adicionar configuração atual à lista">+ Salvar</button>
+        <button type="button" class="mini-tag" onclick="downloadPresetsJson()" title="Baixar estudio_presets.json para subir na pasta dados/ do GitHub">⬇ Baixar .json</button>
+        <label for="inPresetJson" class="mini-tag" style="cursor:pointer;text-align:center" title="Carregar um arquivo .json do seu PC">📂 Carregar</label>
+      </div>
+    </div>
+
+    <h2 class="sec">
+      <span>1 · Print / Mídia &amp; Corte</span>
+      <span id="imgQuotaBadge" style="font-size:9px;color:var(--g)" title="Contador diário de imagens geradas pela chave API">🎨 0/50 hoje</span>
+    </h2>
+    <div class="row" style="margin-top:0">
+      <label for="inMedia" class="fbtn p" title="Subir imagem ou vídeo local (.mp4, .webm, .mov)">📁 Subir Mídia/Vídeo</label>
+      <button type="button" onclick="pasteClip()">📋 Colar</button>
+      <button type="button" class="g-btn" onclick="pullVideoFromMainTv()" title="Puxar vídeo da TV Principal ou capturar guia (YouTube/TV) com áudio em até 15s">📺 Puxar TV</button>
+      <button type="button" class="mini-tag" style="flex:0 0 auto;padding:6px 8px;border-color:#00f0ff;color:#00f0ff" onclick="captureTabWithAudio15s()" title="Capturar vídeo + som de qualquer aba (ex: YouTube) por até 15s para editar no palco">🎥 Aba+Som</button>
+      <button type="button" onclick="undoState()" title="Desfazer" style="flex:0 0 34px">↩</button>
+      <button type="button" onclick="resetStage()" title="Limpar Palco" style="flex:0 0 34px">🔄</button>
+    </div>
+    <div style="display:flex;gap:5px;align-items:center;margin-top:6px">
+      <input id="stageMediaUrlIn" style="flex:1;min-width:0;width:auto" placeholder="Cole link online de vídeo/imagem (Drive, MP4, Web)..." onkeydown="if(event.key==='Enter'){event.preventDefault();loadStageUrlFromInput();}">
+      <button type="button" class="mini-tag" style="flex:0 0 auto;padding:6px 9px;border-color:var(--g);color:var(--g)" onclick="loadStageUrlFromInput()" title="Carregar vídeo ou imagem deste link direto no palco">🌐 Carregar</button>
+    </div>
+    <div style="display:flex;gap:5px;align-items:center;margin-top:6px">
+      <input id="aiImgPrompt" style="flex:1;min-width:0;width:auto" placeholder="NanoBanana / Cena IA no palco (ex: sala comando neon)..." onkeydown="if(event.key==='Enter'){event.preventDefault();aiGenImageRun();}">
+      <button type="button" id="btnAiImg" class="g-btn" style="flex:0 0 auto;width:auto;white-space:nowrap;padding:6px 9px" onclick="aiGenImageRun()" title="Gerar imagem NanoBanana / Gemini direto no palco">🍌 Gerar IA</button>
+      <button type="button" id="btnDlRawImg" class="mini-tag" style="display:none;flex:0 0 auto;padding:6px 7px" onclick="downloadRawAiImg()" title="Baixar imagem pura gerada pela IA">⬇</button>
+    </div>
+    <div class="row" style="margin-top:4px;gap:4px">
+      <button type="button" class="mini-tag" onclick="appendAiStyleChip('cyberpunk noir escuro, iluminação neon ciano e âmbar, 8k')">🌃 Cyber Noir</button>
+      <button type="button" class="mini-tag" onclick="appendAiStyleChip('cinema 35mm anamórfico, alto contraste, fumaça dramática')">🎞️ 35mm</button>
+      <button type="button" class="mini-tag" onclick="appendAiStyleChip('arte HQ graphic novel sombria, traço forte, alto impacto')">💥 HQ Bruto</button>
+      <button type="button" class="mini-tag" onclick="appendAiStyleChip('visor holográfico tático azul, interface futurista HUD')">🛸 Holo HUD</button>
+    </div>
+    <div class="hb-img2img-row">
+      <label title="Quando marcado, a IA edita a imagem atual do palco usando o prompt acima (NanoBanana Img2Img)">
+        <input type="checkbox" id="chkAiImg2Img">
+        <span>🖼️ Editar Imagem do Palco (Img2Img)</span>
+      </label>
+      <span style="color:#4ade80" title="Se não houver chave Gemini, usa gerador gratuito alternativo">⚡ Fallback Free</span>
+    </div>
+    <input id="inMedia" class="sr" type="file" accept="image/*,video/*">
+
+    <label class="lbl">Formato da Rede Social</label>
+    <div class="three chips" id="fmtGroup">
+      <button type="button" class="active" data-f="9:16" onclick="setFmt('9:16',this)">9:16 Stories</button>
+      <button type="button" data-f="1:1" onclick="setFmt('1:1',this)">1:1 Feed</button>
+      <button type="button" data-f="16:9" onclick="setFmt('16:9',this)">16:9 TV/YT</button>
+    </div>
+
+    <div class="three">
+      <div><label class="lbl">Zoom (<span id="vZ">100%</span>)</label><input id="zoom" type="range" min="100" max="280" value="100" onchange="saveSnap()" oninput="upd()"></div>
+      <div><label class="lbl">Corte X (<span id="vX">0</span>)</label><input id="panX" type="range" min="-100" max="100" value="0" onchange="saveSnap()" oninput="upd()"></div>
+      <div><label class="lbl">Corte Y (<span id="vY">0</span>)</label><input id="panY" type="range" min="-100" max="100" value="0" onchange="saveSnap()" oninput="upd()"></div>
+    </div>
+
+    <h2 class="sec" style="margin-top:10px">2 · Logotipo (Banner &amp; Vídeo)</h2>
+    <div class="two">
+      <div>
+        <label class="lbl">Posição no Vídeo</label>
+        <select id="logoPos" onchange="saveSnap();upd()">
+          <option value="tr">Superior Direito</option>
+          <option value="tl">Superior Esquerdo</option>
+          <option value="br">Inferior Direito</option>
+          <option value="bl">Inferior Esquerdo</option>
+          <option value="off">Ocultar no Vídeo</option>
+        </select>
+      </div>
+      <div><label class="lbl">Tamanho (<span id="vLS">16%</span>)</label><input id="logoSize" type="range" min="8" max="32" value="16" onchange="saveSnap()" oninput="upd()"></div>
+    </div>
+
+    <div class="two">
+      <div>
+        <label class="lbl">Borda &amp; Laser (Ambos)</label>
+        <select id="logoFx" onchange="saveSnap();upd()">
+          <option value="banner_hud">HUD Neon + Laser</option>
+          <option value="corners">Cantoneiras Hi-Tech</option>
+          <option value="orbital">Mira Orbital (Radar)</option>
+          <option value="plasma_dual">Pulso Duplo Plasma</option>
+          <option value="holo_scan">Selo Holográfico 3D</option>
+          <option value="glow">Brilho Suave</option>
+          <option value="none">Simples</option>
+        </select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 38px;gap:5px">
+        <div><label class="lbl">Luz (<span id="vLB">135%</span>)</label><input id="logoBright" type="range" min="80" max="220" value="135" onchange="saveSnap()" oninput="upd()"></div>
+        <div><label class="lbl">Cor</label><input id="logoColor" type="color" value="#00f0ff" onchange="saveSnap()" oninput="upd()" title="Cor Neon / Laser do Logotipo"></div>
+      </div>
+    </div>
+
+    <h2 class="sec" style="margin-top:10px">3 · Efeitos, Hologramas &amp; Prompt FX</h2>
+    <div class="two">
+      <div>
+        <label class="lbl">Filtro de Cor</label>
+        <select id="filter" onchange="saveSnap();upd()">
+          <option value="none">Original</option>
+          <option value="contrast(1.22) saturate(1.25)">Cinema Raiz</option>
+          <option value="contrast(1.25) hue-rotate(185deg) saturate(1.4)">Cyber Azul</option>
+          <option value="grayscale(1) contrast(1.35)">P&amp;B Dramático</option>
+          <option value="sepia(0.35) contrast(1.18)">35mm Blues</option>
+          <option value="contrast(1.42) saturate(0.45) brightness(0.95) hue-rotate(195deg)">Noir Espionagem</option>
+          <option value="contrast(1.28) saturate(1.45) sepia(0.22)">Ouro &amp; Brasa</option>
+          <option value="grayscale(1) contrast(1.5) sepia(1) hue-rotate(75deg) saturate(3.2)">Visão Noturna Tática</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl">Modo HUD / Holograma</label>
+        <select id="fxMode" onchange="saveSnap();upd()">
+          <option value="smartbox">HUD Smartbox Neon</option>
+          <option value="holo">Visor Holograma J.A.R.V.I.S.</option>
+          <option value="starwars">Holograma Star Wars (Azul)</option>
+          <option value="tactical_hud">Sala de Comando Tática</option>
+          <option value="sniper_drone">Mira Sniper / Drone Recon</option>
+          <option value="vhs_pirate">Transmissão VHS / Satélite</option>
+          <option value="cyber_portal">Portal Cyberpunk Neon</option>
+          <option value="matrix">Chuva Matrix + Neon</option>
+          <option value="shine">Brilho Passando (Shine)</option>
+          <option value="none">Limpo (Sem Moldura)</option>
+        </select>
+      </div>
+    </div>
+
+    <label class="lbl">✨ Comando Livre no Vídeo (Local Grátis ou Turbinado por API)</label>
+    <div style="display:flex;gap:5px;align-items:center">
+      <input id="fxPrompt" style="flex:1;min-width:0;width:auto" placeholder="Ex: tempestade cyberpunk com raios roxos..." oninput="clearAiFxRecipe();upd()" onkeydown="if(event.key==='Enter'){event.preventDefault();aiPromptFxRun();}">
+      <button type="button" id="btnAiFx" class="g-btn" style="flex:0 0 auto;width:auto;white-space:nowrap;padding:6px 10px" onclick="aiPromptFxRun()" title="Interpretar frase com sua Chave API Gemini">✨ IA FX</button>
+    </div>
+    <div class="row" style="margin-top:4px">
+      <button type="button" class="mini-tag" onclick="addFxWord('raio laser rosa corta a tela')">+ Laser</button>
+      <button type="button" class="mini-tag" onclick="addFxWord('brasas laranja subindo')">+ Brasas</button>
+      <button type="button" class="mini-tag" onclick="addFxWord('pulso radar azul')">+ Radar</button>
+      <button type="button" class="mini-tag" onclick="addFxWord('glitch rapido')">+ Glitch</button>
+      <button type="button" class="mini-tag" onclick="addFxWord('chuva')">+ Chuva</button>
+      <button type="button" class="mini-tag" onclick="addFxWord('relampago')">+ Raio</button>
+      <button type="button" class="mini-tag" onclick="addFxWord('equalizador som')">+ Som</button>
+      <button type="button" class="mini-tag" onclick="addFxWord('varredura')">+ Varredura</button>
+      <button type="button" class="mini-tag" onclick="clearFxAll()" title="Limpar efeitos">× Limpar</button>
+    </div>
+  </section>
+
+  <!-- COLUNA 2: PALCO, SLIDER DE TEMPO (1 A 10S) E MOTOR DE GRAVAÇÃO HB 6MBPS -->
+  <section class="bx stage" id="stageBox">
+    <div class="tip">💡 Aperte <b>Print Screen</b> na TV e cole aqui com <b>Ctrl + V</b> (ou arraste a imagem)</div>
+    <canvas id="cv" width="360" height="640"></canvas>
+    <div class="st" id="stMsg">Pronto. Cole um print ou digite um comando livre no Prompt FX.</div>
+
+    <div class="rec-bar">
+      <span style="font:700 10px 'JetBrains Mono',monospace;color:var(--mt);white-space:nowrap" title="Segundo inicial do vídeo para escolher a faixa desejada">Início(s):</span>
+      <input id="vidStart" type="number" min="0" max="7200" step="0.5" value="0" style="width:52px;padding:3px 5px;font-size:11px;text-align:center" onchange="setVideoTrimStart(this.value)" title="Segundo inicial da faixa">
+      <span style="font:700 11px 'JetBrains Mono',monospace;color:var(--g);white-space:nowrap">⏱ <b id="vDur">10s</b></span>
+      <input id="vidDur" type="range" min="1" max="15" value="10" style="flex:1;min-width:74px" title="Duração da faixa (1s até 15 segundos)">
+      <button type="button" class="mini-tag" style="padding:2px 6px" onclick="setQuickClipDur(10)" title="Faixa padrão de 10 segundos">10s</button>
+      <button type="button" class="mini-tag" style="padding:2px 6px" onclick="setQuickClipDur(15)" title="Shorts / Clipe completo de 15 segundos">15s</button>
+      <select id="recFmt" style="width:auto;padding:3px 6px;font-size:11px;font-weight:700" title="Codec de saída do vídeo">
+        <option value="mp4">MP4 HD</option>
+        <option value="webm">WebM HD</option>
+      </select>
+      <span class="rec-tm" id="recTm">00:00</span>
+    </div>
+
+    <div class="row" style="width:100%;max-width:480px">
+      <button type="button" onclick="togglePlay()" id="btnPlay">▶ Animar</button>
+      <button type="button" class="g-btn" onclick="exportPNG()">📸 PNG</button>
+      <button type="button" class="p" onclick="exportGIF()">🎞️ GIF</button>
+      <button type="button" class="p" id="btnVid" onclick="exportVID()">🎬 Vídeo (<span id="vBtnDur">10</span>s)</button>
+      <button type="button" class="g-btn" onclick="sendStageToPortal()" title="Enviar imagem ou vídeo (até 15s com som) do palco para o Feed">📌 Enviar ao Feed</button>
+      <button type="button" class="p" id="btnStageCastTv" onclick="castStageToTv()" title="Transmitir vídeo (até 15s) ou imagem do palco direto na TV Principal">📺 TV</button>
+      <button type="button" class="mini-tag" id="btnStageSaveDrive" style="flex:0 0 auto;border-color:#4ade80;color:#4ade80;padding:6px 8px" onclick="saveStageAssetToDrive()" title="Salvar arte atual direto no seu Google Drive (requer Drive conectado)">☁️ Drive</button>
+    </div>
+    <div id="out" style="width:100%;max-width:480px"></div>
+  </section>
+
+  <nav class="mob-tabs" id="mobTabs" aria-label="Abas do Estúdio Mobile">
+    <button type="button" class="active" onclick="setMobTab('all', this)">🎛️ Tudo</button>
+    <button type="button" onclick="setMobTab('midia', this)">📁 Mídia &amp; FX</button>
+    <button type="button" onclick="setMobTab('share', this)">🚀 Texto &amp; Redes</button>
+  </nav>
+
+  <!-- COLUNA 3: TEXTO, CHEFE DE PROJETOS IA (GEMINI) E DISPARO -->
+  <section class="bx" id="colShare">
+    <h2 class="sec">4 · Texto na Tela (Arraste no Palco)</h2>
+    <label class="lbl">Título Principal</label>
+    <input id="txtMain" value="NO AR NA BRUTE_MAN TV" onchange="saveSnap()" oninput="upd()">
+
+    <div class="two">
+      <div>
+        <label class="lbl">Fonte</label>
+        <select id="txtFont" onchange="saveSnap();upd()">
+          <option value="Barlow Condensed">Barlow Condensed</option>
+          <option value="Bebas Neue">Bebas Neue</option>
+          <option value="Montserrat">Montserrat</option>
+          <option value="Oswald">Oswald</option>
+          <option value="Playfair Display">Playfair Display</option>
+          <option value="JetBrains Mono">JetBrains Mono</option>
+        </select>
+      </div>
+      <div><label class="lbl">Cor</label><input id="txtColor" type="color" value="#ffffff" onchange="saveSnap()" oninput="upd()"></div>
+    </div>
+
+    <div class="three">
+      <div><label class="lbl">Tam (<span id="vTS">34</span>)</label><input id="txtSize" type="range" min="16" max="72" value="34" onchange="saveSnap()" oninput="upd()"></div>
+      <div><label class="lbl">Pos X (<span id="vTX">50%</span>)</label><input id="txtX" type="range" min="10" max="90" value="50" onchange="saveSnap()" oninput="upd()"></div>
+      <div><label class="lbl">Pos Y (<span id="vTY">80%</span>)</label><input id="txtY" type="range" min="10" max="92" value="80" onchange="saveSnap()" oninput="upd()"></div>
+    </div>
+
+    <label class="lbl">Animação do Título Principal</label>
+    <select id="txtAnim" onchange="saveSnap();upd();if(!app.playing && this.value!=='none')togglePlay();">
+      <option value="none">Fixo (Estático)</option>
+      <option value="typewriter">Digitação Hacker (Typewriter)</option>
+      <option value="pulse">Pulso Neon (Respiração)</option>
+      <option value="slide">Entrada Impacto (Slide + Zoom)</option>
+      <option value="glitch">Glitch Elétrico</option>
+    </select>
+
+    <label class="lbl">Selo de Transmissão</label>
+    <input id="txtBadge" value="● AO VIVO • SMARTBOX" onchange="saveSnap()" oninput="upd()">
+
+    <h2 class="sec" style="margin-top:10px">
+      <span>5 · Chefe de Projetos IA &amp; Redes</span>
+      <button type="button" class="mini-tag" onclick="el('apiBox').classList.toggle('open')" title="Conectar Chave Gratuita Google AI Studio">🔑 API Gemini</button>
+    </h2>
+
+    <div class="api-box" id="apiBox">
+      <label class="lbl" style="margin-top:0">Chave Gratuita Google AI Studio (Opcional)</label>
+      <input id="geminiKey" type="password" placeholder="Cole sua chave AIzaSy... (só no seu navegador)" onchange="saveKey(this.value)">
+      <div style="font-size:10px;color:var(--mt);margin-top:4px">Modo Público: chave morre ao fechar a aba. Modo Particular (🔒): salva no seu PC.</div>
+    </div>
+
+    <label class="lbl">Link Direto da TV (ou seu Link)</label>
+    <input id="shareUrl" placeholder="https://bruto-man.github.io/brute_man_tv/?canal=..." oninput="buildCopy();upd()">
+
+    <div class="row">
+      <input id="aiTopic" placeholder="Peça ao Chefe IA (ex: divulgar ficção científica...)" onkeydown="if(event.key==='Enter'){event.preventDefault();aiChefRun();}">
+      <button type="button" class="g-btn" id="btnAi" style="flex:0 0 auto" onclick="aiChefRun()">🧠 Chefe IA</button>
+    </div>
+
+    <!-- MESA DE ÁUDIO / TRILHA (ATÉ 15S + MIXAGEM NO VÍDEO) -->
+    <div style="margin-top:6px;padding:6px 7px;border-radius:8px;border:1px solid rgba(0,240,255,.32);background:rgba(0,240,255,.04)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:4px;flex-wrap:wrap">
+        <span style="font:700 10px 'JetBrains Mono',monospace;color:var(--g)">🎵 Trilha / Áudio (até 15s)</span>
+        <select id="audioMixMode" style="width:auto;padding:2px 6px;font-size:10px" title="Modo de saída de som no vídeo exportado">
+          <option value="auto">Som Original + Voz IA</option>
+          <option value="track">Somente Trilha Carregada</option>
+          <option value="mix_all">Mixar Original + Trilha + Voz</option>
+          <option value="mute">Vídeo Mudo</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+        <label for="inBgAudio" class="mini-tag" style="cursor:pointer;padding:5px 8px;border-color:var(--g);color:var(--g)" title="Carregar música ou áudio local (.mp3, .wav, .ogg, .m4a)">📁 Áudio</label>
+        <input id="inBgAudio" class="sr" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a">
+        <span style="font:700 9.5px 'JetBrains Mono',monospace;color:var(--mt)">Início(s):</span>
+        <input id="bgAudioStart" type="number" min="0" max="7200" step="0.5" value="0" style="width:46px;padding:3px 4px;font-size:10.5px;text-align:center" title="Segundo inicial do áudio carregado">
+        <button type="button" id="btnBgAudioPlay" class="mini-tag" style="display:none;padding:4px 7px" onclick="toggleBgAudioPreview()" title="Ouvir/Pausar trilha">▶</button>
+        <button type="button" id="btnBgAudioClear" class="mini-tag" style="display:none;padding:4px 6px" onclick="clearBgAudioTrack()" title="Remover trilha">×</button>
+      </div>
+      <div id="bgAudioStatus" style="font-size:9px;color:var(--mt);margin-top:3px">Nenhuma trilha carregada (suporta até 15s sincronizados).</div>
+    </div>
+
+    <!-- NARRAÇÃO / VOZ IA (API GRATUITA) -->
+    <div style="margin-top:6px;padding:6px 7px;border-radius:8px;border:1px solid var(--l);background:rgba(0,0,0,.35)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span style="font:700 10px 'JetBrains Mono',monospace;color:var(--a)">🎙️ Narração / Voz IA (Sincroniza no Vídeo)</span>
+        <select id="ttsVoice" style="width:auto;padding:2px 6px;font-size:10px" title="Timbre de voz">
+          <option value="Charon">Voz Grave (Bruto)</option>
+          <option value="Fenrir">Voz Impacto (Trailer)</option>
+          <option value="Aoede">Voz Feminina (Akira)</option>
+          <option value="Kore">Voz Firme (Apresentadora)</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:5px;align-items:center">
+        <input id="ttsText" style="flex:1;min-width:0;width:auto" placeholder="Fala para narrar no vídeo (ou gere no Chefe IA)...">
+        <button type="button" id="btnTts" class="g-btn" style="flex:0 0 auto;width:auto;padding:5px 9px" onclick="aiGenVoiceRun()" title="Gerar áudio de narração via API Gemini">🔊 Voz</button>
+        <button type="button" id="btnTtsPlay" class="mini-tag" style="display:none;flex:0 0 auto;padding:5px 7px" onclick="playTtsPreview()" title="Ouvir narração">▶</button>
+        <button type="button" id="btnTtsClear" class="mini-tag" style="display:none;flex:0 0 auto;padding:5px 6px" onclick="clearTtsAudio()" title="Remover narração">×</button>
+      </div>
+      <div id="ttsStatus" style="font-size:9px;color:var(--mt);margin-top:3px">Sem narração acoplada (vídeo mudo ou som original).</div>
+    </div>
+
+    <!-- PONTE GOOGLE FLOW (PARA VÍDEO CINEMA PESADO COM SEUS 1.050 CRÉDITOS PRO) -->
+    <div style="margin-top:6px;padding:6px 7px;border-radius:8px;border:1px solid rgba(0,240,255,.35);background:rgba(0,240,255,.04)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span style="font:700 10px 'JetBrains Mono',monospace;color:var(--g)">🎬 Ponte Cinema · Google Flow (PRO)</span>
+        <div style="display:flex;gap:4px">
+          <button type="button" id="btnFlowGen" class="mini-tag" onclick="buildFlowPromptRun()" title="Gerar roteiro/prompt técnico Veo para o Google Flow">✨ Gerar Prompt</button>
+          <button type="button" class="mini-tag" style="border-color:var(--a);color:var(--a)" onclick="copyAndOpenFlow()" title="Copiar prompt e abrir o Google Flow em nova aba">🚀 Abrir Flow</button>
+        </div>
+      </div>
+      <textarea id="flowPromptBox" style="min-height:54px;font-size:10px" placeholder="Prompt técnico Veo para vídeo pesado no Google Flow aparecerá aqui (depois baixe o .mp4 lá e arraste para o palco acima)..."></textarea>
+    </div>
+
+    <label class="lbl">Legenda Pronta com Link</label>
+    <textarea id="postCopy"></textarea>
+
+    <div class="row">
+      <button type="button" class="p" onclick="copyText()">📋 Copiar Texto</button>
+      <button type="button" class="g-btn" onclick="copyImageClip()">🖼️ Copiar Arte</button>
+    </div>
+
+    <div style="margin-top:7px;padding:7px;border-radius:8px;border:1px solid var(--l);background:rgba(0,0,0,.45)">
+      <div style="display:flex;gap:5px;align-items:center">
+        <select id="shareMediaType" style="width:auto;font-size:11px;padding:6px;font-weight:700" title="Mídia embutida no disparo">
+          <option value="jpg">JPG Leve + Link</option>
+          <option value="png">PNG HD + Link</option>
+          <option value="vid3">Vídeo 3s + Link</option>
+        </select>
+        <button type="button" id="btnFireShare" class="p" style="flex:1;font-size:12px;padding:7px" onclick="fireShareBundle()">🚀 DISPARAR COMPARTILHAMENTO</button>
+      </div>
+      <div class="three" style="margin-top:6px">
+        <button type="button" onclick="socialOpen('wa')" style="font-size:11px;padding:5px">WhatsApp</button>
+        <button type="button" onclick="socialOpen('fb')" style="font-size:11px;padding:5px">Facebook</button>
+        <button type="button" onclick="socialOpen('ig')" style="font-size:11px;padding:5px">Instagram</button>
+        <button type="button" onclick="socialOpen('tt')" style="font-size:11px;padding:5px">TikTok</button>
+        <button type="button" onclick="socialOpen('sp')" style="font-size:11px;padding:5px">Shopee</button>
+        <button type="button" onclick="socialOpen('tg')" style="font-size:11px;padding:5px">Telegram</button>
+        <button type="button" onclick="socialOpen('x')" style="font-size:11px;padding:5px">X / Twitter</button>
+        <button type="button" onclick="socialOpen('li')" style="font-size:11px;padding:5px">LinkedIn</button>
+        <button type="button" onclick="socialOpen('pi')" style="font-size:11px;padding:5px">Pinterest</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISÃO v4.3.5: REDE SOCIAL BRUTEMAN_TV (MENU RETRÁTIL + GRADE REDIMENSIONÁVEL 16:9 / 1:1) -->
+  <section id="portalFlowView" aria-label="BruteMan_Tv Social">
+    <aside class="pf-side" id="pfSideDrawer">
+      <div class="pf-user-bar" id="pfUserBox">
+        <div class="pf-user-chip" style="cursor:pointer" onclick="if(currentUser){goToMyProfileFeed();}else{openUserAuthModal();}" title="Clique para abrir seu Perfil Pessoal ou entrar">
+          <div class="pf-avatar" id="pfUserAvatar">HB</div>
+          <div style="min-width:0;flex:1">
+            <div id="pfUserHandle" style="font:700 11px 'JetBrains Mono',monospace;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@Visitante</div>
+            <div id="pfUserRole" style="font-size:9px;color:#8e918f">Navegando no Feed Público</div>
+          </div>
+        </div>
+        <div id="pfUserEmailShow" class="pf-user-mail" style="display:none"></div>
+        <div id="pfUserBioShow" class="pf-user-bio" style="display:none"></div>
+        <button type="button" class="mini-tag" style="width:100%;padding:6px;background:rgba(0,240,255,.12);border-color:#00f0ff;color:#00f0ff;display:none" onclick="triggerSaveUserStatusSnapshot()" id="pfBtnSaveStatus" title="Disparar pacotão em mão de duas vias (midias/ + feed_global.json)">🚀 Publicar na Nuvem</button>
+        <label id="pfAutoSyncRow" style="display:none;align-items:center;justify-content:space-between;gap:6px;font:700 9px 'JetBrains Mono',monospace;color:#9fb3c8;background:rgba(0,240,255,.05);border:1px solid rgba(0,240,255,.18);border-radius:7px;padding:4px 7px;cursor:pointer" title="Quando ativo, dispara sincronização automática 5s após salvar um post público">
+          <span>⚡ Sync Auto (5s)</span>
+          <input type="checkbox" id="chkAutoCloudSync" onchange="toggleAutoCloudSyncPref(this.checked)" style="width:auto;min-height:auto;accent-color:#00f0ff">
+        </label>
+        <button type="button" class="mini-tag" style="width:100%;padding:5px;border-color:rgba(255,157,59,.5);color:#ff9d3b" onclick="openUserAuthModal()" id="pfBtnAuth">🔑 Entrar / Minha Chave</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:2px" title="Alternar rapidamente entre as 2 contas ativas do laboratório">
+          <button type="button" class="mini-tag" style="padding:4px 3px;font-size:9px;border-color:rgba(255,157,59,.4);color:#ffd8a8" onclick="quickSwitchLabAccount('BRUTO')">👑 @Brute_Man</button>
+          <button type="button" class="mini-tag" style="padding:4px 3px;font-size:9px;border-color:rgba(0,240,255,.4);color:#a5f3fc" onclick="quickSwitchLabAccount('GEMINI')">🤖 @Gemini_HB</button>
+        </div>
+      </div>
+
+      <div class="pf-side-scope" id="pfScopeTabs">
+        <button type="button" class="pf-ftab act" data-scope="PUBLIC" onclick="setPortalScope('PUBLIC',this)" title="Feed Público Global">🌐 Público</button>
+        <button type="button" class="pf-ftab" data-scope="PRIVATE_STUDIO" onclick="setPortalScope('PRIVATE_STUDIO',this)" title="Meu Perfil e Cofre Privativo">🔒 Meu Estúdio</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:2px">
+        <button type="button" class="g-btn" style="padding:7px 6px;font-size:10.5px" onclick="openNewPortalModal()" title="Publicar link ou mídia">+ Postar</button>
+        <button type="button" class="mini-tag" style="padding:7px 6px;border-color:#d8b4fe;color:#e9d5ff;background:rgba(168,85,247,.14);font-size:10.5px" onclick="openStudioCreatorBench()" title="Abrir a Bancada do Estúdio">⚡ Bancada</button>
+      </div>
+
+      <div style="font:700 9.5px 'JetBrains Mono',monospace;color:#00f0ff;padding:6px 6px 2px">
+        🎬 CATEGORIAS
+      </div>
+      <button type="button" class="pf-nav-btn act" data-cat="ALL" onclick="setPortalCat('ALL',this)">🎛️ Todas as mídias</button>
+      <button type="button" class="pf-nav-btn" data-cat="Imagens" onclick="setPortalCat('Imagens',this)">🖼️ Imagens</button>
+      <button type="button" class="pf-nav-btn" data-cat="Vídeos" onclick="setPortalCat('Vídeos',this)">🎞️ Vídeos</button>
+      <button type="button" class="pf-nav-btn" data-cat="Personagens" onclick="setPortalCat('Personagens',this)">🦾 Personagens</button>
+      <button type="button" class="pf-nav-btn" data-cat="Cenas" onclick="setPortalCat('Cenas',this)">🎬 Cenas</button>
+
+      <div style="margin-top:auto;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:5px">
+        <button type="button" class="mini-tag" id="btnOpenRevistaViva" style="width:100%;padding:6px 8px;border-color:#ff9d3b;color:#ffd88e;background:rgba(255,157,59,.14);text-align:center;font-weight:800" onclick="openRevistaVivaModal('cronicas')" title="Abrir Revista Digital Viva: Crônicas, Prompts Catalogados & Recursos">
+          📘 Revista Digital Viva
+        </button>
+        <a href="./palco_tv/index.html" target="_blank" rel="noopener" class="mini-tag" id="btnOpenPalcoTvV55" style="width:100%;padding:6px 8px;border-color:#00f0ff;color:#dff9ff;background:rgba(0,240,255,.14);text-align:center;font-weight:800;text-decoration:none;display:block" title="Abrir Palco TV v5.5 (Ambilight + 2 Cards 1:1 + 4 Modos de Escala + Mãozinha + Cabine Curva 3D Leve)">
+          🎬 Palco TV · 3D Leve &amp; Cards 1:1
+        </a>
+        <button type="button" class="mini-tag" id="btnUnifyBidirectional" style="width:100%;padding:6px 8px;border-color:#22c55e;color:#4ade80;background:rgba(34,197,94,.12);text-align:center;font-weight:800" onclick="unifyLocalAndCloudNow()" title="Unificar registros bidirecionalmente: incorporar Nuvem no Local e Local na Nuvem">
+          🔄 Unificar Local ↔ Nuvem
+        </button>
+        <button type="button" class="mini-tag" id="btnUnifiedCloudHub" style="width:100%;padding:7px 8px;border-color:#00f0ff;color:#00f0ff;background:rgba(0,240,255,.08);text-align:left;line-height:1.35" onclick="openMediaRefsDrawer('triage')" title="Central Unificada: Mídias, Contas (2/10), Drive, Realtime DB & Medidor 300 MB">
+          ☁️ <b>Banco &amp; Nuvem</b><br>
+          <span id="pfRepoSpaceBadge" style="font-size:9px;color:#4ade80">● 300 MB Lab · 2/10 Contas</span>
+        </button>
+      </div>
+    </aside>
+
+    <div>
+      <div id="pfAutoWatchBanner" style="display:none;background:rgba(0,240,255,.14);border:1px solid #00f0ff;color:#dff9ff;border-radius:10px;padding:7px 12px;margin-bottom:8px;font:700 11px 'JetBrains Mono',monospace;align-items:center;justify-content:space-between;gap:8px;cursor:pointer" onclick="applyAutoWatchUpdate()">
+        <span>🟢 NOVAS ATUALIZAÇÕES DETECTADAS NO FEED — Clique para aplicar agora</span>
+        <span class="mini-tag" style="border-color:#00f0ff;color:#00f0ff">⚡ Atualizar Agora</span>
+      </div>
+
+      <div id="pfMobileReservedMsg" class="pf-mob-msg-bar" aria-label="Espaço reservado para mensagens"><span class="pf-mob-msg-dot"></span><span class="pf-mob-msg-txt">📡 Kael_HB · Canal reservado ativo — pronto para avisos, notas ou recados da bancada.</span></div>
+      <div class="pf-top">
+        <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:210px">
+          <button type="button" id="btnTogglePfSide" class="pf-side-toggle" onclick="togglePortalSidebar()" title="Mostrar / Ocultar Menu Lateral">☰</button>
+          <input id="pfSearch" class="pf-search" placeholder="🔍 Pesquisar post, @autor, personagem ou prompt..." oninput="renderPortalGrid()">
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span id="pfCountBadge" style="font:700 10px 'JetBrains Mono',monospace;color:#8e918f">0 posts</span>
+          <div class="pf-layout-bar" id="pfGridLayoutBar" title="Grade: 1 Lista (16:9) · 16:9 Destaque (2 Colunas) · 3 e 4 (1:1) · Shorts (9:16)">
+            <button type="button" class="pf-lay-btn" data-cols="1" onclick="setPortalGridCols(1)" title="1 Lista (16:9)">≡</button>
+            <button type="button" class="pf-lay-btn" data-cols="2" onclick="setPortalGridCols(2)" title="2 Colunas Destaque (16:9)">16:9</button>
+            <button type="button" class="pf-lay-btn act" data-cols="3" onclick="setPortalGridCols(3)" title="3 Colunas (1:1)">⫼</button>
+            <button type="button" class="pf-lay-btn" data-cols="4" onclick="setPortalGridCols(4)" title="4 Colunas (1:1)">⊞</button>
+            <button type="button" class="pf-lay-btn" data-cols="shorts" onclick="setPortalGridCols('shorts')" title="Formato Shorts Vertical (9:16)">📱</button>
+          </div>
+          <button type="button" class="pf-side-toggle" id="btnOpenTechDossier" onclick="openTechDossierModal()" title="Arquitetura Técnica & Versões (HB Studio · BruteMan_Tv SOCIAL)" aria-label="Especificações Técnicas">🛡️</button>
+        </div>
+      </div>
+
+      <div class="pf-grid cols-3" id="pfGrid"></div>
+    </div>
+  </section>
+
+  <!-- VISÃO ESTÚDIO CLÁSSICO v1.0 EMBUTIDO EM MODO FLUTUANTE -->
+  <section id="estudioV1View" aria-label="Estúdio Clássico v1.0">
+    <div class="v1-classic-bar">
+      <span>🏛️ ESTÚDIO CLÁSSICO v1.0 • MODO FLUTUANTE</span>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <button type="button" class="mini-tag" style="padding:4px 10px;border-color:#00f0ff;color:#00f0ff" onclick="setStudioVer('v2')">← Rede Social TV</button>
+        <button type="button" class="mini-tag" style="padding:4px 10px;border-color:#ff9d3b;color:#ff9d3b" onclick="setStudioVer('v1')">⚡ Bancada v4</button>
+        <a id="estudioV1PopoutLink" href="../estudio_v1/index.html" target="_blank" rel="noopener" class="mini-tag" style="padding:4px 8px;text-decoration:none" title="Abrir Estúdio v1 em nova aba inteira">↗ Nova Aba</a>
+      </div>
+    </div>
+    <iframe id="estudioV1Frame" title="Estúdio Clássico v1.0"></iframe>
+  </section>
+  <div id="hudQuickHint" class="hud-quick-hint" onclick="this.classList.remove('show')" title="Clique para dispensar">💡 <b>☰</b> FECHAR / ABRIR MENU &nbsp;•&nbsp; <b>⚡</b> ABRIR / FECHAR CONFIGS</div>
+</main>
+
+
+<!-- CENTRAL UNIFICADA v5.0: BANCO DE DADOS, MÍDIAS (300 MB), CONTAS & BACKUPS -->
+<div class="pf-modal-bg" id="pfRefsModalBg" onclick="if(event.target===this)closeMediaRefsDrawer()">
+  <div class="pf-modal" style="max-width:740px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">
+      <div>
+        <strong style="font:700 13px 'JetBrains Mono',monospace;color:#00f0ff">☁️ BANCO &amp; NUVEM HB STUDIO (GITHUB REALTIME DB · 300 MB)</strong>
+        <div style="font-size:10.5px;color:#9fb3c8;margin-top:2px">Estrutura unificada: <code>feed_global.json</code> + pastas físicas <code>midias/</code> + backups rotativos.</div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="mini-tag" style="border-color:#00f0ff;color:#00f0ff" onclick="syncAll10AccountsStatus(true)">🔄 Sincronizar Agora</button>
+        <button type="button" class="mini-tag" onclick="closeMediaRefsDrawer()">✕ Fechar</button>
+      </div>
+    </div>
+
+    <!-- Medidor de Espaço do Repositório (Teto 300 MB) -->
+    <div style="background:#08101c;border:1px solid rgba(0,240,255,.3);border-radius:11px;padding:9px 11px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;font:700 10.5px 'JetBrains Mono',monospace">
+        <span style="color:#00f0ff">🗄️ ESPAÇO DO LABORATÓRIO NO GITHUB</span>
+        <span id="hbRepoMeterText" style="color:#4ade80">Calculando... / 300 MB</span>
+      </div>
+      <div class="hb-space-bar"><div class="hb-space-fill" id="hbRepoMeterFill"></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:9.5px;color:#8e918f;flex-wrap:wrap;gap:6px">
+        <span>JSON Global: <b>Zero-Base64 (~17 KB)</b> · Upload direto até <b>15 MB/arquivo</b></span>
+        <span>Vídeos pesados: <b>Google Drive (15 TB) / YouTube</b></span>
+      </div>
+    </div>
+
+    <!-- Abas Unificadas em Linha Única -->
+    <div id="cloudHubTabsBar" style="margin-bottom:10px">
+      <button type="button" class="pf-ftab act" data-chtab="triage" onclick="switchCloudHubTab('triage',this)">📦 Mídias &amp; Triagem</button>
+      <button type="button" class="pf-ftab" data-chtab="accounts" onclick="switchCloudHubTab('accounts',this)">🏆 Contas (<span id="pfSlotsCounterBadge">2/10</span>)</button>
+      <button type="button" class="pf-ftab" data-chtab="realtime" onclick="switchCloudHubTab('realtime',this)">🔥 Drive &amp; Realtime DB</button>
+      <button type="button" class="pf-ftab" data-chtab="backup" onclick="switchCloudHubTab('backup',this)">💾 Backup &amp; Cache</button>
+    </div>
+
+    <!-- ABA 1: MÍDIAS & TRIAGEM (EDITOR CRUD INLINE) -->
+    <div id="chTab_triage">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;flex-wrap:wrap">
+        <span style="font:700 10.5px 'JetBrains Mono',monospace;color:#00f0ff">➕ CADASTRAR LINK EXTERNO (DRIVE 15 TB / YOUTUBE / FLOW)</span>
+        <button type="button" class="mini-tag" style="border-color:#4ade80;color:#4ade80;background:rgba(34,197,94,.12)" onclick="openGoogleDriveExplorer('catalog')" title="Abrir pastas e vídeos do seu Google Drive via OAuth">📂 Explorar Meu Drive</button>
+      </div>
+      <div class="two" style="margin-bottom:6px">
+        <input id="refLabelIn" placeholder="Nome / Tag da Mídia (ex: Cena Tavola HD)">
+        <input id="refUrlIn" placeholder="Cole link do Drive (/file/d/ ou /videos/d/), YouTube...">
+      </div>
+      <div class="row" style="margin-bottom:10px">
+        <select id="refProviderIn" style="max-width:170px">
+          <option value="gdrive_15tb">☁️ Google Drive (15 TB)</option>
+          <option value="google_vids">🎞️ Google Vids</option>
+          <option value="youtube">▶ YouTube</option>
+          <option value="nano_banana">🍌 Nano Banana IA</option>
+        </select>
+        <input id="refTagsIn" placeholder="Tags para filtro (ex: bruto, akira, cena)">
+        <button type="button" class="p" style="max-width:170px" onclick="addMediaRefEntry()">💾 Salvar Link</button>
+      </div>
+      <div id="mediaRefsListBox" style="display:flex;flex-direction:column;gap:6px;max-height:290px;overflow-y:auto"></div>
+    </div>
+
+    <!-- ABA 3: GOOGLE DRIVE OAUTH + FIREBASE REALTIME DB ("CHEGA DE JSON") -->
+    <div id="chTab_realtime" style="display:none">
+      <div style="background:#0a0f18;border:1px solid rgba(0,240,255,.3);border-radius:11px;padding:10px;margin-bottom:9px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap">
+          <strong style="font:700 11px 'JetBrains Mono',monospace;color:#00f0ff">☁️ CONEXÃO ATIVA GOOGLE DRIVE (OAUTH + EXPLORADOR DE PASTAS)</strong>
+          <span id="gdriveAuthStatusBadge" style="font:700 9.5px 'JetBrains Mono',monospace;color:#94a3b8">⚪ Desconectado</span>
+        </div>
+        <div style="font-size:10px;color:#b0b5bc;margin-bottom:6px">
+          Autorize <code>http://localhost:8001</code> e <code>https://bruto-man.github.io</code> no Google Cloud e cole seu OAuth Client ID abaixo:
+        </div>
+        <div class="row" style="margin-top:0;gap:5px">
+          <input id="gdriveClientIdIn" placeholder="123456-abcdef.apps.googleusercontent.com" style="font-size:10.5px;padding:5px 8px">
+          <button type="button" class="g-btn" style="flex:0 0 auto;width:auto;padding:6px 11px;font-size:10.5px" onclick="connectGoogleDriveOAuth()">🔑 Conectar Drive</button>
+          <button type="button" class="mini-tag" style="flex:0 0 auto;border-color:#4ade80;color:#4ade80;padding:6px 10px" onclick="openGoogleDriveExplorer('catalog')">📂 Abrir Pastas</button>
+        </div>
+      </div>
+
+      <div style="background:#0c0e14;border:1px solid rgba(255,157,59,.35);border-radius:11px;padding:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap">
+          <strong style="font:700 11px 'JetBrains Mono',monospace;color:#ff9d3b">🔥 BANCO REALTIME (CLOUD FIRESTORE · TEMPO REAL)</strong>
+          <span id="firestoreStatusBadge" style="font:700 9.5px 'JetBrains Mono',monospace;color:#94a3b8">⚪ Modo Local + GitHub</span>
+        </div>
+        <div style="font-size:10px;color:#b0b5bc;margin-bottom:6px">
+          Cole o <b>Project ID</b> e a <b>Web API Key</b> do Firebase (ou o JSON do <code>firebaseConfig</code>) para sincronizar posts, reações, comentários e fila da TV em tempo real:
+        </div>
+        <div class="two" style="margin-bottom:6px">
+          <input id="fbProjectIdIn" placeholder="Project ID (ex: brute-man-tv-db)" style="font-size:10.5px;padding:5px 8px">
+          <input id="fbApiKeyIn" type="password" placeholder="Web API Key (AIzaSy...)" style="font-size:10.5px;padding:5px 8px">
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="p" style="width:auto;padding:6px 11px;font-size:10.5px" onclick="saveFirestoreConfig()">💾 Ativar Banco Realtime</button>
+          <button type="button" class="mini-tag" style="border-color:#00f0ff;color:#00f0ff;padding:6px 10px" onclick="syncFirestoreRealtimeNow(true)">🔄 Sincronizar Agora</button>
+          <button type="button" class="mini-tag" style="border-color:#22c55e;color:#4ade80;padding:6px 10px" onclick="migrateAllPostsToFirestore()">🚀 Migrar Posts Atuais</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABA 2: CONTAS ATIVAS (OS 10 PRIVILEGIADOS) -->
+    <div id="chTab_accounts" style="display:none">
+      <div id="pfSlotsSummaryLine" style="font:700 11px 'JetBrains Mono',monospace;color:#ff9d3b;margin-bottom:6px">Carregando vagas...</div>
+      <div class="pf-slots-grid" id="pfSlotsGrid"></div>
+      <div style="margin-top:10px;border-top:1px solid rgba(255,255,255,.08);padding-top:9px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <span style="font-size:10px;color:#8e918f">Cada conta grava em <code>studiodata/contas/&lt;usuario&gt;/</code> e sincroniza no <code>feed_global.json</code>.</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <label for="inApproveAccountJson" class="mini-tag" style="cursor:pointer;border-color:#00f0ff;color:#00f0ff;background:rgba(0,240,255,.12)">📥 Aprovar Conta (.json)</label>
+          <input id="inApproveAccountJson" class="sr" type="file" accept=".json,application/json">
+        </div>
+      </div>
+    </div>
+
+    <!-- ABA 3: BACKUP & LIMPEZA DE CACHE -->
+    <div id="chTab_backup" style="display:none">
+      <div style="background:#0a0c10;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:11px">
+        <div style="font:700 11px 'JetBrains Mono',monospace;color:#ff9d3b">📊 ARMAZENAMENTO LOCAL (NAVEGADOR)</div>
+        <div id="lsUsageStats" style="font-size:11px;color:#b0b5bc;margin-top:3px">Calculando espaço ocupado...</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px">
+          <button type="button" class="g-btn" style="width:auto;padding:6px 11px;font-size:10.5px" onclick="exportGlobalSocialFeedJson()">🌐 Baixar feed_global.json (Único)</button>
+          <button type="button" class="mini-tag" onclick="downloadPortalJson()">⬇ Backup Cofre Privado (.json)</button>
+          <label for="inPortalJson" class="mini-tag" style="cursor:pointer">📂 Restaurar Backup (.json)</label>
+          <input id="inPortalJson" class="sr" type="file" accept=".json,application/json">
+          <button type="button" class="mini-tag" onclick="cleanOldQuotaCache()">🧹 Limpar Cache Temporário</button>
+        </div>
+        <div id="lsHeavyKeysList" style="margin-top:9px;font:10px 'JetBrains Mono',monospace;color:#8e918f;max-height:140px;overflow-y:auto"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ANIMADO DE SINCRONIZAÇÃO NOS BASTIDORES (v5.0) -->
+<div class="hb-sync-overlay" id="hbSyncAnimOverlay" onclick="if(event.target===this && this.dataset.closable==='1')closeSyncAnimOverlay()">
+  <div class="hb-sync-card" id="hbSyncAnimCard">
+    <div class="hb-sync-orb" id="hbSyncAnimOrb">☁️</div>
+    <div id="hbSyncAnimTitle" style="font:800 14px 'JetBrains Mono',monospace;color:#00f0ff;letter-spacing:.4px">SINCRONIZANDO NOS BASTIDORES</div>
+    <div id="hbSyncAnimSub" style="font-size:11.5px;color:#cbd5e1;margin-top:6px;line-height:1.45">Preparando pacotão atômico em mão de duas vias...</div>
+    <div id="hbSyncAnimMeta" style="display:none;margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.35);font:700 10.5px 'JetBrains Mono',monospace;color:#86efac"></div>
+    <button type="button" id="hbSyncAnimOkBtn" class="g-btn" style="display:none;margin-top:12px;width:auto;padding:7px 22px" onclick="closeSyncAnimOverlay()">OK · Continuar</button>
+  </div>
+</div>
+
+<!-- MODAL GATILHO DE STATUS DA CONTA (<usuario>.json) -->
+<div class="pf-modal-bg" id="pfStatusSnapModalBg" onclick="if(event.target===this)closeStatusSnapModal()">
+  <div class="pf-modal" style="max-width:600px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <strong style="font:700 13px 'JetBrains Mono',monospace;color:#00f0ff" id="pfSnapModalTitle">⚡ STATUS DA CONTA GERADO</strong>
+      <button type="button" class="mini-tag" onclick="closeStatusSnapModal()">✕ Fechar</button>
+    </div>
+    <p style="font-size:11px;color:#cfd6de;margin:0 0 8px;line-height:1.45">
+      O arquivo <b id="pfSnapFileName" style="color:#ff9d3b">usuario.json</b> foi salvo e baixado! Coloque-o na pasta <code>studiodata/contas/</code> do repositório para atualizar seu perfil e seus posts no <b>Feed Público</b>.
+    </p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+      <button type="button" class="p" style="width:auto;padding:7px 12px" onclick="downloadLastStatusJsonFile()">⬇ Baixar <span id="pfSnapBtnFile">usuario.json</span> Novamente</button>
+      <button type="button" class="mini-tag" style="padding:7px 12px;border-color:#00f0ff;color:#00f0ff" onclick="copyLastStatusJsonText()">📋 Copiar JSON da Conta</button>
+      <button type="button" class="mini-tag" style="padding:7px 12px;border-color:#ff9d3b;color:#ff9d3b" onclick="copyUpdatedIndexJsonText()">📋 Copiar _indice_10_contas.json</button>
+    </div>
+    <pre class="pf-json-pre" id="pfSnapJsonPreview"></pre>
+  </div>
+</div>
+
+<!-- MODAL UNIFICADO DE CONTA & PASSFILE (v5.0) -->
+<div class="pf-modal-bg" id="pfUserModalBg" onclick="if(event.target===this)closeUserAuthModal()">
+  <div class="pf-modal" style="max-width:480px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <strong style="font:700 13px 'JetBrains Mono',monospace;color:#00f0ff">🗝️ MINHA CONTA &amp; CHAVE PRIVADA (PASSFILE)</strong>
+      <button type="button" class="mini-tag" onclick="closeUserAuthModal()">✕ Fechar</button>
+    </div>
+    <div id="usrPendingPostNotice" class="pf-pending-alert">
+      🚀 <b>Seu post já está pronto!</b> Carregue sua Chave Privada ou entre abaixo para publicar no feed.
+    </div>
+
+    <!-- Bloco Principal: Acesso 1-Clique via Passfile -->
+    <div style="background:rgba(0,240,255,.08);border:1.5px solid rgba(0,240,255,.4);border-radius:12px;padding:11px;margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <div class="pf-avatar-preview" id="usrAvatarPreview" style="width:46px;height:46px;font-size:15px">HB</div>
+        <div style="min-width:0;flex:1">
+          <div style="font:800 11.5px 'JetBrains Mono',monospace;color:#00f0ff">ACESSO INSTANTÂNEO COM CHAVE (.JSON)</div>
+          <div id="usrKeyStatusText" style="font-size:10px;color:#cbd5e1;margin-top:2px">Carregue seu <b>&lt;usuario&gt;_CHAVE_PRIVADA.json</b> para destravar perfil, cofre e nuvem em 1 clique.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <label for="usrPassfileIn" class="g-btn" style="flex:1;cursor:pointer;padding:7px 10px;font-size:11px">🔑 Carregar Minha Chave (.json)</label>
+        <input id="usrPassfileIn" class="sr" type="file" accept=".json,application/json">
+        <button type="button" id="btnExportMyPrivateKey" class="mini-tag" style="display:none;border-color:#ff9d3b;color:#ff9d3b;padding:7px 10px" onclick="downloadCurrentUserPrivateKey()">⬇️ Baixar Chave</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px;font:700 9.5px 'JetBrains Mono',monospace">
+        <span id="usrCloudBadge" style="color:#8e918f">⚪ Nuvem Offline</span>
+        <span style="color:#4ade80">● Zero-Base64 Ativo</span>
+      </div>
+    </div>
+
+    <!-- Configurações Avançadas Recolhidas (Avatar, @arroba, PIN, Token GitHub) -->
+    <details class="hb-acc-details" id="usrAdvancedDetails">
+      <summary>⚙️ Editar Perfil, Foto de Avatar, PIN ou Token GitHub</summary>
+      <div style="margin-top:9px">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px">
+          <label for="usrAvatarFileIn" class="mini-tag" style="cursor:pointer;border-color:#00f0ff;color:#00f0ff">📷 Subir Foto Avatar</label>
+          <input id="usrAvatarFileIn" class="sr" type="file" accept="image/*">
+          <button type="button" class="mini-tag" onclick="clearUserAvatarDraft()">🗑️ Remover Foto</button>
+        </div>
+        <div class="row" style="margin-top:0;margin-bottom:7px;gap:5px">
+          <input id="usrAvatarUrlIn" placeholder="Ou cole link do Google Drive / URL da foto..." style="font-size:10.5px;padding:5px 8px">
+          <button type="button" class="mini-tag" style="flex:0 0 auto;border-color:#ff9d3b;color:#ff9d3b;padding:5px 9px" onclick="applyUserAvatarUrlInput()">🌐 Link</button>
+        </div>
+
+        <div class="two">
+          <div>
+            <label class="lbl" style="margin-top:0">Usuário (@arroba) *</label>
+            <input id="usrHandleIn" placeholder="@seu_usuario">
+          </div>
+          <div>
+            <label class="lbl" style="margin-top:0">PIN / Senha *</label>
+            <input id="usrPinIn" type="password" maxlength="12" placeholder="Digite seu PIN">
+          </div>
+        </div>
+
+        <div class="two">
+          <div>
+            <label class="lbl">E-mail Real</label>
+            <input id="usrEmailIn" type="email" placeholder="seuemail@dominio.com">
+          </div>
+          <div>
+            <label class="lbl">Pasta Drive Pessoal</label>
+            <input id="usrDriveIn" placeholder="https://drive.google.com/...">
+          </div>
+        </div>
+
+        <label class="lbl">Bio Curta (máx. 140 caracteres)</label>
+        <textarea id="usrBioIn" maxlength="140" style="min-height:42px" placeholder="Ex: Criador de cenas cyberpunk e vídeos IA na BRUTE_MAN TV."></textarea>
+
+        <div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(34,197,94,.35)">
+          <div style="font:700 10px 'JetBrains Mono',monospace;color:#22c55e;margin-bottom:4px">☁️ CONEXÃO DIRETA GITHUB (BASTIDORES)</div>
+          <div class="two" style="margin-bottom:5px">
+            <input id="usrGhRepoIn" placeholder="bruto-man/brute_man_tv" style="font-size:10.5px;padding:5px 8px">
+            <input id="usrGhBranchIn" placeholder="main" style="font-size:10.5px;padding:5px 8px">
+          </div>
+          <div class="row" style="margin-top:0;gap:5px">
+            <input id="usrGhTokenIn" type="password" placeholder="Token GitHub (ghp_... ou github_pat_...)" style="font-size:10.5px;padding:5px 8px">
+            <button type="button" class="mini-tag" style="flex:0 0 auto;border-color:#22c55e;color:#22c55e;padding:5px 9px" onclick="saveUserCloudConfig()">💾 Salvar Token</button>
+          </div>
+        </div>
+
+        <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:10.5px;color:#cfd6de;cursor:pointer">
+          <input id="usrKeepLoggedIn" type="checkbox" checked style="width:auto;accent-color:#00f0ff">
+          Manter conectado neste navegador
+        </label>
+        <div class="row" style="margin-top:8px">
+          <button type="button" class="p" onclick="submitUserAuth()">✅ Salvar Alterações</button>
+          <button type="button" id="btnDeleteOwnAccountModal" style="display:none;flex:0 0 auto;background:#3a1216;border-color:#ff4d5e;color:#ff9aa4;padding:8px 10px" onclick="deleteOwnPrivilegedAccount()">🗑️ Excluir Conta</button>
+        </div>
+      </div>
+    </details>
+
+    <div class="row" style="margin-top:10px">
+      <button type="button" onclick="logoutUserProfile()">🚪 Sair para Visitante</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE VISUALIZAÇÃO / EDIÇÃO MULTI-MÍDIA DO POST NO FEED -->
+<div class="pf-modal-bg" id="pfModalBg" onclick="if(event.target===this)closePortalModal()">
+  <div class="pf-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div>
+        <strong id="pfModalHeader" style="font:700 14px 'JetBrains Mono',monospace;color:#00f0ff">🎬 POST NO FEED FLOW</strong>
+        <div id="pfModalAuthorMeta" style="font:10px 'JetBrains Mono',monospace;color:#ff9d3b;margin-top:2px"></div>
+        <div id="pfModalStudioBadge" style="display:none;font:700 9.5px 'JetBrains Mono',monospace;color:#22c55e;margin-top:3px">🎛️ Receita Editável da Bancada Anexada (Reabrirá textos, fonte, skin e filtros)</div>
+      </div>
+      <button type="button" class="mini-tag" onclick="closePortalModal()">✕ Fechar</button>
+    </div>
+
+    <div id="pfModalPreview" style="width:100%;aspect-ratio:16/9;background:#090a0d;border-radius:14px;overflow:hidden;margin-bottom:8px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.1)"></div>
+    <div id="pfModalScaleBar" class="pf-scale-bar" aria-label="Controles de Escala e Mãozinha">
+      <div class="pf-scale-pills">
+        <button type="button" class="pf-scale-btn" data-scale="50" onclick="setModalStageScale('50')" title="Reduzir à metade do tamanho real (Mini-Monitor)">50%</button>
+        <button type="button" class="pf-scale-btn act" data-scale="fit" onclick="setModalStageScale('fit')" title="Dimensão atual ajustada ao quadro">ATUAL</button>
+        <button type="button" class="pf-scale-btn" data-scale="real" onclick="setModalStageScale('real')" title="Tamanho real 1:1 nativo da mídia">REAL</button>
+        <button type="button" class="pf-scale-btn" data-scale="150" onclick="setModalStageScale('150')" title="Zoom +50% (150%)">Zoom +50%</button>
+        <button type="button" class="pf-scale-btn" id="btnModalHandPan" onclick="toggleModalHandPan()" title="Ativar Mãozinha para arrastar e rolar enquadramento (duplo clique centraliza)">✋ Mãozinha</button>
+      </div>
+      <span id="pfModalRouteTag" style="font:700 9px 'JetBrains Mono',monospace;color:#00f0ff">SMARTBOX UNIVERSAL</span>
+    </div>
+    <div id="pfModalDocBox" style="display:none;background:#070a10;border:1px solid rgba(0,240,255,.32);border-radius:12px;padding:12px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:6px">
+        <span style="font:700 11px 'JetBrains Mono',monospace;color:#00f0ff">📘 RELATÓRIO / DOCUMENTO ANEXADO AO POST</span>
+        <button type="button" class="mini-tag" style="border-color:#ff9d3b;color:#ff9d3b" onclick="downloadActivePostMarkdown()">📥 Baixar Relatório (.md)</button>
+      </div>
+      <div id="pfModalDocContent" style="max-height:290px;overflow-y:auto;font:11.5px/1.55 'Inter',sans-serif;color:#dce6f2;padding-right:6px"></div>
+    </div>
+    <div id="pfReadOnlyInfoBox" style="display:none;background:#0b0f17;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:11px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+        <span id="pfRoCategoryBadge" style="font:700 10px 'JetBrains Mono',monospace;color:#00f0ff;background:rgba(0,240,255,.12);border:1px solid rgba(0,240,255,.3);padding:2px 8px;border-radius:999px">CENAS · FLOW</span>
+        <a id="pfRoFlowLink" href="#" target="_blank" rel="noopener" class="mini-tag" style="display:none;border-color:#ff9d3b;color:#ff9d3b">Abrir no Google Flow ↗</a>
+      </div>
+      <div id="pfRoPromptText" style="font:11.5px/1.55 'Inter',sans-serif;color:#d6dee8;white-space:pre-wrap"></div>
+      <div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,.07);font:10px 'JetBrains Mono',monospace;color:#8e918f">
+        🔒 Modo Visualização Pública (Somente Leitura) · Apenas o criador autenticado pode editar esta postagem.
+      </div>
+    </div>
+
+    <!-- Carrossel / Galeria Multi-Mídia do Post -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+      <span style="font:700 10px 'JetBrains Mono',monospace;color:#00f0ff">🎞️ MÍDIAS DESTE POST (<span id="pfGalleryCount">0</span>)</span>
+      <span style="font-size:10px;color:#8e918f">Clique na miniatura para visualizar ou transmitir</span>
+    </div>
+    <div class="pf-gallery-strip" id="pfGalleryStrip"></div>
+
+    <div id="pfOwnerEditorFields">
+    <!-- Carregador Inteligente: Online (Recomendado para Feed Global) + Local (Registro Local do Usuário) -->
+    <div style="background:#0c0e13;border:1px solid rgba(0,240,255,.28);border-radius:12px;padding:10px;margin-bottom:10px">
+      <div style="font:700 10px 'JetBrains Mono',monospace;color:#00f0ff;margin-bottom:4px">🌐 RECOMENDADO: COLE O LINK ONLINE (APARECE NO FEED GLOBAL PARA TODOS)</div>
+      <div class="row">
+        <input id="pfAddMediaUrlIn" placeholder="Cole qualquer link: Drive/Pasta, YouTube/Playlist, Loom, Spotify, PDF, Canva, Looker, Notícia...">
+        <button type="button" class="g-btn" style="flex:0 0 auto;width:auto;padding:7px 11px" onclick="addOnlineMediaToDraft()">+ Link Online</button>
+        <button type="button" class="mini-tag" style="flex:0 0 auto;border-color:#4ade80;color:#4ade80;padding:7px 10px" onclick="openGoogleDriveExplorer('post_modal')" title="Escolher arquivo direto das pastas do seu Google Drive">📂 Meu Drive</button>
+      </div>
+      <label for="pfAddLocalFilesIn" class="pf-dropzone" style="display:block">
+        💾 <b>Ou carregar arquivo local</b> (Imagem, Vídeo, Áudio MP3/WAV, PDF, E-book EPUB, MD ou TXT — salvo no <u>Cofre Local</u>)
+      </label>
+      <input id="pfAddLocalFilesIn" class="sr" type="file" accept="image/*,video/*,audio/*,.pdf,.epub,.md,.txt,.jfif,.mp3,.wav,.m4a,.ogg" multiple>
+    </div>
+
+    <div class="two">
+      <div>
+        <label class="lbl" style="margin-top:0">Título do Post</label>
+        <input id="pfEdTitle" placeholder="Ex: TÁVOLA_set. 26 - 02:46">
+      </div>
+      <div class="two">
+        <div>
+          <label class="lbl" style="margin-top:0">Categoria</label>
+          <select id="pfEdCat">
+            <option value="Cenas">Cenas</option>
+            <option value="Personagens">Personagens</option>
+            <option value="Vídeos">Vídeos</option>
+            <option value="Imagens">Imagens</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl" style="margin-top:0">Motor / Modelo</label>
+          <input id="pfEdModel" placeholder="Nano Banana / Veo">
+        </div>
+      </div>
+    </div>
+
+    <div style="background:#090d14;border:1px solid rgba(255,157,59,.35);border-radius:11px;padding:9px 10px;margin:8px 0">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px">
+        <span style="font:700 10px 'JetBrains Mono',monospace;color:#ff9d3b">🖼️ CAPA DO CARD (EVITA TELA ESCURA NO INÍCIO DO VÍDEO)</span>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button type="button" class="mini-tag" style="border-color:#00f0ff;color:#00f0ff;padding:3px 8px" onclick="captureFrameFromModalVideo()" title="Avance o vídeo na tela acima até o momento ideal e clique aqui para congelar esse quadro como capa">📸 Capturar Frame Atual</button>
+          <label for="pfCoverFileIn" class="mini-tag" style="cursor:pointer;border-color:#ff9d3b;color:#ff9d3b;padding:3px 8px" title="Subir uma imagem de capa do seu aparelho">📁 Subir Capa</label>
+          <input id="pfCoverFileIn" class="sr" type="file" accept="image/*">
+          <button type="button" class="mini-tag" style="padding:3px 7px" onclick="clearModalPostCover()" title="Limpar capa personalizada">× Capa</button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <img id="pfEdCoverThumb" src="" alt="Capa" style="display:none;width:64px;height:36px;object-fit:cover;border-radius:6px;border:1px solid rgba(0,240,255,.4);flex:none" referrerpolicy="no-referrer">
+        <input id="pfEdCover" placeholder="URL da capa ou clique em 'Capturar Frame Atual' / 'Subir Capa'..." oninput="syncModalCoverThumbPreview()" style="font-size:10.5px;padding:5px 8px">
+      </div>
+    </div>
+
+    <div class="two">
+      <div>
+        <label class="lbl">Mídia Principal (Link Ativo / Vídeo)</label>
+        <input id="pfEdMedia" placeholder="Preenchido automaticamente ou cole um link">
+      </div>
+      <div>
+        <label class="lbl">Link Original no Google Flow (Opcional)</label>
+        <input id="pfEdFlow" placeholder="https://flow.google.com/project/...">
+      </div>
+    </div>
+
+    <label class="lbl">Legenda / Prompt Completo da Postagem</label>
+    <textarea id="pfEdPrompt" style="min-height:60px" placeholder="Escreva a legenda ou o prompt usado nesta postagem..."></textarea>
+
+    <div class="pf-vis-box">
+      <div>
+        <div style="font:700 10px 'JetBrains Mono',monospace;color:#d8b4fe">🔐 VISIBILIDADE DESTE POST</div>
+        <div style="font-size:10px;color:#9aa0a6">Escolha se fica só na sua conta privativa ou vai para o Feed Público.</div>
+      </div>
+      <select id="pfEdVisibility" style="max-width:230px">
+        <option value="private">🔒 Privado (Só na Minha Conta)</option>
+        <option value="public">🌐 Público (Feed Público para Todos)</option>
+      </select>
+    </div>
+    </div><!-- /pfOwnerEditorFields -->
+
+    <!-- v5.3 INTERAÇÕES SOCIAIS NO MODAL (REAÇÕES & COMENTÁRIOS) -->
+    <div id="pfModalSocialSection" class="pf-comments-box" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px">
+        <span style="font:700 10.5px 'JetBrains Mono',monospace;color:#00f0ff">💬 REAÇÕES &amp; COMENTÁRIOS DA COMUNIDADE</span>
+        <div id="pfModalReactionsBar" style="display:flex;gap:5px;flex-wrap:wrap"></div>
+      </div>
+      <div id="pfModalCommentsList" style="max-height:145px;overflow-y:auto;margin-bottom:6px"></div>
+      <div class="row" style="margin-top:0;gap:5px">
+        <input id="pfModalCommentIn" placeholder="Escreva um comentário curto sobre este post..." style="font-size:11px;padding:6px 9px" onkeydown="if(event.key==='Enter'){event.preventDefault();submitModalPostComment();}">
+        <button type="button" class="g-btn" style="flex:0 0 auto;width:auto;padding:6px 12px;font-size:11px" onclick="submitModalPostComment()">Enviar</button>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:12px">
+      <button type="button" class="p" id="pfBtnSavePost" onclick="savePortalItemModal()">💾 Salvar Post</button>
+      <button type="button" class="g-btn" onclick="castModalItemToTv()">📺 Transmitir no Telão</button>
+      <button type="button" id="pfBtnModalRemix" onclick="remixModalItemInStudio()">✏️ Reabrir na Bancada</button>
+      <button type="button" class="mini-tag" style="flex:0 0 auto;border-color:#00f0ff;color:#00f0ff;padding:7px 10px" onclick="copyPostDeepLink(editingPortalId)" title="Copiar link direto (?post=...) para compartilhar">🔗</button>
+      <button type="button" id="pfBtnDel" style="flex:0 0 auto;background:#3a1216;border-color:#ff4d5e;color:#ff9aa4" onclick="deletePortalItemModal()">🗑️</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- MODAL COMPACTO DE ARQUITETURA & CREDIBILIDADE TÉCNICA -->
+<div class="pf-modal-bg" id="pfTechDossierModalBg" onclick="if(event.target===this)closeTechDossierModal()">
+  <div class="pf-modal" style="max-width:500px;padding:15px 16px;border-color:rgba(0,240,255,.42)">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.09)">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="width:28px;height:28px;border-radius:8px;background:rgba(0,240,255,.12);border:1px solid rgba(0,240,255,.4);display:inline-flex;align-items:center;justify-content:center;font-size:14px">🛡️</span>
+        <div>
+          <div style="font:800 12.5px 'JetBrains Mono',monospace;color:#00f0ff;letter-spacing:.4px">BRUTE_MAN TV · HB STUDIO</div>
+          <div style="font:600 9.5px 'JetBrains Mono',monospace;color:#8e918f">BUILD v5.5.0 · SMARTBOX UNIVERSAL (6 ROTAS), PALCO TV 3D LEVE & VITRINE 1:1</div>
+        </div>
+      </div>
+      <button type="button" class="mini-tag" onclick="closeTechDossierModal()">✕</button>
+    </div>
+
+    <div style="display:flex;gap:5px;margin-bottom:10px" id="tdTabsBar">
+      <button type="button" class="pf-ftab act" data-td="overview" onclick="switchTechDossierTab('overview',this)">⚡ Ecossistema</button>
+      <button type="button" class="pf-ftab" data-td="security" onclick="switchTechDossierTab('security',this)">🔐 Segurança & Dados</button>
+      <button type="button" class="pf-ftab" data-td="versions" onclick="switchTechDossierTab('versions',this)">📜 Versões</button>
+    </div>
+
+    <div id="tdBodyBox" style="font:11.5px/1.5 'Inter',sans-serif;color:#d6dee8;max-height:54vh;overflow-y:auto;padding-right:4px"></div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;padding-top:9px;border-top:1px solid rgba(255,255,255,.08);flex-wrap:wrap">
+      <span style="font:700 9.5px 'JetBrains Mono',monospace;color:#22c55e">● ZERO-BASE64 · OPERAÇÃO 24/7</span>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="mini-tag" style="border-color:#ff9d3b;color:#ff9d3b" onclick="closeTechDossierModal();openPortalItemModal('pf_gemini_hub_versoes_v4_2')">📘 Hub Completo</button>
+        <button type="button" class="mini-tag" style="border-color:#00f0ff;color:#00f0ff" onclick="closeTechDossierModal()">Entendido</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- MODAL EXPLORADOR DE PASTAS & MÍDIAS DO GOOGLE DRIVE (v5.3) -->
+<div class="pf-modal-bg" id="pfDriveExplorerBg" onclick="if(event.target===this)closeGoogleDriveExplorer()">
+  <div class="pf-modal" style="max-width:720px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+      <div>
+        <strong style="font:700 13px 'JetBrains Mono',monospace;color:#4ade80">📂 EXPLORADOR GOOGLE DRIVE (15 TB)</strong>
+        <div id="gdriveBreadcrumbs" style="font:10px 'JetBrains Mono',monospace;color:#9fb3c8;margin-top:2px">Raiz do Meu Drive</div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="mini-tag" style="border-color:#00f0ff;color:#00f0ff" onclick="browseDriveFolder('root','Raiz do Meu Drive')">🏠 Raiz</button>
+        <button type="button" class="mini-tag" onclick="closeGoogleDriveExplorer()">✕ Fechar</button>
+      </div>
+    </div>
+    <div class="row" style="margin-top:0;margin-bottom:8px;gap:6px">
+      <input id="gdriveSearchIn" placeholder="🔍 Pesquisar pasta ou vídeo no Drive (ex: VISITANTES, BRUTE_MAN, 01_SEASON)..." onkeydown="if(event.key==='Enter'){event.preventDefault();searchDriveFilesByName();}">
+      <button type="button" class="g-btn" style="flex:0 0 auto;width:auto;padding:6px 12px" onclick="searchDriveFilesByName()">Buscar</button>
+    </div>
+    <div id="gdriveExplorerBody" class="drive-grid-picker"></div>
+  </div>
+</div>
+
+<!-- MODAL REVISTA DIGITAL VIVA — CRÔNICAS, PROMPTS & CATÁLOGO (v5.3) -->
+<div class="pf-modal-bg" id="pfRevistaModalBg" onclick="if(event.target===this)closeRevistaVivaModal()">
+  <div class="pf-modal" style="max-width:800px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;border-bottom:1px solid rgba(255,157,59,.28);padding-bottom:8px">
+      <div>
+        <strong style="font:800 14px 'JetBrains Mono',monospace;color:#ff9d3b">📘 REVISTA DIGITAL VIVA · A SAGA BRUTE_MAN TV™</strong>
+        <div style="font:10px 'JetBrains Mono',monospace;color:#00f0ff;margin-top:2px">Edição Matrix/Hacker · Catálogo de Criações, Prompts IA &amp; Crônicas do Laboratório</div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="mini-tag" style="border-color:#00f0ff;color:#00f0ff" onclick="copyRevistaShareLink()">🔗 Compartilhar Revista</button>
+        <button type="button" class="mini-tag" onclick="closeRevistaVivaModal()">✕ Fechar</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap" id="revistaTabsBar">
+      <button type="button" class="pf-ftab act" data-rvtab="cronicas" onclick="switchRevistaTab('cronicas',this)">📜 Crônicas &amp; Roadmap</button>
+      <button type="button" class="pf-ftab" data-rvtab="prompts" onclick="switchRevistaTab('prompts',this)">🧠 Cofre de Prompts IA</button>
+      <button type="button" class="pf-ftab" data-rvtab="catalogo" onclick="switchRevistaTab('catalogo',this)">🎬 Galeria &amp; Recursos</button>
+    </div>
+    <div id="revistaBodyBox" style="max-height:62vh;overflow-y:auto;padding-right:4px"></div>
+  </div>
+</div>
+
+
+<script src="./js/hb_core.js?v=5.4.0"></script>
+<script src="./js/hb_banco.js?v=5.4.0"></script>
+<script src="./js/hb_bancada.js?v=5.4.0"></script>
+<script src="./js/hb_social.js?v=5.4.0"></script>
+</body>
+</html>

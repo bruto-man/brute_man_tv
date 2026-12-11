@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BRUTE_MAN TV™ · Palco de Monitores v5.5 (3D Leve &amp; Cards 1:1)</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./css/hb_tv_palco.css?v=5.5.0">
+</head>
+<body>
+<div class="tv-shell">
+  <header class="tv-top">
+    <div class="tv-brand">
+      <div class="tv-logo-badge">HB</div>
+      <div style="min-width:0">
+        <div class="tv-brand-title">BRUTE_MAN TV™ · PALCO v5.5</div>
+        <div class="tv-brand-sub">AMBILIGHT LEVE · VITRINE 1:1 · CABINE CURVA 3D</div>
+      </div>
+    </div>
+
+    <div class="tv-url-bar">
+      <input id="tvUrlIn" placeholder="Cole YouTube Shorts, Vídeo, Drive ou PDF e aperte Enter..." onkeydown="if(event.key==='Enter'){event.preventDefault();loadTvMediaUrl();}">
+      <button type="button" class="tv-btn amber" onclick="loadTvMediaUrl()">▶ Tocar</button>
+    </div>
+
+    <div class="tv-mode-group">
+      <button type="button" class="tv-btn" data-aspect="shorts" onclick="setTvAspectMode('shorts')" title="Modo Shorts 9:16 com 2 Cards 1:1 nas laterais">9:16 + Cards</button>
+      <button type="button" class="tv-btn" data-aspect="wide" onclick="setTvAspectMode('wide')" title="Modo Cinema 16:9 (recolhe os cards laterais)">16:9 Cheio</button>
+      <button type="button" class="tv-btn" data-screen="2d" onclick="setTvScreenMode('2d')" title="Modo 2D Cinema clássico">2D</button>
+      <button type="button" class="tv-btn act" data-screen="cabine" onclick="setTvScreenMode('cabine')" title="Cabine Curva 3D Leve: vídeo central 100% reto a 60 FPS + asas 1:1 inclinadas">Cabine 3D</button>
+      <button type="button" class="tv-btn" data-screen="3d-lite" onclick="setTvScreenMode('3d-lite')" title="3D Clássico Otimizado (sem backdrop-filter)">3D Lite</button>
+      <button type="button" class="tv-btn" onclick="cycleTvWings()" title="Alternar oferta e patrocinador das asas 1:1">🔄 Cards</button>
+      <a href="../index.html" class="tv-btn" style="text-decoration:none" title="Voltar para HB Studio / Rede Social v5.5">⚡ Estúdio</a>
+    </div>
+  </header>
+
+  <section class="tv-stage-frame mode-shorts" id="tvStageFrame" data-screen="cabine" data-perf="3d-lite">
+    <div class="tv-ambilight" id="tvAmbilight"></div>
+    <div class="tv-grid-bg"></div>
+
+    <div class="tv-stage-hud">
+      <span class="tv-pill-tag" id="tvActiveTitle">● PALCO PRONTO · AGUARDANDO LINK OU CAST DO ESTÚDIO</span>
+      <span style="color:#7ca7bd">BROADCAST CHANNEL: <b style="color:#22c55e">hb_brute_cast ON</b></span>
+    </div>
+
+    <div class="tv-arena">
+      <!-- ASA ESQUERDA 1:1: OFERTA AFILIADO + QR CODE -->
+      <aside class="tv-wing left" id="wingLeft" aria-label="Oferta em Destaque"></aside>
+
+      <!-- PALCO CENTRAL: VÍDEO + BARRA DE 4 ESCALAS & MÃOZINHA -->
+      <div class="tv-center-wrap">
+        <div class="tv-player-box">
+          <div id="tvMediaTransform" class="tv-media-transform">
+            <div style="text-align:center;padding:24px;color:#bfefff">
+              <div style="font-size:38px;margin-bottom:8px">📺</div>
+              <div style="font:800 13px 'JetBrains Mono',monospace;color:#ff9d3b">PALCO BRUTE_MAN TV v5.5</div>
+              <p style="font-size:11.5px;color:#9fb8c9;max-width:240px;margin:8px auto">
+                Cole um link do <b>YouTube Shorts</b> acima ou clique em <b>📺 TV</b> em qualquer card do Estúdio v5.5 para transmitir ao vivo aqui.
+              </p>
+            </div>
+          </div>
+          <div id="tvHandShield" class="tv-hand-shield" title="Arraste ou role para enquadrar · Duplo clique centraliza"></div>
+        </div>
+
+        <div class="tv-scale-dock" aria-label="Controles de Escala e Mãozinha">
+          <button type="button" class="tv-sc-btn" data-scale="50" onclick="setTvScale('50')" title="50% do tamanho real (Mini-Monitor)">50%</button>
+          <button type="button" class="tv-sc-btn act" data-scale="fit" onclick="setTvScale('fit')" title="Dimensão atual ajustada">ATUAL</button>
+          <button type="button" class="tv-sc-btn" data-scale="real" onclick="setTvScale('real')" title="Tamanho real nativo 1:1">REAL</button>
+          <button type="button" class="tv-sc-btn" data-scale="150" onclick="setTvScale('150')" title="Zoom +50% (150%)">+50%</button>
+          <button type="button" class="tv-sc-btn" id="btnTvHand" onclick="toggleTvHand()" title="Ativar/Desativar Mãozinha para arrastar e rolar">✋</button>
+        </div>
+      </div>
+
+      <!-- ASA DIREITA 1:1: PATROCINADOR LOCAL / WHATSAPP + QR CODE -->
+      <aside class="tv-wing right" id="wingRight" aria-label="Patrocinador Local"></aside>
+    </div>
+
+    <footer class="tv-foot">
+      <span>MODO ZERO-REPAINT · AMBILIGHT ESTÁTICO · VITRINE EM <code>vitrine_cards_1x1.json</code></span>
+      <span>DICA: ATIVE ✋ PARA ARRASTAR/ROLAR · DUPLO CLIQUE CENTRALIZA</span>
+    </footer>
+  </section>
+</div>
+<script src="./js/hb_tv_palco.js?v=5.5.0"></script>
+</body>
+</html>
