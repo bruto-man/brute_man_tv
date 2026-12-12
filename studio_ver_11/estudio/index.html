@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HB STUDIO ver11 · Bancada Criativa &amp; IA (BRUTE_MAN TV)</title>
+<link rel="stylesheet" href="./css/hb_estudio.css?v=ver11">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Bebas+Neue&family=JetBrains+Mono:wght@700&family=Montserrat:wght@800&family=Oswald:wght@700&family=Playfair+Display:wght@800&display=swap" rel="stylesheet">
+</head>
+<body class="studio-standalone" data-skin="tactical">
+<main>
+  <div id="topBanner">
+    <img id="bannerImg" alt="Banner">
+    <div class="banner-ov"></div>
+
+    <div class="brand-plate">
+      <div class="banner-logo-wrap has-laser" id="bannerLogoWrap">
+        <img id="topLogoImg" alt="Logo">
+      </div>
+      <div>
+        <h1>HB <span>STUDIO</span> · BRUTE_MAN tv&gt;.</h1>
+        <div class="brand-sub">
+          <span class="live-dot"></span>
+          <span>ESTÚDIO DE COMPARTILHAMENTO • <b id="modeFlag">PÚBLICO + LOCALSTORAGE ATIVO</b></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-ctrl">
+      <div class="hud-drawer" id="hudDrawer">
+        <div class="ver-switch" title="Navegação entre TV Palco, Estúdio ver11, Rede Social e ver10">
+          <a href="../index.html" class="v1-link" title="Ir para o TV Palco ver11">📺 TV Palco</a>
+          <button type="button" class="act">⚡ Estúdio ver11</button>
+          <a href="../social/index.html" title="Abrir Rede Social BruteMan_Tv">🌐 Rede Social</a>
+          <button type="button" style="border-color:#22c55e;color:#86efac" onclick="openAppsCatalogModal()" title="Carregar App .HTML & Links Google AI Studio">🧩 Apps</button>
+          <a href="../../ver10/index.html" title="Abrir ver10 na raiz do repositório">📦 ver10</a>
+        </div>
+        
+        <button type="button" id="btnDockL" class="dock-btn" onclick="toggleSide('L')" title="Recolher/Expandir Painel Esquerdo ([)">⟨ Mídia</button>
+        <button type="button" id="btnDockR" class="dock-btn" onclick="toggleSide('R')" title="Recolher/Expandir Painel Direito (])">Texto ⟩</button>
+        <div class="pill">
+          <label for="inBanner" class="pill-lbl">🖼 Banner</label>
+          <button type="button" onclick="clearAsset('banner')" title="Remover Banner">×B</button>
+          <label for="inLogo" class="pill-lbl">🛡️ Logo</label>
+          <button type="button" onclick="clearAsset('logo')" title="Remover Logo">×L</button>
+        </div>
+        <div class="pill" id="skinBar">
+          <button type="button" data-s="" onclick="setSkin('')">🔥 Raiz</button>
+          <button type="button" class="active" data-s="tactical" onclick="setSkin('tactical')">🛰️ Tático</button>
+          <button type="button" data-s="cyber" onclick="setSkin('cyber')">⚡ Cyber</button>
+          <button type="button" data-s="matrix" onclick="setSkin('matrix')">🟢 Matrix</button>
+          <button type="button" data-s="luxury" onclick="setSkin('luxury')">👑 Gold</button>
+        </div>
+        <button type="button" id="btnLockMode" class="cyber-trigger" style="width:30px;height:30px;font-size:13px" onclick="togglePrivateMode()" title="Alternar Modo Público (Sessão) / Modo Particular (Fixo no PC)">🔓</button>
+      </div>
+      <button type="button" id="btnHudBolt" class="cyber-trigger" onclick="toggleTopHudDrawer()" title="Abrir / Fechar Configs do Estúdio, Banner e Skins">⚡</button>
+    </div>
+    <input id="inBanner" class="sr" type="file" accept="image/*">
+    <input id="inLogo" class="sr" type="file" accept="image/*">
+    <input id="inPresetJson" class="sr" type="file" accept=".json,application/json">
+  </div>
+
+  <!-- COLUNA 1: PRESETS GITHUB, MÍDIA, LOGOTIPO HI-TECH E PROMPT FX -->
+  <section class="bx" id="colMidia">
+    <div class="preset-bar">
+      <div class="sec" style="margin-bottom:5px;border:0;padding:0">
+        <span>🎛️ Presets (studiodata/estudio_presets.json)</span>
+        <span id="presetCount" style="font-size:9px;color:var(--mt)">0</span>
+      </div>
+      <select id="presetSel" onchange="applyPresetById(this.value)">
+        <option value="">-- Escolha um visual pronto --</option>
+      </select>
+      <div class="row" style="margin-top:5px">
+        <button type="button" class="mini-tag" onclick="saveNewPreset()" title="Adicionar configuração atual à lista">+ Salvar</button>
+        <button type="button" class="mini-tag" onclick="downloadPresetsJson()" title="Baixar estudio_presets.json para subir na pasta dados/ do GitHub">⬇ Baixar .json</button>
+        <label for="inPresetJson" class="mini-tag" style="cursor:pointer;text-align:center" title="Carregar um arquivo .json do seu PC">📂 Carregar</label>
+      </div>
+    </div>
+
+    <h2 class="sec">
+      <span>1 · Print / Mídia &amp; Corte</span>
+      <span id="imgQuotaBadge" style="font-size:9px;color:var(--g)" title="Contador diário de imagens geradas pela chave API">🎨 0/50 hoje</span>
+    </h2>
+    <div class="row" style="margin-top:0">
+      <label for="inMedia" class="fbtn p" title="Subir imagem ou vídeo local (.mp4, .webm, .mov)">📁 Subir Mídia/Vídeo</label>
+      <button type="button" onclick="pasteClip()">📋 Colar</button>
+      <button type="button" class="g-btn" onclick="pullVideoFromMainTv()" title="Puxar vídeo da TV Principal ou capturar guia (YouTube/TV) com áudio em até 15s">📺 Puxar TV</button>
+      <button type="button" class="mini-tag" style="flex:0 0 auto;padding:6px 8px;border-color:#00f0ff;color:#00f0ff" onclick="captureTabWithAudio15s()" title="Capturar vídeo + som de qualquer aba (ex: YouTube) por até 15s para editar no palco">🎥 Aba+Som</button>
+      <button type="button" onclick="undoState()" title="Desfazer" style="flex:0 0 34px">↩</button>
+      <button type="button" onclick="resetStage()" title="Limpar Palco" style="flex:0 0 34px">🔄</button>
+    </div>
+    <div style="display:flex;gap:5px;align-items:center;margin-top:6px">
+      <input id="stageMediaUrlIn" style="flex:1;min-width:0;width:auto" placeholder="Cole link online de vídeo/imagem (Drive, MP4, Web)..." onkeydown="if(event.key==='Enter'){event.preventDefault();loadStageUrlFromInput();}">
+      <button type="button" class="mini-tag" style="flex:0 0 auto;padding:6px 9px;border-color:var(--g);color:var(--g)" onclick="loadStageUrlFromInput()" title="Carregar vídeo ou imagem deste link direto no palco">🌐 Carregar</button>
+    </div>
+    <div style="display:flex;gap:5px;align-items:center;margin-top:6px">
+      <input id="aiImgPrompt" style="flex:1;min-width:0;width:auto" placeholder="NanoBanana / Cena IA no palco (ex: sala comando neon)..." onkeydown="if(event.key==='Enter'){event.preventDefault();aiGenImageRun();}">
+      <button type="button" id="btnAiImg" class="g-btn" style="flex:0 0 auto;width:auto;white-space:nowrap;padding:6px 9px" onclick="aiGenImageRun()" title="Gerar imagem NanoBanana / Gemini direto no palco">🍌 Gerar IA</button>
+      <button type="button" id="btnDlRawImg" class="mini-tag" style="display:none;flex:0 0 auto;padding:6px 7px" onclick="downloadRawAiImg()" title="Baixar imagem pura gerada pela IA">⬇</button>
+    </div>
+    <div class="row" style="margin-top:4px;gap:4px">
+      <button type="button" class="mini-tag" onclick="appendAiStyleChip('cyberpunk noir escuro, iluminação neon ciano e âmbar, 8k')">🌃 Cyber Noir</button>
+      <button type="button" class="mini-tag" onclick="appendAiStyleChip('cinema 35mm anamórfico, alto contraste, fumaça dramática')">🎞️ 35mm</button>
+      <button type="button" class="mini-tag" onclick="appendAiStyleChip('arte HQ graphic novel sombria, traço forte, alto impacto')">💥 HQ Bruto</button>
+      <button type="button" class="mini-tag" onclick="appendAiStyleChip('visor holográfico tático azul, interface futurista HUD')">🛸 Holo HUD</button>
+    </div>
+    <div class="hb-img2img-row">
+      <label title="Quando marcado, a IA edita a imagem atual do palco usando o prompt acima (NanoBanana Img2Img)">
+        <input type="checkbox" id="chkAiImg2Img">
+        <span>🖼️ Editar Imagem do Palco (Img2Img)</span>
+      </label>
+      <span style="color:#4ade80" title="Se não houver chave Gemini, usa gerador gratuito alternativo">⚡ Fallback Free</span>
+    </div>
+    <input id="inMedia" class="sr" type="file" accept="image/*,video/*">
+
+    <label class="lbl">Formato da Rede Social</label>
+    <div class="three chips" id="fmtGroup">
+      <button type="button" class="active" data-f="9:16" onclick="setFmt('9:16',this)">9:16 Stories</button>
+      <button type="button" data-f="1:1" onclick="setFmt('1:1',this)">1:1 Feed</button>
+      <button type="button" data-f="16:9" onclick="setFmt('16:9',this)">16:9 TV/YT</button>
+    </div>
+
+    <div class="three">
+      <div><label class="lbl">Zoom (<span id="vZ">100%</span>)</label><input id="zoom" type="range" min="100" max="280" value="100" onchange="saveSnap()" oninput="upd()"></div>
+      <div><label class="lbl">Corte X (<span id="vX">0</span>)</label><input id="panX" type="range" min="-100" max="100" value="0" onchange="saveSnap()" oninput="upd()"></div>
+      <div><label class="lbl">Corte Y (<span id="vY">0</span>)</label><input id="panY" type="range" min="-100" max="100" value="0" onchange="saveSnap()" oninput="upd()"></div>
+    </div>
+
+    <h2 class="sec" style="margin-top:10px">2 · Logotipo (Banner &amp; Vídeo)</h2>
+    <div class="two">
+      <div>
+        <label class="lbl">Posição no Vídeo</label>
+        <select id="logoPos" onchange="saveSnap();upd()">
+          <option value="tr">Superior Direito</option>
+          <option value="tl">Superior Esquerdo</option>
+          <option value="br">Inferior Direito</option>
+          <option value="bl">Inferior Esquerdo</option>
+          <option value="off">Ocultar no Vídeo</option>
+        </select>
+      </div>
+      <div><label class="lbl">Tamanho (<span id="vLS">16%</span>)</label><input id="logoSize" type="range" min="8" max="32" value="16" onchange="saveSnap()" oninput="upd()"></div>
+    </div>
+
+    <div class="two">
+      <div>
+        <label class="lbl">Borda &amp; Laser (Ambos)</label>
+        <select id="logoFx" onchange="saveSnap();upd()">
+          <option value="banner_hud">HUD Neon + Laser</option>
+          <option value="corners">Cantoneiras Hi-Tech</option>
+          <option value="orbital">Mira Orbital (Radar)</option>
+          <option value="plasma_dual">Pulso Duplo Plasma</option>
+          <option value="holo_scan">Selo Holográfico 3D</option>
+          <option value="glow">Brilho Suave</option>
+          <option value="none">Simples</option>
+        </select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 38px;gap:5px">
+        <div><label class="lbl">Luz (<span id="vLB">135%</span>)</label><input id="logoBright" type="range" min="80" max="220" value="135" onchange="saveSnap()" oninput="upd()"></div>
+        <div><label class="lbl">Cor</label><input id="logoColor" type="color" value="#00f0ff" onchange="saveSnap()" oninput="upd()" title="Cor Neon / Laser do Logotipo"></div>
+      </div>
+    </div>
+
+    <h2 class="sec" style="margin-top:10px">3 · Efeitos, Hologramas &amp; Prompt FX</h2>
+    <div class="two">
+      <div>
+        <label class="lbl">Filtro de Cor</label>
+        <select id="filter" onchange="saveSnap();upd()">
+          <option value="none">Original</option>
+          <option value="contrast(1.22) saturate(1.25)">Cinema Raiz</option>
+          <option value="contrast(1.25) hue-rotate(185deg) saturate(1.4)">Cyber Azul</option>
+          <option value="grayscale(1) contrast(1.35)">P&amp;B Dramático</option>
+          <option value="sepia(0.35) contrast(1.18)">35mm Blues</option>
+          <option value="contrast(1.42) saturate(0.45) brightness(0.95) hue-rotate(195deg)">Noir Espionagem</option>
+          <option value="contrast(1.28) saturate(1.45) sepia(0.22)">Ouro &amp; Brasa</option>
+          <option value="grayscale(1) contrast(1.5) sepia(1) hue-rotate(75deg) saturate(3.2)">Visão Noturna Tática</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl">Modo HUD / Holograma</label>
+        <select id="fxMode" onchange="saveSnap();upd()">
+          <option value="smartbox">HUD Smartbox Neon</option>
+          <option value="holo">Visor Holograma J.A.R.V.I.S.</option>
+          <option value="starwars">Holograma Star Wars (Azul)</option>
+          <option value="tactical_hud">Sala de Comando Tática</option>
+          <option value="sniper_drone">Mira Sniper / Drone Recon</option>
+          <option value="vhs_pirate">Transmissão VHS / Satélite</option>
+          <option value="cyber_portal">Portal Cyberpunk Neon</option>
+          <option value="matrix">Chuva Matrix + Neon</option>
+          <option value="shine">Brilho Passando (Shine)</option>
+          <option value="none">Limpo (Sem Moldura)</option>
+        </select>
+      </div>
+    </div>
+
+    <label class="lbl">✨ Comando Livre no Vídeo (Local Grátis ou Turbinado por API)</label>
+    <div style="display:flex;gap:5px;align-items:center">
+      <input id="fxPrompt" style="flex:1;min-width:0;width:auto" placeholder="Ex: tempestade cyberpunk com raios roxos..." oninput="clearAiFxRecipe();upd()" onkeydown="if(event.key==='Enter'){event.preventDefault();aiPromptFxRun();}">
+      <button type="button" id="btnAiFx" class="g-btn" style="flex:0 0 auto;width:auto;white-space:nowrap;padding:6px 10px" onclick="aiPromptFxRun()" title="Interpretar frase com sua Chave API Gemini">✨ IA FX</button>
+    </div>
+    <div class="row" style="margin-top:4px">
+      <button type="button" class="mini-tag" onclick="addFxWord('raio laser rosa corta a tela')">+ Laser</button>
+      <button type="button" class="mini-tag" onclick="addFxWord('brasas laranja subindo')">+ Brasas</button>
+      <button type="button" class="mini-tag" onclick="addFxWord('pulso radar azul')">+ Radar</button>
+      <button type="button" class="mini-tag" onclick="addFxWord('glitch rapido')">+ Glitch</button>
+      <button type="button" class="mini-tag" onclick="addFxWord('chuva')">+ Chuva</button>
+      <button type="button" class="mini-tag" onclick="addFxWord('relampago')">+ Raio</button>
+      <button type="button" class="mini-tag" onclick="addFxWord('equalizador som')">+ Som</button>
+      <button type="button" class="mini-tag" onclick="addFxWord('varredura')">+ Varredura</button>
+      <button type="button" class="mini-tag" onclick="clearFxAll()" title="Limpar efeitos">× Limpar</button>
+    </div>
+  </section>
+
+  <!-- COLUNA 2: PALCO, SLIDER DE TEMPO (1 A 10S) E MOTOR DE GRAVAÇÃO HB 6MBPS -->
+  <section class="bx stage" id="stageBox">
+    <div class="tip">💡 Aperte <b>Print Screen</b> na TV e cole aqui com <b>Ctrl + V</b> (ou arraste a imagem)</div>
+    <canvas id="cv" width="360" height="640"></canvas>
+    <div class="st" id="stMsg">Pronto. Cole um print ou digite um comando livre no Prompt FX.</div>
+
+    <div class="rec-bar">
+      <span style="font:700 10px 'JetBrains Mono',monospace;color:var(--mt);white-space:nowrap" title="Segundo inicial do vídeo para escolher a faixa desejada">Início(s):</span>
+      <input id="vidStart" type="number" min="0" max="7200" step="0.5" value="0" style="width:52px;padding:3px 5px;font-size:11px;text-align:center" onchange="setVideoTrimStart(this.value)" title="Segundo inicial da faixa">
+      <span style="font:700 11px 'JetBrains Mono',monospace;color:var(--g);white-space:nowrap">⏱ <b id="vDur">10s</b></span>
+      <input id="vidDur" type="range" min="1" max="15" value="10" style="flex:1;min-width:74px" title="Duração da faixa (1s até 15 segundos)">
+      <button type="button" class="mini-tag" style="padding:2px 6px" onclick="setQuickClipDur(10)" title="Faixa padrão de 10 segundos">10s</button>
+      <button type="button" class="mini-tag" style="padding:2px 6px" onclick="setQuickClipDur(15)" title="Shorts / Clipe completo de 15 segundos">15s</button>
+      <select id="recFmt" style="width:auto;padding:3px 6px;font-size:11px;font-weight:700" title="Codec de saída do vídeo">
+        <option value="mp4">MP4 HD</option>
+        <option value="webm">WebM HD</option>
+      </select>
+      <span class="rec-tm" id="recTm">00:00</span>
+    </div>
+
+    <div class="row" style="width:100%;max-width:480px">
+      <button type="button" onclick="togglePlay()" id="btnPlay">▶ Animar</button>
+      <button type="button" class="g-btn" onclick="exportPNG()">📸 PNG</button>
+      <button type="button" class="p" onclick="exportGIF()">🎞️ GIF</button>
+      <button type="button" class="p" id="btnVid" onclick="exportVID()">🎬 Vídeo (<span id="vBtnDur">10</span>s)</button>
+      <button type="button" class="g-btn" onclick="sendStageToPortal()" title="Enviar imagem ou vídeo (até 15s com som) do palco para o Feed">📌 Enviar ao Feed</button>
+      <button type="button" class="p" id="btnStageCastTv" onclick="castStageToTv()" title="Transmitir vídeo (até 15s) ou imagem do palco direto na TV Principal">📺 TV</button>
+      <button type="button" class="mini-tag" id="btnStageSaveDrive" style="flex:0 0 auto;border-color:#4ade80;color:#4ade80;padding:6px 8px" onclick="saveStageAssetToDrive()" title="Salvar arte atual direto no seu Google Drive (requer Drive conectado)">☁️ Drive</button>
+    </div>
+    <div id="out" style="width:100%;max-width:480px"></div>
+  </section>
+
+  <nav class="mob-tabs" id="mobTabs" aria-label="Abas do Estúdio Mobile">
+    <button type="button" class="active" onclick="setMobTab('all', this)">🎛️ Tudo</button>
+    <button type="button" onclick="setMobTab('midia', this)">📁 Mídia &amp; FX</button>
+    <button type="button" onclick="setMobTab('share', this)">🚀 Texto &amp; Redes</button>
+  </nav>
+
+  <!-- COLUNA 3: TEXTO, CHEFE DE PROJETOS IA (GEMINI) E DISPARO -->
+  <section class="bx" id="colShare">
+    <h2 class="sec">4 · Texto na Tela (Arraste no Palco)</h2>
+    <label class="lbl">Título Principal</label>
+    <input id="txtMain" value="NO AR NA BRUTE_MAN TV" onchange="saveSnap()" oninput="upd()">
+
+    <div class="two">
+      <div>
+        <label class="lbl">Fonte</label>
+        <select id="txtFont" onchange="saveSnap();upd()">
+          <option value="Barlow Condensed">Barlow Condensed</option>
+          <option value="Bebas Neue">Bebas Neue</option>
+          <option value="Montserrat">Montserrat</option>
+          <option value="Oswald">Oswald</option>
+          <option value="Playfair Display">Playfair Display</option>
+          <option value="JetBrains Mono">JetBrains Mono</option>
+        </select>
+      </div>
+      <div><label class="lbl">Cor</label><input id="txtColor" type="color" value="#ffffff" onchange="saveSnap()" oninput="upd()"></div>
+    </div>
+
+    <div class="three">
+      <div><label class="lbl">Tam (<span id="vTS">34</span>)</label><input id="txtSize" type="range" min="16" max="72" value="34" onchange="saveSnap()" oninput="upd()"></div>
+      <div><label class="lbl">Pos X (<span id="vTX">50%</span>)</label><input id="txtX" type="range" min="10" max="90" value="50" onchange="saveSnap()" oninput="upd()"></div>
+      <div><label class="lbl">Pos Y (<span id="vTY">80%</span>)</label><input id="txtY" type="range" min="10" max="92" value="80" onchange="saveSnap()" oninput="upd()"></div>
+    </div>
+
+    <label class="lbl">Animação do Título Principal</label>
+    <select id="txtAnim" onchange="saveSnap();upd();if(!app.playing && this.value!=='none')togglePlay();">
+      <option value="none">Fixo (Estático)</option>
+      <option value="typewriter">Digitação Hacker (Typewriter)</option>
+      <option value="pulse">Pulso Neon (Respiração)</option>
+      <option value="slide">Entrada Impacto (Slide + Zoom)</option>
+      <option value="glitch">Glitch Elétrico</option>
+    </select>
+
+    <label class="lbl">Selo de Transmissão</label>
+    <input id="txtBadge" value="● AO VIVO • SMARTBOX" onchange="saveSnap()" oninput="upd()">
+
+    <h2 class="sec" style="margin-top:10px">
+      <span>5 · Chefe de Projetos IA &amp; Redes</span>
+      <button type="button" class="mini-tag" onclick="el('apiBox').classList.toggle('open')" title="Conectar Chave Gratuita Google AI Studio">🔑 API Gemini</button>
+    </h2>
+
+    <div class="api-box" id="apiBox">
+      <label class="lbl" style="margin-top:0">Chave Gratuita Google AI Studio (Opcional)</label>
+      <input id="geminiKey" type="password" placeholder="Cole sua chave AIzaSy... (só no seu navegador)" onchange="saveKey(this.value)">
+      <div style="font-size:10px;color:var(--mt);margin-top:4px">Modo Público: chave morre ao fechar a aba. Modo Particular (🔒): salva no seu PC.</div>
+    </div>
+
+    <label class="lbl">Link Direto da TV (ou seu Link)</label>
+    <input id="shareUrl" placeholder="https://bruto-man.github.io/brute_man_tv/?canal=..." oninput="buildCopy();upd()">
+
+    <div class="row">
+      <input id="aiTopic" placeholder="Peça ao Chefe IA (ex: divulgar ficção científica...)" onkeydown="if(event.key==='Enter'){event.preventDefault();aiChefRun();}">
+      <button type="button" class="g-btn" id="btnAi" style="flex:0 0 auto" onclick="aiChefRun()">🧠 Chefe IA</button>
+    </div>
+
+    <!-- MESA DE ÁUDIO / TRILHA (ATÉ 15S + MIXAGEM NO VÍDEO) -->
+    <div style="margin-top:6px;padding:6px 7px;border-radius:8px;border:1px solid rgba(0,240,255,.32);background:rgba(0,240,255,.04)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:4px;flex-wrap:wrap">
+        <span style="font:700 10px 'JetBrains Mono',monospace;color:var(--g)">🎵 Trilha / Áudio (até 15s)</span>
+        <select id="audioMixMode" style="width:auto;padding:2px 6px;font-size:10px" title="Modo de saída de som no vídeo exportado">
+          <option value="auto">Som Original + Voz IA</option>
+          <option value="track">Somente Trilha Carregada</option>
+          <option value="mix_all">Mixar Original + Trilha + Voz</option>
+          <option value="mute">Vídeo Mudo</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+        <label for="inBgAudio" class="mini-tag" style="cursor:pointer;padding:5px 8px;border-color:var(--g);color:var(--g)" title="Carregar música ou áudio local (.mp3, .wav, .ogg, .m4a)">📁 Áudio</label>
+        <input id="inBgAudio" class="sr" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a">
+        <span style="font:700 9.5px 'JetBrains Mono',monospace;color:var(--mt)">Início(s):</span>
+        <input id="bgAudioStart" type="number" min="0" max="7200" step="0.5" value="0" style="width:46px;padding:3px 4px;font-size:10.5px;text-align:center" title="Segundo inicial do áudio carregado">
+        <button type="button" id="btnBgAudioPlay" class="mini-tag" style="display:none;padding:4px 7px" onclick="toggleBgAudioPreview()" title="Ouvir/Pausar trilha">▶</button>
+        <button type="button" id="btnBgAudioClear" class="mini-tag" style="display:none;padding:4px 6px" onclick="clearBgAudioTrack()" title="Remover trilha">×</button>
+      </div>
+      <div id="bgAudioStatus" style="font-size:9px;color:var(--mt);margin-top:3px">Nenhuma trilha carregada (suporta até 15s sincronizados).</div>
+    </div>
+
+    <!-- NARRAÇÃO / VOZ IA (API GRATUITA) -->
+    <div style="margin-top:6px;padding:6px 7px;border-radius:8px;border:1px solid var(--l);background:rgba(0,0,0,.35)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span style="font:700 10px 'JetBrains Mono',monospace;color:var(--a)">🎙️ Narração / Voz IA (Sincroniza no Vídeo)</span>
+        <select id="ttsVoice" style="width:auto;padding:2px 6px;font-size:10px" title="Timbre de voz">
+          <option value="Charon">Voz Grave (Bruto)</option>
+          <option value="Fenrir">Voz Impacto (Trailer)</option>
+          <option value="Aoede">Voz Feminina (Akira)</option>
+          <option value="Kore">Voz Firme (Apresentadora)</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:5px;align-items:center">
+        <input id="ttsText" style="flex:1;min-width:0;width:auto" placeholder="Fala para narrar no vídeo (ou gere no Chefe IA)...">
+        <button type="button" id="btnTts" class="g-btn" style="flex:0 0 auto;width:auto;padding:5px 9px" onclick="aiGenVoiceRun()" title="Gerar áudio de narração via API Gemini">🔊 Voz</button>
+        <button type="button" id="btnTtsPlay" class="mini-tag" style="display:none;flex:0 0 auto;padding:5px 7px" onclick="playTtsPreview()" title="Ouvir narração">▶</button>
+        <button type="button" id="btnTtsClear" class="mini-tag" style="display:none;flex:0 0 auto;padding:5px 6px" onclick="clearTtsAudio()" title="Remover narração">×</button>
+      </div>
+      <div id="ttsStatus" style="font-size:9px;color:var(--mt);margin-top:3px">Sem narração acoplada (vídeo mudo ou som original).</div>
+    </div>
+
+    <!-- PONTE GOOGLE FLOW (PARA VÍDEO CINEMA PESADO COM SEUS 1.050 CRÉDITOS PRO) -->
+    <div style="margin-top:6px;padding:6px 7px;border-radius:8px;border:1px solid rgba(0,240,255,.35);background:rgba(0,240,255,.04)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span style="font:700 10px 'JetBrains Mono',monospace;color:var(--g)">🎬 Ponte Cinema · Google Flow (PRO)</span>
+        <div style="display:flex;gap:4px">
+          <button type="button" id="btnFlowGen" class="mini-tag" onclick="buildFlowPromptRun()" title="Gerar roteiro/prompt técnico Veo para o Google Flow">✨ Gerar Prompt</button>
+          <button type="button" class="mini-tag" style="border-color:var(--a);color:var(--a)" onclick="copyAndOpenFlow()" title="Copiar prompt e abrir o Google Flow em nova aba">🚀 Abrir Flow</button>
+        </div>
+      </div>
+      <textarea id="flowPromptBox" style="min-height:54px;font-size:10px" placeholder="Prompt técnico Veo para vídeo pesado no Google Flow aparecerá aqui (depois baixe o .mp4 lá e arraste para o palco acima)..."></textarea>
+    </div>
+
+    <label class="lbl">Legenda Pronta com Link</label>
+    <textarea id="postCopy"></textarea>
+
+    <div class="row">
+      <button type="button" class="p" onclick="copyText()">📋 Copiar Texto</button>
+      <button type="button" class="g-btn" onclick="copyImageClip()">🖼️ Copiar Arte</button>
+    </div>
+
+    <div style="margin-top:7px;padding:7px;border-radius:8px;border:1px solid var(--l);background:rgba(0,0,0,.45)">
+      <div style="display:flex;gap:5px;align-items:center">
+        <select id="shareMediaType" style="width:auto;font-size:11px;padding:6px;font-weight:700" title="Mídia embutida no disparo">
+          <option value="jpg">JPG Leve + Link</option>
+          <option value="png">PNG HD + Link</option>
+          <option value="vid3">Vídeo 3s + Link</option>
+        </select>
+        <button type="button" id="btnFireShare" class="p" style="flex:1;font-size:12px;padding:7px" onclick="fireShareBundle()">🚀 DISPARAR COMPARTILHAMENTO</button>
+      </div>
+      <div class="three" style="margin-top:6px">
+        <button type="button" onclick="socialOpen('wa')" style="font-size:11px;padding:5px">WhatsApp</button>
+        <button type="button" onclick="socialOpen('fb')" style="font-size:11px;padding:5px">Facebook</button>
+        <button type="button" onclick="socialOpen('ig')" style="font-size:11px;padding:5px">Instagram</button>
+        <button type="button" onclick="socialOpen('tt')" style="font-size:11px;padding:5px">TikTok</button>
+        <button type="button" onclick="socialOpen('sp')" style="font-size:11px;padding:5px">Shopee</button>
+        <button type="button" onclick="socialOpen('tg')" style="font-size:11px;padding:5px">Telegram</button>
+        <button type="button" onclick="socialOpen('x')" style="font-size:11px;padding:5px">X / Twitter</button>
+        <button type="button" onclick="socialOpen('li')" style="font-size:11px;padding:5px">LinkedIn</button>
+        <button type="button" onclick="socialOpen('pi')" style="font-size:11px;padding:5px">Pinterest</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+<!-- MODAL: CATÁLOGO DE APPS HTML & LINKS GOOGLE AI STUDIO (ver11) -->
+<div class="hb-apps-modal-bg" id="hbAppsCatalogModalBg" onclick="if(event.target===this)closeAppsCatalogModal()">
+  <div class="hb-apps-modal">
+    <div class="hb-apps-top">
+      <div>
+        <strong style="font:800 13px 'JetBrains Mono',monospace;color:#00f0ff">🧩 CATÁLOGO DE APPS HTML &amp; LINKS GOOGLE AI STUDIO (ver11)</strong>
+        <div style="font-size:10px;color:#7ca7bd;margin-top:2px">Carregue arquivos <code>.html</code>, links ou apps do Google AI Studio e envie direto para o TV Palco ou Estúdio.</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <label for="hbLocalHtmlFileIn" class="tv-btn" style="cursor:pointer;border-color:#22c55e;color:#86efac">📂 Carregar .HTML</label>
+        <input id="hbLocalHtmlFileIn" type="file" accept=".html,.htm,text/html" style="display:none">
+        <button type="button" class="tv-btn" onclick="exportAppsCatalogJson()">⬇ Exportar .json</button>
+        <button type="button" class="tv-btn" onclick="closeAppsCatalogModal()">✕ Fechar</button>
+      </div>
+    </div>
+
+    <div class="hb-apps-add-row">
+      <input id="hbAppTitleIn" class="hb-apps-input" placeholder="Nome do App / Link">
+      <input id="hbAppUrlIn" class="hb-apps-input" placeholder="Cole link (https://aistudio.google.com/... ou URL do app/mídia)" onkeydown="if(event.key==='Enter'){event.preventDefault();addAppCatalogLink();}">
+      <select id="hbAppKindIn" class="hb-apps-input">
+        <option value="auto">Auto (AI / Link / HTML)</option>
+        <option value="aistudio">🤖 Google AI Studio</option>
+        <option value="link">🔗 Link / Web App</option>
+        <option value="html">📄 App HTML</option>
+      </select>
+      <button type="button" class="tv-btn amber" onclick="addAppCatalogLink()">+ Catalogar</button>
+      <button type="button" class="tv-btn" onclick="clearAppsCatalogFilter()">Todos</button>
+    </div>
+
+    <div class="hb-apps-grid">
+      <div class="hb-apps-list" id="hbAppsCatalogList"></div>
+      <div class="hb-app-viewer">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 10px;background:#061120;border-bottom:1px solid rgba(0,240,255,.22);font:700 10px 'JetBrains Mono',monospace">
+          <span id="hbAppViewerTitle" style="color:#ffd88e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">VISOR DE APP / LINK</span>
+          <div style="display:flex;gap:5px;flex:none">
+            <button type="button" class="tv-btn" style="padding:3px 8px;font-size:9.5px" onclick="sendActiveCatalogItemToTv()">📺 No Palco</button>
+            <button type="button" class="tv-btn" style="padding:3px 8px;font-size:9.5px" onclick="sendActiveCatalogItemToEstudio()">⚡ No Estúdio</button>
+          </div>
+        </div>
+        <div id="hbAppViewerBody" style="flex:1;display:flex;align-items:center;justify-content:center;padding:18px;text-align:center;color:#7ca7bd;font-size:11.5px">
+          Carregue um arquivo <b>.html</b> ou cole um link do <b>Google AI Studio</b> / web acima para catalogar e abrir aqui.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="./js/hb_apps_catalog.js?v=ver11"></script>
+<script src="./js/hb_estudio.js?v=ver11"></script>
+</body>
+</html>
