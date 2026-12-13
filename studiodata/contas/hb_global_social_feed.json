@@ -1,0 +1,136 @@
+{
+  "schema": "hb_global_social_feed_v1",
+  "updatedAt": "2026-12-13T06:47:12.642Z",
+  "totalGlobalPosts": 7,
+  "posts": [
+    {
+      "postId": "flow_nov21_03",
+      "authorId": "usr_bruto_master",
+      "authorHandle": "@Brute_Man",
+      "authorAvatar": "https://drive.google.com/open?id=1Likja89LqKgqOM0ux8TvDswyQ_RJhO6A&usp=drive_fs",
+      "authorEmail": "dhigoos@gmail.com",
+      "title": "PROJETO_nov. 21 - 16:42",
+      "category": "Vídeos",
+      "model": "Google Flow",
+      "primaryUrl": "https://docs.google.com/videos/d/1lexG2paxl4mAOKwT-Vu-rLuzhlboFF1oQJ6ChxCXZeA/edit?usp=drive_link",
+      "onlineLinks": [
+        "https://docs.google.com/videos/d/1lexG2paxl4mAOKwT-Vu-rLuzhlboFF1oQJ6ChxCXZeA/edit?usp=drive_link"
+      ],
+      "flowUrl": "https://flow.google.com/project/d27550b9-70e0-4bdd-acac-908b3c5df76c",
+      "prompt": "Cena gerada no Google Flow — vincule o link do Google Drive para reprodução instantânea.",
+      "date": "06 de dez. de 2026",
+      "visibility": "public"
+    },
+    {
+      "postId": "flow_tavola_01",
+      "authorId": "usr_bruto_master",
+      "authorHandle": "@Brute_Man",
+      "authorAvatar": "https://drive.google.com/open?id=1Likja89LqKgqOM0ux8TvDswyQ_RJhO6A&usp=drive_fs",
+      "authorEmail": "dhigoos@gmail.com",
+      "title": "TÁVOLA_set. 26 - 02:46",
+      "category": "Imagens",
+      "model": "Veo / Omni",
+      "primaryUrl": "https://drive.google.com/open?id=1AC5wp1chrVwF3Z6hLZUNgr2jThvJ3S7Y&usp=drive_fs",
+      "onlineLinks": [
+        "https://drive.google.com/file/d/12w9KWeEhwABWCrTgK3l_fAKoF3pZgdOg/view?usp=drivesdk",
+        "https://drive.google.com/file/d/1_N7rDu-52LL8vdAGFdjUa2hBIEckohJx/view?usp=drive_link",
+        "https://drive.google.com/open?id=1AC5wp1chrVwF3Z6hLZUNgr2jThvJ3S7Y&usp=drive_fs"
+      ],
+      "flowUrl": "https://flow.google.com/project/19fa9ed8-e07c-46f7-9286-1d081ac01261",
+      "prompt": "Sala de comando holográfica escura com monitores curvos e figura holográfica central em neon azul e laranja, estética cyberpunk tática BRUTE_MAN.",
+      "date": "08 de dez. de 2026",
+      "visibility": "public"
+    },
+    {
+      "postId": "pf_1796600679459",
+      "authorId": "usr_bruto_master",
+      "authorHandle": "@Brute_Man",
+      "authorAvatar": "https://drive.google.com/open?id=1Likja89LqKgqOM0ux8TvDswyQ_RJhO6A&usp=drive_fs",
+      "authorEmail": "dhigoos@gmail.com",
+      "title": "BRUTE_MAN tv",
+      "category": "Vídeos",
+      "model": "Nano Banana / Veo",
+      "primaryUrl": "https://drive.google.com/file/d/16GBiUOPNGm07wsudJOMI2tW4FgwK_h0c/view?usp=sharing",
+      "onlineLinks": [
+        "https://drive.google.com/file/d/16GBiUOPNGm07wsudJOMI2tW4FgwK_h0c/view?usp=sharing",
+        "https://drive.google.com/file/d/1Wtlag3rbySCukFG0WYWDhH4dF3ZhNBOe/view?usp=drive_link"
+      ],
+      "flowUrl": "",
+      "prompt": "AINDA VOLTAREI NESTE POST",
+      "date": "06 de dez. de 2026",
+      "visibility": "public"
+    },
+    {
+      "postId": "pf_1796979770986",
+      "authorId": "usr_bruto_master",
+      "authorHandle": "@Brute_Man",
+      "authorAvatar": "https://drive.google.com/open?id=1Likja89LqKgqOM0ux8TvDswyQ_RJhO6A&usp=drive_fs",
+      "authorEmail": "dhigoos@gmail.com",
+      "title": "RIDICK 2",
+      "category": "Vídeos",
+      "model": "Filme Grátis",
+      "primaryUrl": "https://youtu.be/FkkKkTbuUMs?is=nKO-kONEb9kotMA7",
+      "onlineLinks": [
+        "https://youtu.be/FkkKkTbuUMs?is=nKO-kONEb9kotMA7"
+      ],
+      "flowUrl": "",
+      "prompt": "",
+      "date": "11 de dez. de 2026",
+      "visibility": "public"
+    },
+    {
+      "postId": "pf_1797115422345",
+      "authorId": "usr_bruto_master",
+      "authorHandle": "@Brute_Man",
+      "authorAvatar": "https://drive.google.com/open?id=1Likja89LqKgqOM0ux8TvDswyQ_RJhO6A&usp=drive_fs",
+      "authorEmail": "dhigoos@gmail.com",
+      "title": "GERAÇÃO DE POSTS",
+      "category": "Vídeos",
+      "model": "B_M Studio",
+      "primaryUrl": "https://drive.google.com/file/d/1P5Axd5y05UWgo7MfpEPguVoInnuRGecG/view?usp=drivesdk",
+      "onlineLinks": [
+        "https://drive.google.com/file/d/1P5Axd5y05UWgo7MfpEPguVoInnuRGecG/view?usp=drivesdk"
+      ],
+      "flowUrl": "",
+      "prompt": "Ferramenta para criação de postagens.",
+      "date": "12 de dez. de 2026",
+      "visibility": "public"
+    },
+    {
+      "postId": "pf_1797143416588",
+      "authorId": "usr_bruto_master",
+      "authorHandle": "@Brute_Man",
+      "authorAvatar": "https://drive.google.com/open?id=1Likja89LqKgqOM0ux8TvDswyQ_RJhO6A&usp=drive_fs",
+      "authorEmail": "dhigoos@gmail.com",
+      "title": "BRUTE_MAN tv - MAIS UMA ATUALIZAÇÃO DO APP",
+      "category": "Vídeos",
+      "model": "BRUTE_MAN studio",
+      "primaryUrl": "https://drive.google.com/open?id=1M1CKizP1690ZBakdOjNI2Vy1Er_vwt_R&usp=drive_fs",
+      "onlineLinks": [
+        "https://drive.google.com/open?id=1M1CKizP1690ZBakdOjNI2Vy1Er_vwt_R&usp=drive_fs"
+      ],
+      "flowUrl": "",
+      "prompt": "®",
+      "date": "13 de dez. de 2026",
+      "visibility": "public"
+    },
+    {
+      "postId": "pf_gemini_hub_versoes_v4_2",
+      "authorId": "usr_gemini_architect",
+      "authorHandle": "@Gemini_HB",
+      "authorAvatar": "../studiodata/contas/gemini_hb/midias/avatar_gemini_hb.png",
+      "authorEmail": "gemini.arquiteto@brute-man.tv",
+      "title": "HUB DE VERSÕES & EVOLUÇÃO CRONOLÓGICA — HB STUDIO & BRUTE_MAN TV",
+      "category": "Cenas",
+      "model": "Gemini Arquiteto · Hub Oficial",
+      "primaryUrl": "../studiodata/contas/gemini_hb/midias/hub_versoes_gemini.png",
+      "onlineLinks": [
+        "../studiodata/contas/gemini_hb/midias/hub_versoes_gemini.png"
+      ],
+      "flowUrl": "",
+      "prompt": "Relatório oficial consolidando toda a linha do tempo cronológica do ecossistema BRUTE_MAN TV, BruteMan_Tv SOCIAL e Bancada Estúdio (v1.0 → v4.3.5 e roadmap v4.4–v4.5). Clique para ler o documento completo ou baixar HUB_VERSOES.md.",
+      "date": "06 de dez. de 2026",
+      "visibility": "public"
+    }
+  ]
+}
