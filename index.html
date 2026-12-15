@@ -2,8 +2,8 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-<script>window.HB_VERSAO="TV v3.23 · 13/12/2026";try{console.info("[HB] "+window.HB_VERSAO);if(/[?&]versao/.test(location.search)){document.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.textContent=window.HB_VERSAO;d.style.cssText="position:fixed;left:6px;bottom:4px;z-index:99999;font:700 9px monospace;color:#67e8f9;opacity:.75;pointer-events:none";document.body.appendChild(d)})}}catch(e){}</script>
-<script src="dados-shim.js?v=3.23"></script>
+<script>window.HB_VERSAO="TV v3.24 · 14/12/2026";try{console.info("[HB] "+window.HB_VERSAO);if(/[?&]versao/.test(location.search)){document.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.textContent=window.HB_VERSAO;d.style.cssText="position:fixed;left:6px;bottom:4px;z-index:99999;font:700 9px monospace;color:#67e8f9;opacity:.75;pointer-events:none";document.body.appendChild(d)})}}catch(e){}</script>
+<script src="dados-shim.js?v=3.24"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>BRUTE_MAN // SMARTBOX TV</title>
   
@@ -2871,6 +2871,24 @@
       const [tvPl, setTvPl] = useState({ lists: [], itens: [] });
       const [tvSel, setTvSel] = useState("all");
       const [tvPlay, setTvPlay] = useState("");
+      // v3.24: Apps da TV no celular (dados/apps.json; so lista + tela cheia, sem busca)
+      const [mApps, setMApps] = useState({ gals: [], itens: [] });
+      const [mAppSel, setMAppSel] = useState("all");
+      const [mAppOpen, setMAppOpen] = useState(null);
+      useEffect(() => {
+        let dead = false;
+        try {
+          fetch("dados/apps.json?t=" + Date.now(), { cache: "no-store" }).then((r) => (r && r.ok ? r.json() : null)).then((j) => {
+            if (dead || !j || j.v !== 1) return;
+            const gs = (Array.isArray(j.galerias) ? j.galerias : []).filter((l) => l && l.id && l.name && l.publica !== false).map((l) => ({ id: String(l.id).slice(0, 40), name: String(l.name).slice(0, 40) })).slice(0, 30);
+            const ok = new Set(gs.map((l) => l.id));
+            const its = (Array.isArray(j.itens) ? j.itens : []).map(appClean).filter(Boolean).map((x) => ({ ...x, vis: x.gal.filter((i) => ok.has(i)), had: x.gal.length })).filter((x) => x.vis.length || !x.had).map((x) => ({ id: x.id, title: x.title, url: x.url, desc: x.desc, capa: x.capa, selo: x.selo, modo: x.modo, gal: x.vis })).slice(0, 300);
+            if (its.length) setMApps({ gals: gs, itens: its });
+          }).catch(() => {});
+        } catch (e) {}
+        return () => { dead = true; };
+      }, []);
+      useEffect(() => { if (view !== "apps") setMAppOpen(null); }, [view]);
       useEffect(() => {
         let dead = false;
         try {
@@ -3338,6 +3356,7 @@
                       {it("ofertas", "OFERTAS", <><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></>, () => closeDrawer(() => go("offers")), view === "offers", true)}
                       {it("sala", "SALA", <><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></>, () => closeDrawer(() => go("sala")), view === "sala")}
                       {tvPl.itens.length ? it("pls", "PLAYLISTS", <><rect x="3" y="5" width="13" height="2" rx="1"></rect><rect x="3" y="11" width="13" height="2" rx="1"></rect><rect x="3" y="17" width="8" height="2" rx="1"></rect><polygon points="15 14 21 17.5 15 21 15 14"></polygon></>, () => closeDrawer(() => go("playlists")), view === "playlists") : null}
+                      {mApps.itens.length ? it("apps", "APPS DA TV", <><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></>, () => closeDrawer(() => go("apps")), view === "apps") : null}
                       {onOpenStudio ? it("est", "ESTÚDIO", <><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></>, () => closeDrawer(() => onOpenStudio(chIdx, itemIdx)), false, true) : null}
                       <div style={{ borderTop: "1px solid rgba(148,163,184,0.25)", margin: "4px 10px" }}></div>
                       {it("som", "SOM", <><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 5a10 10 0 0 1 0 14"></path></>, () => { playHoloSound("click"); setIsMuted(!isMuted); }, false, false, isMuted ? "OFF" : "ON")}
@@ -3552,6 +3571,54 @@
                 </button>
               ))}
             </div>
+          </div>
+        );
+      }
+
+      // ---------- v3.24 APPS DA TV (so lista; abre em tela cheia) ----------
+      if (view === "apps") {
+        const selG = mApps.gals.find((l) => l.id === mAppSel) || null;
+        const lista = selG ? mApps.itens.filter((a) => a.gal.indexOf(selG.id) >= 0) : mApps.itens;
+        const chipA = (on) => ({ flex: "0 0 auto", padding: "7px 13px", borderRadius: 999, border: "1px solid " + (on ? "#FB923C" : "#334155"), background: on ? "rgba(251,146,60,0.2)" : "transparent", color: on ? "#FDBA74" : "#94A3B8", fontSize: 11, fontWeight: 800, letterSpacing: "0.04em", cursor: "pointer", whiteSpace: "nowrap" });
+        return (
+          <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+            {subHeader("APPS DA TV", mApps.itens.length + (mApps.itens.length === 1 ? " APP" : " APPS") + " · TOQUE PARA ABRIR", () => { if (stackRef.current.length > 1) { try { window.history.back(); return; } catch (e) {} } navReplace("mix"); }, "orange")}
+            {mApps.gals.length > 1 ? (
+              <div style={{ display: "flex", gap: 8, overflowX: "auto", padding: "12px 12px 4px" }}>
+                <button type="button" className="font-mono" onClick={() => setMAppSel("all")} style={chipA(!selG)}>{"TODOS · " + mApps.itens.length}</button>
+                {mApps.gals.map((l) => (
+                  <button key={l.id} type="button" className="font-mono" onClick={() => setMAppSel(l.id)} style={chipA(!!selG && selG.id === l.id)}>{l.name.toUpperCase() + " · " + mApps.itens.filter((a) => a.gal.indexOf(l.id) >= 0).length}</button>
+                ))}
+              </div>
+            ) : null}
+            <div style={{ padding: "10px 12px 28px", display: "flex", flexDirection: "column", gap: 12 }}>
+              {lista.map((a) => (
+                <button key={a.id} type="button" data-app-card={a.id} onClick={() => { playHoloSound("swap"); setMAppOpen(a); }}
+                  style={{ display: "block", width: "100%", textAlign: "left", padding: 0, overflow: "hidden", borderRadius: 14, border: "1px solid rgba(148,163,184,0.25)", background: "rgba(11,22,38,0.9)", color: "#E2E8F0", cursor: "pointer" }}>
+                  <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 9", background: "linear-gradient(135deg,#0B1626,#1A0F05)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    {a.capa ? <img src={a.capa} alt="" loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} /> : <span className="font-mono" style={{ fontSize: 34, color: "#FB923C", opacity: 0.85 }}>{"🧩"}</span>}
+                    {a.selo ? <span className="font-mono" style={{ position: "absolute", top: 8, left: 8, padding: "3px 8px", borderRadius: 999, background: "rgba(5,10,20,0.85)", border: "1px solid #FB923C", color: "#FDBA74", fontSize: 9.5, fontWeight: 800, letterSpacing: "0.06em" }}>{a.selo.toUpperCase()}</span> : null}
+                  </div>
+                  <div style={{ padding: "10px 12px 12px" }}>
+                    <div style={{ fontSize: 14, fontWeight: 800, lineHeight: 1.3 }}>{a.title}</div>
+                    {a.desc ? <div style={{ fontSize: 12, color: "#94A3B8", marginTop: 3, lineHeight: 1.4, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{a.desc}</div> : null}
+                    <div className="font-mono" style={{ fontSize: 9.5, color: "#67E8F9", marginTop: 6 }}>{appHost(a.url)}</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+            {mAppOpen ? (
+              <div data-app-full="1" style={{ position: "fixed", inset: 0, zIndex: 9000, background: "#050A14", display: "flex", flexDirection: "column" }}>
+                <div style={{ flex: "0 0 auto", display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", paddingTop: "max(8px, env(safe-area-inset-top, 0px))", background: "#050A14", borderBottom: "1px solid rgba(251,146,60,0.35)" }}>
+                  <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 800, color: "#E2E8F0", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{mAppOpen.title}</span>
+                  <a href={mAppOpen.url} target="_blank" rel="noopener noreferrer" className="font-mono" style={{ flex: "0 0 auto", padding: "7px 11px", borderRadius: 999, background: "#F97316", color: "#1A0A00", fontSize: 10.5, fontWeight: 800, letterSpacing: "0.05em", textDecoration: "none" }}>{"↗ EXTERNO"}</a>
+                  <button type="button" aria-label="Fechar app" data-app-close="1" onClick={() => { playHoloSound("click"); setMAppOpen(null); }} style={{ flex: "0 0 38px", width: 38, height: 34, borderRadius: 10, border: "1px solid #64748B", background: "rgba(0,0,0,0.35)", color: "#E2E8F0", fontSize: 18, lineHeight: 1, cursor: "pointer" }}>{"✕"}</button>
+                </div>
+                <div style={{ position: "relative", flex: 1, minHeight: 0 }}>
+                  <AppFrame url={mAppOpen.url} title={mAppOpen.title} modo={mAppOpen.modo} />
+                </div>
+              </div>
+            ) : null}
           </div>
         );
       }
