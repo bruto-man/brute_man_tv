@@ -461,6 +461,20 @@
   "atualizado": "13/12/2026 02:10",
   "fecharDia": [
    {
+    "data": "14/12/2026",
+    "titulo": "Fechar o dia · 14 de dezembro",
+    "feito": [
+     "Celular: menu 🧩 Apps da TV, só lista por galeria; toque abre o app em tela cheia com ✕ e ↗ EXTERNO",
+     "Admin: botão 💾 SALVAR apps.json (guarda direto em dados, igual ao YouTube; sem servidor, baixa o arquivo)",
+     "servidor.ps1 aceita apps.json e recusa arquivo vazio"
+    ],
+    "aberto": [
+     "Testar o servidor.ps1 novo no PC (não consigo rodar PowerShell aqui)",
+     "Subir index.html e dados/tv.json no GitHub; apps.json só depois do primeiro SALVAR",
+     "Conectar o GitHub à sessão, se quiser o envio direto"
+    ]
+   },
+   {
     "data": "13/12/2026",
     "titulo": "Fechar o dia · 13 de dezembro",
     "feito": [
@@ -847,6 +861,10 @@
    }
   ],
   "diario": [
+   {
+    "data": "14/12/2026",
+    "texto": "O Rodrigo olhou o catálogo de apps e pediu o mesmo para o celular: só a lista, sem busca, sem cadastro, sem peso. Ficou assim: um item novo no menu, cartões em coluna, e o app só carrega quando você toca, em tela cheia, com um X para sair e um atalho para abrir fora.\n\nNo admin entrou o botão de salvar o apps.json direto na pasta, do jeito que já se faz com o YouTube. A catraca do servidor ganhou o nome novo, com a mesma trava contra arquivo vazio.\n\nO celular agora carrega a TV, as playlists e os apps com a mesma leveza."
+   },
    {
     "data": "13/12/2026",
     "texto": "Passou da meia-noite e o Rodrigo ainda teve uma ideia daquelas: levar os apps dele para dentro da TV. Ele já tinha a loja, o Radar, o Estúdio e vários protótipos espalhados por links, e queria um acesso rápido a tudo isso.\n\nA gente achou o jeito mais simples: a mesma janela da busca ganhou uma chave 🧩 APPS. Dá para colar um link, guardar numa grade pessoal e abrir o app no telão, numa janelinha flutuante que se arrasta, ou em nova aba quando o site não deixa ser mostrado aqui dentro. O catálogo da TV, com as galerias públicas, vem de um arquivo só, como as playlists.\n\nAntes disso, a abertura nova entrou no ar e ele me mostrou o print. A TV agora tem rosto, e a sala de comando tem acervo."
@@ -1317,8 +1335,7 @@
      "g": "vis",
      "h": "Catálogo de apps (v3.23)",
      "p": "Na busca do topo, a chave 🧩 APPS abre o seu acervo online: cole um link, salve na Minha grade de apps (só neste aparelho) e abra no telão, numa janela flutuante ou em nova aba. O Catálogo de apps da TV vem do apps.json publicado.",
-     "quem": "Quem mexe: Rodrigo (cadastra) e Claudinha (publica)",
-     "novo": true
+     "quem": "Quem mexe: Rodrigo (cadastra) e Claudinha (publica)"
     },
     {
      "id": "appsjson",
@@ -1330,7 +1347,32 @@
      "g": "dados",
      "h": "apps.json (v3.23)",
      "p": "Arquivo em dados/, igual ao youtube.json. Só as galerias marcadas como públicas entram nele. A reserva completa fica no PC, em apps_backup_local.json.",
-     "quem": "Quem mexe: Rodrigo, no admin (Meus apps)",
+     "quem": "Quem mexe: Rodrigo, no admin (Meus apps)"
+    },
+    {
+     "id": "appsmob",
+     "x": 58,
+     "y": 838,
+     "w": 128,
+     "t": "Apps no celular",
+     "s": "lista + tela cheia",
+     "g": "vis",
+     "h": "Apps da TV no celular (v3.24)",
+     "p": "Menu Apps da TV no celular: só a lista das galerias públicas, sem busca. O app só carrega quando você toca, em tela cheia com ✕ e ↗ EXTERNO.",
+     "quem": "Arquivo: index.html",
+     "novo": true
+    },
+    {
+     "id": "appsalvar",
+     "x": 342,
+     "y": 838,
+     "w": 128,
+     "t": "SALVAR apps.json",
+     "s": "admin → servidor",
+     "g": "dados",
+     "h": "Botão SALVAR apps.json (v3.24)",
+     "p": "No admin, Meus apps guarda o apps.json direto em dados pelo servidor local (servidor.ps1 aceita apps.json e recusa vazio). Sem servidor, baixa o arquivo.",
+     "quem": "Quem mexe: Rodrigo no admin",
      "novo": true
     }
    ],
@@ -1458,6 +1500,14 @@
     [
      "appscat",
      "appsjson"
+    ],
+    [
+     "appscat",
+     "appsmob"
+    ],
+    [
+     "appsjson",
+     "appsalvar"
     ]
    ],
    "tecnologias": [
@@ -1547,7 +1597,7 @@
      "ytpl"
     ]
    ],
-   "versao": "TV v3.23 · 13/12/2026",
+   "versao": "TV v3.24 · 14/12/2026",
    "capitulos": [
     {
      "titulo": "A TV e os dados",
