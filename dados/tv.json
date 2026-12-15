@@ -477,12 +477,15 @@
      "GitHub conectado à minha sessão (só o brute_man_tv) e dois PDFs: como conectar e como funciona a integração",
      "Capa dos apps aceita link de compartilhar do Drive (vira miniatura sozinha)",
      "Admin: ✎ EDITAR nos apps do catálogo da TV, sem refazer galerias",
-     "Trava no SALVAR apps.json: avisa se apps do catálogo online iriam sumir; servidor guarda apps_anterior.json"
+     "Trava no SALVAR apps.json: avisa se apps do catálogo online iriam sumir; servidor guarda apps_anterior.json",
+     "Enviei a v3.25 pelo GitHub (commit de8f7d3), com cópia da v3.24 em versoes/",
+     "Estudo de enxugar a estrutura da TV: nada mexido, o Rodrigo decide com calma depois"
     ],
     "aberto": [
      "Testar o servidor.ps1 novo no PC (backup do apps.json)",
-     "Subir index.html e dados/tv.json no GitHub (aguardo o sobe)",
-     "Decisões do PDF: teste em branch, catálogo de versões, arquivos soltos"
+     "Subir index.html e dados/tv.json no GitHub (feito à noite: v3.25 enviada)",
+     "Decisões do PDF: teste em branch, catálogo de versões, arquivos soltos",
+     "Conferir ?versao no ar (deve mostrar v3.25)"
     ]
    },
    {
@@ -888,7 +891,7 @@
   "diario": [
    {
     "data": "15/12/2026",
-    "texto": "Hoje o Rodrigo conectou o GitHub à minha sessão. Eu já leio o repositório, mas ainda não enviei nada: combinamos que nada sobe sem o \"sobe\" dele.\n\nDepois, testando o catálogo de apps, ele achou duas coisinhas. A capa não aparecia com link de compartilhar do Drive, e no admin só dava para editar os apps provisórios. As duas já foram acertadas, com uma trava nova para o apps.json não perder apps sem aviso.\n\nO monitor menor que tinha fugido para o topo voltou ao normal com um refresh: era uma posição antiga guardada. Deixei como está."
+    "texto": "Hoje o Rodrigo conectou o GitHub à minha sessão. Eu já leio o repositório, mas ainda não enviei nada: combinamos que nada sobe sem o \"sobe\" dele.\n\nDepois, testando o catálogo de apps, ele achou duas coisinhas. A capa não aparecia com link de compartilhar do Drive, e no admin só dava para editar os apps provisórios. As duas já foram acertadas, com uma trava nova para o apps.json não perder apps sem aviso.\n\nO monitor menor que tinha fugido para o topo voltou ao normal com um refresh: era uma posição antiga guardada. Deixei como está.\n\nÀ noite fiz o primeiro envio direto pelo GitHub: a v3.25, com uma cópia da v3.24 guardada na pasta versoes/, sem apagar nada. A faxina dos arquivos soltos fica para o Rodrigo decidir com calma; só acrescentei."
    },
    {
     "data": "14/12/2026",
@@ -1414,6 +1417,32 @@
      "p": "No admin, ✎ EDITAR nos cartões do catálogo traz o app e as galerias para a sua grade. Capa com link de compartilhar do Drive vira miniatura. O SALVAR apps.json avisa se algum app online sumiria e o servidor guarda o arquivo anterior.",
      "quem": "Quem mexe: Rodrigo no admin",
      "novo": true
+    },
+    {
+     "id": "ghdireto",
+     "x": 200,
+     "y": 916,
+     "w": 128,
+     "t": "Envio pelo GitHub",
+     "s": "sessão ↔ brute_man_tv",
+     "g": "pub",
+     "h": "Envio direto pelo GitHub (v3.25)",
+     "p": "A conta do GitHub está ligada à minha sessão, só ao repositório brute_man_tv. Eu leio o que está no ar, comparo, e só envio depois do sobe do Rodrigo. Nada é apagado.",
+     "quem": "Quem manda: Rodrigo (diz sobe)",
+     "novo": true
+    },
+    {
+     "id": "versoes",
+     "x": 342,
+     "y": 916,
+     "w": 104,
+     "t": "versoes/",
+     "s": "cópias da versão anterior",
+     "g": "pub",
+     "h": "Pasta versoes/ (v3.25)",
+     "p": "A cada envio, eu guardo aqui uma cópia do index.html e do tv.json que estavam no ar (hoje: v3.24). É o começo do catálogo de versões.",
+     "quem": "Quem mexe: Claudinha, a cada envio",
+     "novo": true
     }
    ],
    "ligacoes": [
@@ -1552,6 +1581,14 @@
     [
      "appsalvar",
      "editapps"
+    ],
+    [
+     "pub",
+     "ghdireto"
+    ],
+    [
+     "ghdireto",
+     "versoes"
     ]
    ],
    "tecnologias": [
