@@ -2,8 +2,8 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-<script>window.HB_VERSAO="TV v3.24 · 14/12/2026";try{console.info("[HB] "+window.HB_VERSAO);if(/[?&]versao/.test(location.search)){document.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.textContent=window.HB_VERSAO;d.style.cssText="position:fixed;left:6px;bottom:4px;z-index:99999;font:700 9px monospace;color:#67e8f9;opacity:.75;pointer-events:none";document.body.appendChild(d)})}}catch(e){}</script>
-<script src="dados-shim.js?v=3.24"></script>
+<script>window.HB_VERSAO="TV v3.25 · 15/12/2026";try{console.info("[HB] "+window.HB_VERSAO);if(/[?&]versao/.test(location.search)){document.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.textContent=window.HB_VERSAO;d.style.cssText="position:fixed;left:6px;bottom:4px;z-index:99999;font:700 9px monospace;color:#67e8f9;opacity:.75;pointer-events:none";document.body.appendChild(d)})}}catch(e){}</script>
+<script src="dados-shim.js?v=3.25"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>BRUTE_MAN // SMARTBOX TV</title>
   
@@ -2544,7 +2544,7 @@
     const APPG_KEY = "BRUTE_APPS_GALERIAS";
     function appHost(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } }
     function appNorm(u) { let s = String(u || "").trim(); if (/^http:\/\//i.test(s)) s = "https://" + s.slice(7); return /^https:\/\/[^\s"'<>]+$/i.test(s) ? s.slice(0, 600) : ""; }
-    function appImg(u) { const s = String(u || "").trim(); return /^https:\/\/[^\s"'<>]+$/i.test(s) ? s.slice(0, 600) : ""; }
+    function appImg(u) { let s = String(u || "").trim(); try { if (/drive\.google\.com|docs\.google\.com/i.test(s)) s = resolveGoogleImageUrl(s) || s; } catch (e) {} return /^https:\/\/[^\s"'<>]+$/i.test(s) ? s.slice(0, 600) : ""; }
     function appNewId(p) { return (p || "ap") + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
     function appClean(x) {
       const url = appNorm(x && x.url);
@@ -2682,7 +2682,7 @@
       );
     }
 
-    function AppsWindow({ open, onClose, onMode, box, q, grade, gals, tvApps, tab, onTab, draft, setDraft, onSave, onDel, onNewGal, onRenGal, onDelGal, onSetGal, onToggleGalPub, onTelao, onJanela, curUrl, isAdm, gradeTemp }) {
+    function AppsWindow({ open, onClose, onMode, box, q, grade, gals, tvApps, tab, onTab, draft, setDraft, onSave, onDel, onNewGal, onRenGal, onDelGal, onSetGal, onToggleGalPub, onEditTv, onTelao, onJanela, curUrl, isAdm, gradeTemp }) {
       const [cols, setCols] = useState(() => { try { const n = parseInt(localStorage.getItem("BRUTE_BUSCA_COLS") || "1", 10); return n === 2 || n === 3 ? n : 1; } catch (e) { return 1; } });
       const chooseCols = (n) => { setCols(n); try { localStorage.setItem("BRUTE_BUSCA_COLS", String(n)); } catch (e) {} };
       const [galSel, setGalSel] = useState("all");
@@ -2759,7 +2759,10 @@
                   <button type="button" onClick={() => { if (delApp === a.id) { onDel(a.id); setDelApp(""); } else setDelApp(a.id); }} title="Remover da minha grade" aria-label="Remover app" style={{ ...smBtn("#FCA5A5"), fontSize: delApp === a.id ? 10 : 14 }}>{delApp === a.id ? "CONFIRMAR" : "×"}</button>
                 </>
               ) : (
+                <>
+                {isAdm && onEditTv ? <button type="button" onClick={() => onEditTv(a)} className="font-mono" title="Trazer para a minha grade e editar (só admin)" aria-label="Editar app do catálogo" data-app-edittv="1" style={smBtn("#22D3EE")}>✎ EDITAR</button> : null}
                 <button type="button" onClick={() => onSave({ ...a, gal: [] }, true)} className="font-mono" style={{ ...smBtn("#F97316"), background: sv ? "#F97316" : "transparent", color: sv ? "#1A0A00" : "#FDBA74" }}>{sv ? "★ SALVO" : "★ SALVAR"}</button>
+                </>
               )}
             </div>
             {inGrade && pick === a.id ? (
@@ -4253,6 +4256,17 @@
       const renGalFn = (id, name) => { const nm = String(name || "").trim().slice(0, 40); if (nm) galsPut(appsGals.map((l) => (l.id === id ? { ...l, name: nm } : l))); };
       const delGalFn = (id) => { galsPut(appsGals.filter((l) => l.id !== id)); appsPut(appsGrade.map((a) => ({ ...a, gal: (a.gal || []).filter((i) => i !== id) }))); };
       const setAppGal = (a, gid, on) => appsPut(appsGrade.map((x) => (x.id === a.id ? { ...x, gal: on ? Array.from(new Set((x.gal || []).concat([gid]))) : (x.gal || []).filter((i) => i !== gid) } : x)));
+      // v3.25: admin edita app do catalogo da TV: traz o app e as galerias dele para a grade (sem duplicar) e abre o editor
+      const editTvApp = (a) => {
+        const gl = appsGals.slice();
+        (a.gal || []).forEach((id) => { if (!gl.some((l) => l.id === id)) { const g = ((tvApps && tvApps.gals) || []).find((l) => l.id === id); gl.push({ id, name: g ? g.name : "GALERIA", publica: true }); } });
+        if (gl.length !== appsGals.length) galsPut(gl);
+        const ex = appsGrade.find((x) => x.id === a.id);
+        const base = ex || appClean({ ...a, gal: (a.gal || []).slice() });
+        if (!base) return;
+        if (!ex) appsPut([base].concat(appsGrade).slice(0, 300));
+        setAppsTab("grade"); setAppDraft({ ...base, gal: (base.gal || []).slice() });
+      };
       const galPubFn = (id) => galsPut(appsGals.map((l) => (l.id === id ? { ...l, publica: !l.publica } : l)));
       const castApp = (a) => { playHoloSound("swap"); setPortalCast({ url: a.url, title: a.title, desc: a.desc || "App do catálogo", capa: a.capa || "", app: true, modo: a.modo }); setPlayNonce((n) => n + 1); setWebOpen(false); };
       const floatApp = (a) => { playHoloSound("swap"); setAppFloat({ url: a.url, title: a.title, modo: a.modo }); setWebOpen(false); };
@@ -4979,7 +4993,7 @@
             <AppsWindow open={webOpen && webMode === "apps"} onClose={() => setWebOpen(false)} onMode={() => setWebMode("yt")}
               box={{ top: 58, left: 14, right: sideDocked ? (isMobile ? 432 : sideW + 22) : 14, bottom: 14 }}
               q={appsQ} grade={appsGrade} gals={appsGals} tvApps={tvApps} tab={appsTab} onTab={setAppsTab} draft={appDraft} setDraft={setAppDraft}
-              onSave={saveApp} onDel={delAppFn} onNewGal={newGalFn} onRenGal={renGalFn} onDelGal={delGalFn} onSetGal={setAppGal} onToggleGalPub={galPubFn}
+              onSave={saveApp} onDel={delAppFn} onNewGal={newGalFn} onRenGal={renGalFn} onDelGal={delGalFn} onSetGal={setAppGal} onToggleGalPub={galPubFn} onEditTv={editTvApp}
               onTelao={castApp} onJanela={floatApp} curUrl={portalCast && portalCast.app ? portalCast.url : ""} isAdm={hbIsAdm()} gradeTemp={appsTemp} />
             {appFloat ? <AppFloat key={appFloat.url} app={appFloat} onClose={() => setAppFloat(null)} /> : null}
             </>

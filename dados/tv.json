@@ -465,11 +465,26 @@
    "origem": "chat"
   }
  ],
- "atualizado": "2026-12-15T18:59:15-03:00",
+ "atualizado": "2026-12-13T06:39:15-03:00",
  "claudinha": {
   "v": 1,
   "atualizado": "13/12/2026 02:10",
   "fecharDia": [
+   {
+    "data": "15/12/2026",
+    "titulo": "Fechar o dia · 15 de dezembro",
+    "feito": [
+     "GitHub conectado à minha sessão (só o brute_man_tv) e dois PDFs: como conectar e como funciona a integração",
+     "Capa dos apps aceita link de compartilhar do Drive (vira miniatura sozinha)",
+     "Admin: ✎ EDITAR nos apps do catálogo da TV, sem refazer galerias",
+     "Trava no SALVAR apps.json: avisa se apps do catálogo online iriam sumir; servidor guarda apps_anterior.json"
+    ],
+    "aberto": [
+     "Testar o servidor.ps1 novo no PC (backup do apps.json)",
+     "Subir index.html e dados/tv.json no GitHub (aguardo o sobe)",
+     "Decisões do PDF: teste em branch, catálogo de versões, arquivos soltos"
+    ]
+   },
    {
     "data": "14/12/2026",
     "titulo": "Fechar o dia · 14 de dezembro",
@@ -872,6 +887,10 @@
   ],
   "diario": [
    {
+    "data": "15/12/2026",
+    "texto": "Hoje o Rodrigo conectou o GitHub à minha sessão. Eu já leio o repositório, mas ainda não enviei nada: combinamos que nada sobe sem o \"sobe\" dele.\n\nDepois, testando o catálogo de apps, ele achou duas coisinhas. A capa não aparecia com link de compartilhar do Drive, e no admin só dava para editar os apps provisórios. As duas já foram acertadas, com uma trava nova para o apps.json não perder apps sem aviso.\n\nO monitor menor que tinha fugido para o topo voltou ao normal com um refresh: era uma posição antiga guardada. Deixei como está."
+   },
+   {
     "data": "14/12/2026",
     "texto": "O Rodrigo olhou o catálogo de apps e pediu o mesmo para o celular: só a lista, sem busca, sem cadastro, sem peso. Ficou assim: um item novo no menu, cartões em coluna, e o app só carrega quando você toca, em tela cheia, com um X para sair e um atalho para abrir fora.\n\nNo admin entrou o botão de salvar o apps.json direto na pasta, do jeito que já se faz com o YouTube. A catraca do servidor ganhou o nome novo, com a mesma trava contra arquivo vazio.\n\nO celular agora carrega a TV, as playlists e os apps com a mesma leveza."
    },
@@ -997,7 +1016,7 @@
   },
   "bastidores": {
    "titulo": "Como a TV funciona",
-   "altura": 916,
+   "altura": 1000,
    "nos": [
     {
      "id": "voce",
@@ -1369,8 +1388,7 @@
      "g": "vis",
      "h": "Apps da TV no celular (v3.24)",
      "p": "Menu Apps da TV no celular: só a lista das galerias públicas, sem busca. O app só carrega quando você toca, em tela cheia com ✕ e ↗ EXTERNO.",
-     "quem": "Arquivo: index.html",
-     "novo": true
+     "quem": "Arquivo: index.html"
     },
     {
      "id": "appsalvar",
@@ -1382,6 +1400,18 @@
      "g": "dados",
      "h": "Botão SALVAR apps.json (v3.24)",
      "p": "No admin, Meus apps guarda o apps.json direto em dados pelo servidor local (servidor.ps1 aceita apps.json e recusa vazio). Sem servidor, baixa o arquivo.",
+     "quem": "Quem mexe: Rodrigo no admin"
+    },
+    {
+     "id": "editapps",
+     "x": 58,
+     "y": 916,
+     "w": 128,
+     "t": "Editar apps salvos",
+     "s": "admin · catálogo",
+     "g": "dados",
+     "h": "Editar app do catálogo (v3.25)",
+     "p": "No admin, ✎ EDITAR nos cartões do catálogo traz o app e as galerias para a sua grade. Capa com link de compartilhar do Drive vira miniatura. O SALVAR apps.json avisa se algum app online sumiria e o servidor guarda o arquivo anterior.",
      "quem": "Quem mexe: Rodrigo no admin",
      "novo": true
     }
@@ -1518,6 +1548,10 @@
     [
      "appsjson",
      "appsalvar"
+    ],
+    [
+     "appsalvar",
+     "editapps"
     ]
    ],
    "tecnologias": [
@@ -1607,7 +1641,7 @@
      "ytpl"
     ]
    ],
-   "versao": "TV v3.24 · 14/12/2026",
+   "versao": "TV v3.25 · 15/12/2026",
    "capitulos": [
     {
      "titulo": "A TV e os dados",
