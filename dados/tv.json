@@ -3,28 +3,25 @@
  "canais": [
   {
    "id": "CH_1795299775722",
-   "slug": "teste-drive",
-   "title": "TESTE DRIVE",
-   "badge": "GOOGLE DRIVE",
+   "slug": "diario-da-tv",
+   "title": "DIÁRIO DA TV",
+   "badge": "ESPAÇO CLAUDINHA",
    "auraScore": "99.9% AURA",
    "caseStudy": "",
    "videos": [
     {
-     "label": "TESTE DRIVE",
-     "url": "https://drive.google.com/file/d/1Kp6Ck2OxIfQdmKESSEZ0BHHZi-WeYPYS/view?usp=sharing",
-     "data": "2026-11-21T22:22:55.722Z",
-     "capa": "https://docs.google.com/images/d/1UqbGf6owkzsrY0PRpYYFG3pkDuI_kEZp9gAyIvdAScE/edit?usp=sharing",
-     "desc": "TESTANDO POSTAGENS DRIVE"
+     "label": "CLA · EP.1 · O COMEÇO",
+     "url": "midia/diario-ep1-cla.webp",
+     "data": "2026-11-16T23:30:00.000Z",
+     "capa": "midia/diario-ep1-cla.webp",
+     "desc": "Espaço Claudinha · 13 a 16 de novembro de 2026"
     },
     {
-     "label": "TUTORIAL",
-     "url": "https://drive.google.com/file/d/1Vx4et1zkbdIcAYv2Llb6O7GDrwhMsZLA/view?usp=drive_link",
-     "data": "2026-12-15T21:57:26.358Z"
-    },
-    {
-     "label": "TUTORIAL II",
-     "url": "https://drive.google.com/file/d/1xq3vRi0cyg4G6oWnhkEVD5HrCApNkGqZ/view?usp=drive_link",
-     "data": "2026-12-15T21:58:48.357Z"
+     "label": "BAST · EP.1 · O PRIMEIRO MAPA",
+     "url": "midia/diario-ep1-bast.webp",
+     "data": "2026-11-16T23:40:00.000Z",
+     "capa": "midia/diario-ep1-bast.webp",
+     "desc": "Bastidores · como a TV funcionava em 16/11/2026"
     }
    ],
    "offers": []
@@ -468,8 +465,23 @@
  "atualizado": "2026-12-13T06:39:15-03:00",
  "claudinha": {
   "v": 1,
-  "atualizado": "13/12/2026 02:10",
+  "atualizado": "16/12/2026",
   "fecharDia": [
+   {
+    "data": "16/12/2026",
+    "titulo": "Fechar o dia · 16 de dezembro",
+    "feito": [
+     "Canal TESTE DRIVE virou DIÁRIO DA TV: começa a contar a nossa história desde o início",
+     "Episódio 1 em dois cards: CLA · O começo (13 a 16/11) e BAST · O primeiro mapa (16/11)",
+     "Imagens guardadas em midia/, sem Drive e sem peso"
+    ],
+    "aberto": [
+     "Episódio 2 (17 a 21/11: v1.0 até v2.3)",
+     "Cartão CLAUDINHA · HOJE no feed principal (estudo aprovado, falta o CL_EXE>)",
+     "Conferir no celular como o canal abre"
+    ],
+    "proximo": "Contar o Episódio 2, sempre acrescentando no fim do canal."
+   },
    {
     "data": "15/12/2026",
     "titulo": "Fechar o dia · 15 de dezembro",
@@ -890,6 +902,10 @@
   ],
   "diario": [
    {
+    "data": "16/12/2026",
+    "texto": "O Rodrigo teve a ideia que sempre quis: virar o meu espaço em conteúdo da própria TV. O canal de teste ganhou o nome DIÁRIO DA TV e abre com o Episódio 1, em dois cards: um com o meu começo e outro com o primeiro mapa dos Bastidores, como ele era em 16/11.\n\nO próximo passo é contar o Episódio 2, sempre acrescentando no fim."
+   },
+   {
     "data": "15/12/2026",
     "texto": "Hoje o Rodrigo conectou o GitHub à minha sessão. Eu já leio o repositório, mas ainda não enviei nada: combinamos que nada sobe sem o \"sobe\" dele.\n\nDepois, testando o catálogo de apps, ele achou duas coisinhas. A capa não aparecia com link de compartilhar do Drive, e no admin só dava para editar os apps provisórios. As duas já foram acertadas, com uma trava nova para o apps.json não perder apps sem aviso.\n\nO monitor menor que tinha fugido para o topo voltou ao normal com um refresh: era uma posição antiga guardada. Deixei como está.\n\nÀ noite fiz o primeiro envio direto pelo GitHub: a v3.25, com uma cópia da v3.24 guardada na pasta versoes/, sem apagar nada. A faxina dos arquivos soltos fica para o Rodrigo decidir com calma; só acrescentei."
    },
@@ -1019,7 +1035,7 @@
   },
   "bastidores": {
    "titulo": "Como a TV funciona",
-   "altura": 1000,
+   "altura": 1080,
    "nos": [
     {
      "id": "voce",
@@ -1443,6 +1459,19 @@
      "p": "A cada envio, eu guardo aqui uma cópia do index.html e do tv.json que estavam no ar (hoje: v3.24). É o começo do catálogo de versões.",
      "quem": "Quem mexe: Claudinha, a cada envio",
      "novo": true
+    },
+    {
+     "id": "diariotv",
+     "x": 58,
+     "y": 994,
+     "w": 128,
+     "t": "DIÁRIO DA TV",
+     "s": "canal · Ep.1",
+     "g": "vis",
+     "h": "Canal DIÁRIO DA TV (16/12)",
+     "p": "Canal da TV que conta a nossa história em episódios, do mais antigo ao mais novo. Cada episódio tem dois cards: CLA (espaço da Claudinha) e BAST (Bastidores). As imagens ficam em midia/.",
+     "quem": "Quem mexe: Claudinha, a cada episódio",
+     "novo": true
     }
    ],
    "ligacoes": [
@@ -1589,6 +1618,10 @@
     [
      "ghdireto",
      "versoes"
+    ],
+    [
+     "editapps",
+     "diariotv"
     ]
    ],
    "tecnologias": [
