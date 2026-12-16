@@ -1,0 +1,54 @@
+{
+ "v": 1,
+ "atualizado": "2026-12-16T06:08:58.374Z",
+ "galerias": [
+  {
+   "id": "ag_meus_sites",
+   "name": "MEUS SITES",
+   "publica": true
+  },
+  {
+   "id": "agmxpqb8z8jjm",
+   "name": "NOVOS",
+   "publica": true
+  }
+ ],
+ "itens": [
+  {
+   "id": "ap_loja",
+   "title": "BRUTE_MAN shop",
+   "url": "https://bruto-man.github.io/brute-man-shop/",
+   "desc": "A loja do bruto e da bruta: achados em destaque.",
+   "capa": "https://drive.google.com/thumbnail?id=1l_nxzQYvFbdrAD-18P880HuW5vYgFe-b&sz=w1000",
+   "selo": "NO AR",
+   "modo": "confiavel",
+   "gal": [
+    "agmxpqb8z8jjm"
+   ]
+  },
+  {
+   "id": "ap_radar",
+   "title": "BRUTE_MAN Radar",
+   "url": "https://bruto-man.github.io/brute-man-radar/",
+   "desc": "Diretório curado de IAs, estudos de caso e comunidade.",
+   "capa": "https://drive.google.com/thumbnail?id=1ZbfJkS1DuobXVnNGG5uZIA4zrz1qkv14&sz=w1000",
+   "selo": "NO AR",
+   "modo": "confiavel",
+   "gal": [
+    "agmxpqb8z8jjm"
+   ]
+  },
+  {
+   "id": "apmxlr4779768",
+   "title": "BRUTE_MAN AI RADAR™ // PORTAL DE FERRAMENTAS & ESTUDOS DE CASO",
+   "url": "https://bruto-man.github.io/brute-man-radar/",
+   "desc": "teste",
+   "capa": "https://drive.google.com/thumbnail?id=1MIN37JTtqtDHXzmm1PwIrfSNAZlsfKdU&sz=w1000",
+   "selo": "PROTÓTIPO",
+   "modo": "confiavel",
+   "gal": [
+    "agmxpqb8z8jjm"
+   ]
+  }
+ ]
+}
