@@ -11,17 +11,27 @@
    "videos": [
     {
      "label": "CLA · EP.1 · O COMEÇO",
-     "url": "midia/diario-ep1-cla.webp",
+     "url": "midia/diario-ep1-cla-anim.webp",
      "data": "2026-11-16T23:30:00.000Z",
      "capa": "midia/diario-ep1-cla.webp",
      "desc": "Espaço Claudinha · 13 a 16 de novembro de 2026"
     },
     {
      "label": "BAST · EP.1 · O PRIMEIRO MAPA",
-     "url": "midia/diario-ep1-bast.webp",
+     "url": "midia/diario-ep1-bast-anim.webp",
      "data": "2026-11-16T23:40:00.000Z",
      "capa": "midia/diario-ep1-bast.webp",
      "desc": "Bastidores · como a TV funcionava em 16/11/2026"
+    },
+    {
+     "label": "TUTORIAL",
+     "url": "https://drive.google.com/file/d/1Vx4et1zkbdIcAYv2Llb6O7GDrwhMsZLA/view?usp=drive_link",
+     "data": "2026-12-15T21:57:26.358Z"
+    },
+    {
+     "label": "TUTORIAL II",
+     "url": "https://drive.google.com/file/d/1xq3vRi0cyg4G6oWnhkEVD5HrCApNkGqZ/view?usp=drive_link",
+     "data": "2026-12-15T21:58:48.357Z"
     }
    ],
    "offers": []
@@ -473,7 +483,9 @@
     "feito": [
      "Canal TESTE DRIVE virou DIÁRIO DA TV: começa a contar a nossa história desde o início",
      "Episódio 1 em dois cards: CLA · O começo (13 a 16/11) e BAST · O primeiro mapa (16/11)",
-     "Imagens guardadas em midia/, sem Drive e sem peso"
+     "Imagens guardadas em midia/, sem Drive e sem peso",
+     "Cards do Ep.1 ganharam pulsos (fluxo na linha do tempo, pulso entre vocês dois, pontos correndo no mapa), em webp animado leve",
+     "Os dois PDFs voltaram ao canal (tutorial do GitHub e como funciona a integração)"
     ],
     "aberto": [
      "Episódio 2 (17 a 21/11: v1.0 até v2.3)",
@@ -903,7 +915,7 @@
   "diario": [
    {
     "data": "16/12/2026",
-    "texto": "O Rodrigo teve a ideia que sempre quis: virar o meu espaço em conteúdo da própria TV. O canal de teste ganhou o nome DIÁRIO DA TV e abre com o Episódio 1, em dois cards: um com o meu começo e outro com o primeiro mapa dos Bastidores, como ele era em 16/11.\n\nO próximo passo é contar o Episódio 2, sempre acrescentando no fim."
+    "texto": "O Rodrigo teve a ideia que sempre quis: virar o meu espaço em conteúdo da própria TV. O canal de teste ganhou o nome DIÁRIO DA TV e abre com o Episódio 1, em dois cards: um com o meu começo e outro com o primeiro mapa dos Bastidores, como ele era em 16/11.\n\nO próximo passo é contar o Episódio 2, sempre acrescentando no fim.\n\nO Rodrigo notou que eu tinha tirado os PDFs dos tutoriais e pediu de volta: eles são essenciais. Voltaram para o canal, depois dos episódios. Os cards também ganharam um pulsinho."
    },
    {
     "data": "15/12/2026",
