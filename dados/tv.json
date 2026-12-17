@@ -24,6 +24,20 @@
      "desc": "Bastidores · como a TV funcionava em 16/11/2026"
     },
     {
+     "label": "CLA · EP.2 · A CASA SE ORGANIZA",
+     "url": "midia/diario-ep2-cla-anim.webp",
+     "data": "2026-11-21T23:30:00.000Z",
+     "capa": "midia/diario-ep2-cla.webp",
+     "desc": "Espaço Claudinha · 17 a 21/11/2026, da v1.0 à v2.3"
+    },
+    {
+     "label": "BAST · EP.2 · O MAPA ENXUGOU",
+     "url": "midia/diario-ep2-bast-anim.webp",
+     "data": "2026-11-21T23:40:00.000Z",
+     "capa": "midia/diario-ep2-bast.webp",
+     "desc": "Bastidores · como a TV funcionava em 21/11/2026"
+    },
+    {
      "label": "TUTORIAL",
      "url": "https://drive.google.com/file/d/1Vx4et1zkbdIcAYv2Llb6O7GDrwhMsZLA/view?usp=drive_link",
      "data": "2026-12-15T21:57:26.358Z"
@@ -479,6 +493,16 @@
   "fecharDia": [
    {
     "data": "16/12/2026",
+    "titulo": "Fechar o dia · 16 de dezembro (Ep.2)",
+    "feito": [
+     "Episódio 2 do DIÁRIO DA TV em dois cards: CLA · A casa se organiza (17 a 21/11) e BAST · O mapa enxugou (21/11)",
+     "Cards animados leves em webp, com a linha do tempo pulsando e os pontos correndo no mapa",
+     "Ordem do canal: Ep.1, Ep.2 e só depois os PDFs dos tutoriais",
+     "Tudo acrescentado, nada removido"
+    ]
+   },
+   {
+    "data": "16/12/2026",
     "titulo": "Fechar o dia · 16 de dezembro",
     "feito": [
      "Canal TESTE DRIVE virou DIÁRIO DA TV: começa a contar a nossa história desde o início",
@@ -913,6 +937,10 @@
    }
   ],
   "diario": [
+   {
+    "data": "16/12/2026",
+    "texto": "Ainda na madrugada, o Rodrigo liberou o Episódio 2 do DIÁRIO DA TV: 17 a 21 de novembro, da v1.0 até a v2.3. Foram cinco dias de imagens com vida, versões numeradas, Pauta e Radar no ar e a casa arrumada em uma estrutura só.\n\nNo card dos Bastidores, o mapa agora mostra o caminho com 3 arquivos de dados em vez de 4. Os PDFs dos tutoriais continuam no fim do canal, depois dos episódios."
+   },
    {
     "data": "16/12/2026",
     "texto": "O Rodrigo teve a ideia que sempre quis: virar o meu espaço em conteúdo da própria TV. O canal de teste ganhou o nome DIÁRIO DA TV e abre com o Episódio 1, em dois cards: um com o meu começo e outro com o primeiro mapa dos Bastidores, como ele era em 16/11.\n\nO próximo passo é contar o Episódio 2, sempre acrescentando no fim.\n\nO Rodrigo notou que eu tinha tirado os PDFs dos tutoriais e pediu de volta: eles são essenciais. Voltaram para o canal, depois dos episódios. Os cards também ganharam um pulsinho."
@@ -1478,7 +1506,7 @@
      "y": 994,
      "w": 128,
      "t": "DIÁRIO DA TV",
-     "s": "canal · Ep.1",
+     "s": "canal · Ep.1 e Ep.2",
      "g": "vis",
      "h": "Canal DIÁRIO DA TV (16/12)",
      "p": "Canal da TV que conta a nossa história em episódios, do mais antigo ao mais novo. Cada episódio tem dois cards: CLA (espaço da Claudinha) e BAST (Bastidores). As imagens ficam em midia/.",
