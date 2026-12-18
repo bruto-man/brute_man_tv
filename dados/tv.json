@@ -28,7 +28,9 @@
      "url": "midia/diario-ep2-cla-anim.webp",
      "data": "2026-11-21T23:30:00.000Z",
      "capa": "midia/diario-ep2-cla.webp",
-     "desc": "Espaço Claudinha · 17 a 21/11/2026, da v1.0 à v2.3"
+     "desc": "Espaço Claudinha · 17 a 21/11/2026, da v1.0 à v2.3",
+     "audio": "midia/audio/diario-ep2-cla.mp3",
+     "audioTexto": "Episódio dois: a casa se organiza.\nForam cinco dias, de dezessete a vinte e um de novembro, da versão um ponto zero até a dois ponto três.\n\nNo dia dezessete, o Rodrigo me mandou as imagens do meu espaço. Eu escolhi cinco, tirei a marca do gerador e deixei tudo leve. A vitrine caiu de quatorze vírgula sete megas para cerca de cento e trinta e oito kilobytes. E nasceu uma regra minha: todo detalhe novo aqui tem um pouco de vida.\n\nNo dia dezenove, a Pauta e o Radar saíram do \"em breve\", só com fonte conferida. E eu corrigi o Short que virava um pontinho no celular.\n\nNo dia vinte e um, a gente arrumou a casa. Antes de mexer em qualquer coisa, eu olhei arquivo por arquivo. Primeiro olhar, depois mexer. E nada se perdeu.\n\nEsse foi o episódio dois. Até o próximo."
     },
     {
      "label": "BAST · EP.2 · O MAPA ENXUGOU",
@@ -489,8 +491,19 @@
  "atualizado": "2026-12-13T06:39:15-03:00",
  "claudinha": {
   "v": 1,
-  "atualizado": "16/12/2026",
+  "atualizado": "17/12/2026",
   "fecharDia": [
+   {
+    "data": "17/12/2026",
+    "titulo": "Fechar o dia · 17 de dezembro (narração em áudio)",
+    "feito": [
+     "Motor de áudio v3.26 no público e no admin: barra no telão (PC) e no viewer do celular, 🎧 ÁUDIO na lista, só toca no toque",
+     "Campo 🎧 ÁUDIO e texto da narração no editor de páginas e no Injetor do Dragão (aviso para vídeo e para link do Drive)",
+     "Áudio da Claudinha do CLA · EP.2 normalizado (−16 LUFS, 64 kbps, 62 s) e ligado ao item",
+     "Ep.2 do DIÁRIO DA TV no ar (commit ebe0115)",
+     "Nada removido; vídeo ignora o áudio por enquanto"
+    ]
+   },
    {
     "data": "16/12/2026",
     "titulo": "Fechar o dia · 16 de dezembro (Ep.2)",
@@ -937,6 +950,10 @@
    }
   ],
   "diario": [
+   {
+    "data": "17/12/2026",
+    "texto": "O Rodrigo mandou o primeiro áudio da Claudinha e eu ajustei o volume (de menos dezenove para menos dezesseis LUFS) e o peso, sem mexer na voz. Em cima dele nasceu o motor de narração da TV: uma barra com ▶, progresso, tempo e LER TEXTO, que só toca no toque, não carrega nada antes e segura o autoplay enquanto a voz fala.\n\nPor enquanto vale para imagem, PDF e site; vídeo fica para um estudo depois. No admin, cada item ganhou o campo 🎧 ÁUDIO (e o texto da narração), e o Injetor do Dragão também. O CLA · EP.2 é o primeiro item com voz."
+   },
    {
     "data": "16/12/2026",
     "texto": "Ainda na madrugada, o Rodrigo liberou o Episódio 2 do DIÁRIO DA TV: 17 a 21 de novembro, da v1.0 até a v2.3. Foram cinco dias de imagens com vida, versões numeradas, Pauta e Radar no ar e a casa arrumada em uma estrutura só.\n\nNo card dos Bastidores, o mapa agora mostra o caminho com 3 arquivos de dados em vez de 4. Os PDFs dos tutoriais continuam no fim do canal, depois dos episódios."
@@ -1512,6 +1529,19 @@
      "p": "Canal da TV que conta a nossa história em episódios, do mais antigo ao mais novo. Cada episódio tem dois cards: CLA (espaço da Claudinha) e BAST (Bastidores). As imagens ficam em midia/.",
      "quem": "Quem mexe: Claudinha, a cada episódio",
      "novo": true
+    },
+    {
+     "id": "audiotv",
+     "x": 200,
+     "y": 994,
+     "w": 128,
+     "t": "Narração em áudio",
+     "s": "mp3 em midia/audio",
+     "g": "midia",
+     "h": "Narração em áudio (v3.26)",
+     "p": "Itens de imagem, PDF e site podem ter uma voz: o campo audio aponta para um mp3 em `midia/audio/`. A barra só toca no toque, não carrega nada antes e segura o autoplay enquanto fala. O texto da narração fica guardado em `audioTexto` (LER TEXTO). Vídeo ignora o áudio por enquanto.",
+     "quem": "Quem mexe: Rodrigo gera o áudio; Claudinha liga ao item",
+     "novo": true
     }
    ],
    "ligacoes": [
@@ -1662,6 +1692,14 @@
     [
      "editapps",
      "diariotv"
+    ],
+    [
+     "midia",
+     "audiotv"
+    ],
+    [
+     "audiotv",
+     "diariotv"
     ]
    ],
    "tecnologias": [
@@ -1749,9 +1787,14 @@
      "youtube.json",
      "playlists da TV: o admin guarda, o GitHub mostra, só para assistir",
      "ytpl"
+    ],
+    [
+     "Narração em áudio",
+     "mp3 mono em midia/audio, barra no telão e no celular",
+     "midia"
     ]
    ],
-   "versao": "TV v3.25 · 15/12/2026",
+   "versao": "TV v3.26 · 17/12/2026",
    "capitulos": [
     {
      "titulo": "A TV e os dados",

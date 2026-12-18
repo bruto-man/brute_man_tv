@@ -2,8 +2,8 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-<script>window.HB_VERSAO="TV v3.25 · 15/12/2026";try{console.info("[HB] "+window.HB_VERSAO);if(/[?&]versao/.test(location.search)){document.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.textContent=window.HB_VERSAO;d.style.cssText="position:fixed;left:6px;bottom:4px;z-index:99999;font:700 9px monospace;color:#67e8f9;opacity:.75;pointer-events:none";document.body.appendChild(d)})}}catch(e){}</script>
-<script src="dados-shim.js?v=3.25"></script>
+<script>window.HB_VERSAO="TV v3.26 · 17/12/2026";try{console.info("[HB] "+window.HB_VERSAO);if(/[?&]versao/.test(location.search)){document.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.textContent=window.HB_VERSAO;d.style.cssText="position:fixed;left:6px;bottom:4px;z-index:99999;font:700 9px monospace;color:#67e8f9;opacity:.75;pointer-events:none";document.body.appendChild(d)})}}catch(e){}</script>
+<script src="dados-shim.js?v=3.26"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>BRUTE_MAN // SMARTBOX TV</title>
   
@@ -269,6 +269,24 @@
     .hb-pipbtn.tk { padding: 6px 12px !important; animation: none !important; }
     .hb-pipbtn.tk .hb-tick-seg { font-size: 10px; }
     @media (prefers-reduced-motion: reduce) { .hb-tick.run .hb-tick-run { animation: none !important; } }
+
+    /* v3.26: barra de narracao (audio) do telao */
+    .hb-aud{margin:0;padding:6px 10px;background:linear-gradient(90deg,rgba(2,12,22,.96),rgba(20,10,4,.96));border-top:1px solid rgba(34,211,238,.35);display:flex;flex-direction:column;gap:6px;position:relative}
+    .hb-aud-row{display:flex;align-items:center;gap:10px;min-width:0}
+    .hb-aud-btn{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid #F97316;background:rgba(249,115,22,.16);color:#FDBA74;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;padding:0}
+    .hb-aud-btn:hover{background:#F97316;color:#000}
+    .hb-aud-rng{flex:1 1 auto;min-width:40px;height:4px;accent-color:#F97316;cursor:pointer}
+    .hb-aud-t{flex:0 0 auto;font-family:'DejaVu Sans Mono',monospace;font-size:10px;color:#67E8F9;white-space:nowrap}
+    .hb-aud-tx{flex:0 0 auto;font-family:'DejaVu Sans Mono',monospace;font-size:9px;font-weight:800;letter-spacing:.08em;padding:4px 8px;border-radius:8px;border:1px solid rgba(34,211,238,.55);background:rgba(34,211,238,.12);color:#67E8F9;cursor:pointer}
+    .hb-aud-lb{flex:0 0 auto;font-family:'DejaVu Sans Mono',monospace;font-size:9px;font-weight:800;letter-spacing:.1em;color:#FB923C}
+    .hb-aud-wave{flex:0 0 auto;display:flex;align-items:flex-end;gap:2px;height:16px}
+    .hb-aud-wave i{display:block;width:3px;height:4px;border-radius:2px;background:linear-gradient(#22D3EE,#F97316)}
+    .hb-aud.on .hb-aud-wave i{animation:hbAudW 0.9s ease-in-out infinite}
+    .hb-aud.on .hb-aud-wave i:nth-child(2){animation-delay:.15s}.hb-aud.on .hb-aud-wave i:nth-child(3){animation-delay:.3s}.hb-aud.on .hb-aud-wave i:nth-child(4){animation-delay:.45s}.hb-aud.on .hb-aud-wave i:nth-child(5){animation-delay:.6s}
+    @keyframes hbAudW{0%,100%{height:4px}50%{height:16px}}
+    @media (max-width: 480px) { .hb-aud-w { display: none; } .hb-aud-t { font-size: 9px; } }
+    .hb-aud-txt{max-height:26vh;overflow:auto;font-size:12px;line-height:1.5;color:#CBD5E1;white-space:pre-wrap;word-break:break-word;padding:8px 10px;border-radius:8px;background:rgba(15,23,42,.8);border:1px solid rgba(34,211,238,.25)}
+    @media (prefers-reduced-motion: reduce) { .hb-aud.on .hb-aud-wave i { animation: none !important; height: 10px; } }
     @keyframes hbIbGlow { 0%, 100% { filter: drop-shadow(0 0 0 transparent); } 50% { filter: drop-shadow(0 0 4px currentColor); } }
     @media (prefers-reduced-motion: reduce) { .hb-ib::after { display: none; } .hb-ib svg { animation: none !important; } }
     /* v2.7 · seletor de canais do PC (variante A) */
@@ -863,7 +881,7 @@
                     {on ? <span className="absolute left-1 top-1 px-1 rounded bg-orange-500 text-black text-[8px] font-bold font-mono">▶ NO AR</span> : null}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="font-mono text-[8px] text-orange-400 font-bold truncate">{(vi + 1) + "/" + vids.length + " · " + (o.badge || o.type)}</div>
+                    <div className="font-mono text-[8px] text-orange-400 font-bold truncate">{(vi + 1) + "/" + vids.length + " · " + (o.badge || o.type) + (audioOk(v) ? " · 🎧 ÁUDIO" : "")}</div>
                     <div className="font-hud font-bold text-[11px] text-white leading-tight" style={CLAMP2}>{v.label || "Item " + (vi + 1)}</div>
                     {v.desc ? <div className="text-[9px] text-slate-400 leading-snug mt-0.5" style={CLAMP2}>{v.desc}</div> : null}
                   </div>
@@ -2561,6 +2579,52 @@
     };
 
     // Moldura de app: usada no telão e na janela flutuante; sempre com saída para nova aba
+    /* v3.26: barra de narracao. So toca no toque; nada carrega antes; para ao trocar de item (o pai remonta com key). */
+    function audioDriveId(u) { const m = String(u || "").match(/drive\.google\.com\/file\/d\/([^/?#]+)/) || String(u || "").match(/[?&]id=([^&#]+)/); return m ? m[1] : ""; }
+    function audioFmt(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); }
+    function AudioBar({ src, texto, onPlayState }) {
+      const aRef = useRef(null);
+      const [st, setSt] = useState({ play: false, t: 0, d: 0, err: false });
+      const [showTx, setShowTx] = useState(false);
+      const driveId = audioDriveId(src);
+      const rep = (p) => { if (onPlayState) onPlayState(p); };
+      useEffect(() => () => { try { if (aRef.current) aRef.current.pause(); } catch (e) {} rep(false); }, []);
+      const toggle = () => {
+        const a = aRef.current; if (!a) return;
+        if (a.paused) { const pr = a.play(); if (pr && pr.catch) pr.catch(() => setSt((o) => ({ ...o, err: true }))); } else a.pause();
+      };
+      if (driveId) {
+        return (
+          <div className="hb-aud">
+            <div className="hb-aud-row"><span className="hb-aud-lb">🎧 NARRAÇÃO · PLAYER DO DRIVE</span></div>
+            <iframe title="Narração" src={"https://drive.google.com/file/d/" + driveId + "/preview"} style={{ width: "100%", height: 64, border: 0, borderRadius: 8, background: "#000" }} allow="autoplay"></iframe>
+          </div>
+        );
+      }
+      return (
+        <div className={"hb-aud" + (st.play ? " on" : "")} role="group" aria-label="Narração em áudio">
+          <audio ref={aRef} src={src} preload="none"
+            onPlay={() => { setSt((o) => ({ ...o, play: true, err: false })); rep(true); }}
+            onPause={() => { setSt((o) => ({ ...o, play: false })); rep(false); }}
+            onEnded={() => { setSt((o) => ({ ...o, play: false, t: 0 })); rep(false); }}
+            onLoadedMetadata={(e) => setSt((o) => ({ ...o, d: e.target.duration || 0 }))}
+            onTimeUpdate={(e) => setSt((o) => ({ ...o, t: e.target.currentTime || 0 }))}
+            onError={() => setSt((o) => ({ ...o, err: true, play: false }))}></audio>
+          {showTx && texto ? <div className="hb-aud-txt">{texto}</div> : null}
+          <div className="hb-aud-row">
+            <button type="button" className="hb-aud-btn" onClick={toggle} aria-label={st.play ? "Pausar narração" : "Ouvir narração"} title={st.play ? "Pausar" : "Ouvir a narração"}>{st.play ? "❚❚" : "▶"}</button>
+            <span className="hb-aud-lb">🎧<span className="hb-aud-w"> OUVIR</span></span>
+            {texto ? <button type="button" className="hb-aud-tx" onClick={() => setShowTx((v) => !v)} aria-pressed={showTx}>{showTx ? "FECHAR TEXTO" : "LER TEXTO"}</button> : null}
+            <input className="hb-aud-rng" type="range" min="0" max={st.d || 100} step="0.1" value={st.t}
+              onChange={(e) => { const a = aRef.current; if (a) { try { a.currentTime = Number(e.target.value); } catch (er) {} } }} aria-label="Posição da narração" />
+            <span className="hb-aud-t">{st.err ? "ÁUDIO INDISPONÍVEL" : audioFmt(st.t) + " / " + (st.d ? audioFmt(st.d) : "--:--")}</span>
+            <span className="hb-aud-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          </div>
+        </div>
+      );
+    }
+    const audioOk = (it) => !!(it && it.audio && ["image", "site", "pdf"].indexOf(itemKind(it.url)) >= 0);
+
     function AppFrame({ url, title, modo }) {
       const [hint, setHint] = useState(false);
       const [gone, setGone] = useState(false);
@@ -3012,6 +3076,7 @@
 
       // Lab 21c: ao entrar/mexer dentro do site (ou travar no botao), o relogio do autoplay para
       const [siteHold, setSiteHold] = useState(false);
+      const [audOn, setAudOn] = useState(false); // v3.26: narracao tocando segura o carrossel
       useEffect(() => { setSiteHold(false); }, [chIdx, itemIdx, view]);
       useEffect(() => {
         if (view !== "viewer" || (kind !== "site" && kind !== "pdf")) return;
@@ -3024,10 +3089,10 @@
       useEffect(() => {
         if (view !== "viewer" || !autoPlay || !item) return;
         if (["image", "site", "pdf"].indexOf(kind) < 0) return;
-        if (siteHold) return;
+        if (siteHold || audOn) return;
         const id = setTimeout(() => { if (advRef.current) advRef.current(1); }, Math.max(5, holdSec) * 1000);
         return () => clearTimeout(id);
-      }, [view, chIdx, itemIdx, autoPlay, holdSec, nonce, siteHold]);
+      }, [view, chIdx, itemIdx, autoPlay, holdSec, nonce, siteHold, audOn]);
 
       // carrossel de mídias dentro do anúncio completo
       useEffect(() => {
@@ -3936,6 +4001,7 @@
         }
 
         const sub = "ITEM " + (itemIdx + 1) + " DE " + items.length;
+        const audioBar = audioOk(item) ? <AudioBar key={"maud-" + chIdx + "-" + itemIdx + "-" + item.audio} src={item.audio} texto={item.audioTexto} onPlayState={setAudOn} /> : null;
         const shareViewerBtn = (
           <div style={{ display: "flex", alignItems: "center", gap: 4, flex: "0 0 auto" }}>
             {onOpenStudio ? (
@@ -3981,6 +4047,7 @@
           return (
             <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
               {subHeader(ch.title, sub, () => up(itemBack), "cyan", shareViewerBtn)}
+              {audioBar}
               {kind === "site" && isBlockedSite(item) ? (
                 <div style={{ position: "relative", width: "100%", height: "calc(100dvh - 215px)", minHeight: 360, background: "#000", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }}>
                   <div style={{ position: "absolute", inset: 0, opacity: 0.55 }}>{thumbBox(item, false)}</div>
@@ -4021,6 +4088,7 @@
         return (
           <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
             {subHeader(ch.title, sub, () => up(itemBack), "cyan", shareViewerBtn)}
+            {audioBar}
             <div style={{ flex: "0 0 auto", display: "flex", alignItems: "center", justifyContent: "center", padding: "8px 0", background: "#000" }}
               onTouchStart={(e) => { touchY.current = e.touches[0].clientY; }}
               onTouchEnd={(e) => {
@@ -4814,6 +4882,7 @@
 
       // Lab 21c: ao mexer dentro do site (ou travar no botao), o relogio do autoplay para
       const [pcSiteHold, setPcSiteHold] = useState(false);
+      const [pcAudioOn, setPcAudioOn] = useState(false); // v3.26: narracao tocando segura o carrossel
       const pcIsSiteLike = ["WEBSITE", "PDF", "GOOGLE_DRIVE", "GOOGLE_PDF", "GOOGLE_DOC", "GOOGLE_SLIDES", "GOOGLE_SHEET", "CARTAO"].indexOf(parseOmniLink(activeVideo.url).type) >= 0;
       useEffect(() => { setPcSiteHold(false); }, [currentIndex, selectedVideoIdx, activeVideo.url, playNonce]);
       useEffect(() => {
@@ -4825,12 +4894,12 @@
 
       // sites, notícias, PDF, Drive e imagens não "terminam": ficam um tempo na tela e passam (exceto relatórios interativos docMarkdown)
       useEffect(() => {
-        if (!autoPlayNext || pcSiteHold || activeVideo.docMarkdown) return;
+        if (!autoPlayNext || pcSiteHold || pcAudioOn || activeVideo.docMarkdown) return;
         const t = parseOmniLink(activeVideo.url).type;
         if (["WEBSITE", "PDF", "GOOGLE_DRIVE", "GOOGLE_PDF", "GOOGLE_DOC", "GOOGLE_SLIDES", "GOOGLE_SHEET", "IMAGE", "CARTAO"].indexOf(t) < 0) return;
         const id = setTimeout(() => { if (advanceRef.current) advanceRef.current(); }, Math.max(5, holdSec) * 1000);
         return () => clearTimeout(id);
-      }, [autoPlayNext, currentIndex, selectedVideoIdx, activeVideo.url, holdSec, playNonce, pcSiteHold]);
+      }, [autoPlayNext, currentIndex, selectedVideoIdx, activeVideo.url, holdSec, playNonce, pcSiteHold, pcAudioOn]);
 
       // se um vídeo do YouTube der erro, não trava: pula depois de 5 s (só se houver outro conteúdo)
       useEffect(() => () => clearTimeout(failTimer.current), [currentIndex, selectedVideoIdx, playNonce]);
@@ -5374,6 +5443,7 @@
                   <div className="absolute bottom-2 right-2 w-4 h-4 border-b-2 border-r-2 border-cyan-400 pointer-events-none"></div>
                 </div>
 
+                {(!portalCast && !ytOn && !isSwapped && audioOk(activeVideo)) ? <AudioBar key={"aud-" + currentIndex + "-" + selectedVideoIdx + "-" + activeVideo.audio} src={activeVideo.audio} texto={activeVideo.audioTexto} onPlayState={setPcAudioOn} /> : null}
                 <div className="h-6 px-4 bg-black/85 border-t border-cyan-400/25 flex items-center justify-between text-[9px] font-mono text-cyan-400/80">
                   <span>CANAL: #{currentChannel.slug || currentChannel.id}</span>
                   <span className="text-orange-400 font-hud font-bold">{currentChannel.auraScore}</span>
