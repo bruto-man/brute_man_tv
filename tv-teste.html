@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BRUTE_MAN TV - teste da Smart TV</title>
+<style>
+  html,body{margin:0;background:#050A14;color:#E2E8F0;font-family:Arial,Helvetica,sans-serif}
+  body{padding:24px 32px;font-size:26px;line-height:1.35}
+  h1{font-size:40px;margin:0 0 4px;color:#FDBA74;letter-spacing:1px}
+  .sub{color:#67E8F9;font-size:22px;margin-bottom:18px}
+  .box{border:2px solid #334155;border-radius:14px;padding:14px 20px;margin:0 0 16px;background:#0B1626}
+  .box h2{margin:0 0 8px;font-size:26px;color:#C4B5FD}
+  .row{display:block;margin:4px 0;word-wrap:break-word}
+  .ok{color:#34D399;font-weight:bold}
+  .no{color:#F87171;font-weight:bold}
+  .wait{color:#FBBF24}
+  .big{font-size:34px;font-weight:bold;margin:6px 0}
+  .small{font-size:20px;color:#94A3B8}
+  code{color:#FDBA74}
+</style>
+</head>
+<body>
+<h1>BRUTE_MAN TV &middot; TESTE DA SMART TV</h1>
+<div class="sub">Abra esta p&aacute;gina na TV e tire uma foto da tela. Aguarde uns 20 segundos at&eacute; aparecer o RESULTADO.</div>
+
+<div class="box" id="resultado"><h2>RESULTADO</h2><div class="big wait" id="veredito">Testando...</div><div class="small" id="dica"></div></div>
+<div class="box"><h2>1. O QUE A TV &Eacute;</h2><div id="info"></div></div>
+<div class="box"><h2>2. O QUE O NAVEGADOR ENTENDE (precisa de tudo OK)</h2><div id="feat"></div></div>
+<div class="box"><h2>3. BIBLIOTECAS DA TV (internet)</h2><div id="libs"></div></div>
+<div class="box"><h2>4. VELOCIDADE</h2><div id="speed"></div></div>
+<div class="small">TV v3.28 &middot; p&aacute;gina de diagn&oacute;stico, n&atilde;o muda nada na TV.</div>
+
+<script>
+/* Somente JavaScript antigo (ES5): nada de let, const, =>, template string. */
+var falhas = 0, falhasLib = 0, avisos = 0, pendentes = 0;
+function $(id){ return document.getElementById(id); }
+function linha(alvo, texto, estado){
+  var d = document.createElement('div'); d.className = 'row';
+  var cls = estado === 1 ? 'ok' : (estado === 0 ? 'no' : 'wait');
+  var marca = estado === 1 ? 'OK ' : (estado === 0 ? 'FALHOU ' : '... ');
+  d.innerHTML = '<span class="' + cls + '">' + marca + '</span>' + texto;
+  $(alvo).appendChild(d); return d;
+}
+function checa(nome, fn, critico){
+  var ok = false;
+  try { ok = !!fn(); } catch (e) { ok = false; }
+  if (!ok) { if (critico) falhas++; else avisos++; }
+  linha('feat', nome + (critico ? '' : ' <span class="small">(opcional)</span>'), ok ? 1 : 0);
+}
+function sintaxe(nome, codigo){
+  checa(nome, function(){ new Function(codigo); return true; }, true);
+}
+
+/* 1. INFO */
+var ua = navigator.userAgent || '';
+var cr = /Chrom(?:e|ium)\/(\d+)/.exec(ua);
+var tz = /Tizen[ \/]?(\d+(?:\.\d+)?)/i.exec(ua);
+var lg = /Web0S|webOS/i.exec(ua);
+var sb = /SamsungBrowser\/(\d+(?:\.\d+)?)/.exec(ua);
+var cv = cr ? parseInt(cr[1], 10) : 0;
+linha('info', 'Navegador: <code>' + (cr ? 'Chromium ' + cr[1] : 'n&atilde;o identificado') + '</code>' + (sb ? ' &middot; Samsung Browser ' + sb[1] : ''), cv >= 80 ? 1 : (cv ? 0 : 2));
+if (tz) linha('info', 'Sistema: <code>Tizen ' + tz[1] + '</code> (Samsung)', 2);
+if (lg) linha('info', 'Sistema: <code>webOS</code> (LG)', 2);
+linha('info', 'Tela: <code>' + (window.innerWidth || 0) + ' x ' + (window.innerHeight || 0) + '</code> &middot; pixels por ponto: <code>' + (window.devicePixelRatio || 1) + '</code>', 2);
+linha('info', '<span class="small">User agent: ' + ua.replace(/</g, '&lt;') + '</span>', 2);
+if (cv && cv < 80) { falhas++; }
+
+/* 2. RECURSOS (a TV pública usa tudo isso) */
+sintaxe('let / const', 'let a = 1; const b = 2; return a + b;');
+sintaxe('fun&ccedil;&atilde;o seta (=>)', 'var f = function(){ return (function(x){ return x; }); }; return (() => 1)();');
+sintaxe('texto com crase (template)', 'var n = 1; return `a${n}`;');
+sintaxe('async / await', 'return (async function(){ await 1; });');
+sintaxe('operador ?. (optional chaining)', 'var a = {}; return a?.b?.c;');
+sintaxe('operador ?? (nullish)', 'return null ?? 1;');
+sintaxe('espalhar objeto {...a}', 'var a = {x:1}; return {...a, y:2};');
+sintaxe('classe', 'class A { m(){ return 1; } } return new A().m();');
+checa('Promise', function(){ return typeof Promise !== 'undefined'; }, true);
+checa('fetch', function(){ return typeof fetch === 'function'; }, true);
+checa('Map e Set', function(){ return typeof Map !== 'undefined' && typeof Set !== 'undefined'; }, true);
+checa('Object.assign', function(){ return typeof Object.assign === 'function'; }, true);
+checa('Array.includes / padStart', function(){ return [].includes && ''.padStart; }, true);
+checa('CSS grid', function(){ return window.CSS && CSS.supports('display', 'grid'); }, true);
+checa('CSS variables (var())', function(){ return window.CSS && CSS.supports('color', 'var(--a)'); }, true);
+checa('localStorage', function(){ localStorage.setItem('t', '1'); localStorage.removeItem('t'); return true; }, true);
+checa('IntersectionObserver', function(){ return typeof IntersectionObserver !== 'undefined'; }, false);
+checa('ResizeObserver', function(){ return typeof ResizeObserver !== 'undefined'; }, false);
+checa('BroadcastChannel (ponte com o Est&uacute;dio)', function(){ return typeof BroadcastChannel !== 'undefined'; }, false);
+checa('aspect-ratio (CSS)', function(){ return window.CSS && CSS.supports('aspect-ratio', '1 / 1'); }, false);
+checa('backdrop-filter (CSS)', function(){ return window.CSS && (CSS.supports('backdrop-filter', 'blur(2px)') || CSS.supports('-webkit-backdrop-filter', 'blur(2px)')); }, false);
+checa('&aacute;udio MP3 (narra&ccedil;&atilde;o)', function(){ var a = document.createElement('audio'); return a.canPlayType && a.canPlayType('audio/mpeg') !== ''; }, false);
+checa('v&iacute;deo MP4 H.264', function(){ var v = document.createElement('video'); return v.canPlayType && v.canPlayType('video/mp4; codecs="avc1.42E01E"') !== ''; }, false);
+
+/* 3. BIBLIOTECAS */
+var libs = [
+  ['Tailwind (visual)', 'https://cdn.tailwindcss.com', function(){ return window.tailwind; }],
+  ['React', 'https://unpkg.com/react@18/umd/react.production.min.js', function(){ return window.React; }],
+  ['React DOM', 'https://unpkg.com/react-dom@18/umd/react-dom.production.min.js', function(){ return window.ReactDOM; }],
+  ['Babel (monta a p&aacute;gina na TV)', 'https://unpkg.com/@babel/standalone/babel.min.js', function(){ return window.Babel; }]
+];
+var tempos = {};
+function carregaLib(i){
+  if (i >= libs.length) { pendentes--; velocidade(); return; }
+  var L = libs[i], t0 = new Date().getTime();
+  var linhaEl = linha('libs', L[0] + ' <span class="small">carregando...</span>', 2);
+  var s = document.createElement('script'), feito = false;
+  function fim(ok, motivo){
+    if (feito) return; feito = true;
+    var ms = new Date().getTime() - t0; tempos[L[0]] = ms;
+    var certo = ok && L[2]();
+    if (!certo) falhasLib++;
+    linhaEl.innerHTML = '<span class="' + (certo ? 'ok' : 'no') + '">' + (certo ? 'OK ' : 'FALHOU ') + '</span>' + L[0] + ' <span class="small">' + (certo ? ms + ' ms' : (motivo || 'n&atilde;o carregou')) + '</span>';
+    carregaLib(i + 1);
+  }
+  s.onload = function(){ setTimeout(function(){ fim(true); }, 50); };
+  s.onerror = function(){ fim(false, 'bloqueado ou sem internet'); };
+  setTimeout(function(){ fim(false, 'demorou mais de 25 s'); }, 25000);
+  s.src = L[1]; document.body.appendChild(s);
+}
+pendentes = 1; carregaLib(0);
+
+/* 4. VELOCIDADE (quanto o Babel demora para montar um trecho de p&aacute;gina) */
+function velocidade(){
+  var tBabel = 0;
+  try {
+    if (window.Babel) {
+      var amostra = 'function A(p){ var s = React.useState(0); return <div className="x" onClick={function(){ s[1](s[0]+1); }}>{p.t} {s[0]}</div>; } function B(){ return <div><A t="a"/><A t="b"/><A t="c"/></div>; }';
+      var t0 = new Date().getTime();
+      for (var i = 0; i < 40; i++) { Babel.transform(amostra, { presets: ['react'] }); }
+      tBabel = new Date().getTime() - t0;
+    }
+  } catch (e) { tBabel = -1; }
+  var t1 = new Date().getTime(), x = 0;
+  for (var k = 0; k < 3000000; k++) { x += k % 7; }
+  var tCpu = new Date().getTime() - t1;
+  if (tBabel > 0) {
+    var est = Math.round(tBabel * 140 / 1000);
+    linha('speed', 'Babel: <code>' + tBabel + ' ms</code> para um trecho pequeno. Estimativa para a TV inteira: <code>~' + est + ' s</code> s&oacute; para montar.', est <= 15 ? 1 : 0);
+    if (est > 25) avisos++;
+  } else { linha('speed', 'Babel n&atilde;o rodou, n&atilde;o deu para medir.', 0); }
+  linha('speed', 'Processador (conta simples): <code>' + tCpu + ' ms</code> <span class="small">(num PC fica abaixo de 30 ms)</span>', tCpu < 400 ? 1 : 0);
+  veredito(tBabel, tCpu);
+}
+
+function veredito(tBabel, tCpu){
+  var v = $('veredito'), d = $('dica');
+  if (falhas > 0) {
+    v.className = 'big no'; v.innerHTML = 'NAVEGADOR ANTIGO PARA A TV ATUAL';
+    d.innerHTML = 'Itens com FALHOU na parte 2: &eacute; isso que impede a TV de abrir. A solu&ccedil;&atilde;o &eacute; o MODO TV (c&oacute;digo pr&eacute;-compilado). Mande a foto desta tela para a Claudinha.';
+  } else if (falhasLib > 0) {
+    v.className = 'big wait'; v.innerHTML = 'NAVEGADOR OK, MAS AS BIBLIOTECAS N&Atilde;O CARREGARAM';
+    d.innerHTML = 'A TV entende o c&oacute;digo, mas n&atilde;o baixou Tailwind/React/Babel (internet fraca, bloqueio na rede ou demora). Tente de novo e mande a foto desta tela para a Claudinha.';
+  } else if (tBabel > 0 && tBabel * 140 / 1000 > 25) {
+    v.className = 'big wait'; v.innerHTML = 'ABRE, MAS VAI DEMORAR';
+    d.innerHTML = 'O navegador entende tudo, mas o processador &eacute; fraco para montar a p&aacute;gina na hora. O MODO TV (pr&eacute;-compilado) resolve. Mande a foto desta tela para a Claudinha.';
+  } else {
+    v.className = 'big ok'; v.innerHTML = 'DEVE ABRIR A TV P&Uacute;BLICA';
+    d.innerHTML = 'Tudo que a TV precisa est&aacute; funcionando. Se mesmo assim a TV n&atilde;o abrir, mande a foto desta tela para a Claudinha.';
+  }
+}
+</script>
+</body>
+</html>
