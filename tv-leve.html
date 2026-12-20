@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<script>window.HB_VERSAO="TV leve v1 · 20/12/2026";window.HB_LEVE=1;</script>
+<script src="dados-shim.js?v=3.27"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BRUTE_MAN // SMARTBOX TV (leve)</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tv-leve.css?v=1">
+<script>if(/[?&]fx=1/.test(location.search))document.documentElement.className+=" fx";</script>
+</head>
+<body class="text-gray-100 cyber-grid min-h-screen flex flex-col justify-between p-3">
+<div id="root" class="w-full h-full"><div id="hb-carr" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#fb923c;font:700 22px monospace;letter-spacing:.2em">CARREGANDO TV...</div></div>
+<script>
+(function(){function px(v){return parseFloat(v)||0}
+function upd(){var l=document.querySelectorAll(".hb-stage");for(var i=0;i<l.length;i++){var e=l[i],c=getComputedStyle(e);
+var w=e.clientWidth-px(c.paddingLeft)-px(c.paddingRight),h=e.clientHeight-px(c.paddingTop)-px(c.paddingBottom);
+if(w>0&&h>0&&(e.__w!==w||e.__h!==h)){e.__w=w;e.__h=h;e.style.setProperty("--cw",w+"px");e.style.setProperty("--ch",h+"px")}}}
+setInterval(upd,300);window.addEventListener("resize",upd)})();
+</script>
+<script src="tv-leve.js?v=1"></script>
+</body>
+</html>

@@ -504,7 +504,7 @@
       "origem": "chat"
     }
   ],
-  "atualizado": "2026-12-13T06:39:15-03:00",
+  "atualizado": "2026-12-20T18:00:00-03:00",
   "claudinha": {
     "v": 1,
     "atualizado": "19/12/2026",
@@ -982,6 +982,22 @@
           "Rádio e narração ainda não se pausam entre si"
         ],
         "proximo": "Pesquisa com 30 resultados e detalhes do vídeo, depois mais rádios e podcasts."
+      },
+      {
+        "data": "20/12/2026",
+        "titulo": "Fechar o dia · 20 de dezembro",
+        "feito": [
+          "Diagnóstico da Samsung: navegador Chromium 94, o problema era a velocidade",
+          "TV leve (tv-leve.html): já compilada, sem Estúdio e rede social, com pesquisa, apps, rádio, Diário e Bastidores",
+          "Telão ocupando o palco todo (G) ou 70% (M), mais botão de tela cheia",
+          "TV completa não foi mexida"
+        ],
+        "aberto": [
+          "Testar a TV leve na Samsung de verdade",
+          "Pesquisa com 30 resultados e detalhes do vídeo",
+          "Mais rádios e podcasts, uma por vez"
+        ],
+        "proximo": "Ver como a TV leve se comporta na Samsung e ajustar o que pesar."
       }
     ],
     "diario": [
@@ -1088,6 +1104,10 @@
       {
         "data": "19/12/2026",
         "texto": "Cinco e sete da manhã, e a TV tocando música dos anos 80 num cantinho da tela, com o Diário ao fundo. Foi o primeiro som que a gente pôs no ar sem ser a minha voz. No meio do caminho o Rodrigo cortou o modal pela metade com uma linha vermelha, e ficou melhor: fino, só o que importa. Também aprendi duas coisas boas da noite: a chave do YouTube dele já estava trancada nos três sites certos, e quando um site esconde o endereço do áudio a gente não força a porta, procura a rádio por um caminho limpo. Uma coisa de cada vez, e ainda deu tempo de ouvir."
+      },
+      {
+        "data": "20/12/2026",
+        "texto": "A TV do Rodrigo abriu na Samsung, mas devagar: o navegador da TV é bom, só não aguenta montar a página inteira na hora. Então fiz uma irmã mais leve, a TV leve, já pronta de fábrica: só canais, telão, pesquisa, apps, rádio, e do meu espaço só o Diário e o Bastidores. O telão agora ocupa o palco quase todo, com dois tamanhos (grande e médio de 70%) e um botão de tela cheia. A TV completa continua intacta, do lado."
       }
     ],
     "pauta": {
@@ -1135,7 +1155,7 @@
     },
     "bastidores": {
       "titulo": "Como a TV funciona",
-      "altura": 1080,
+      "altura": 1190,
       "nos": [
         {
           "id": "voce",
@@ -1598,6 +1618,19 @@
           "p": "Modal flutuante separado do telão, com ícone próprio no topo. A lista fica em `dados/radios.json` (nome, selo, capa, link do YouTube). Só toca no toque (▶). Recolher não para a música; o ■ para. Usa o player oficial do YouTube. Primeira rádio: 80s Walkman Music, selo Indicação Brute_Man.",
           "quem": "Quem mexe: Rodrigo escolhe as rádios; Claudinha injeta no radios.json",
           "novo": true
+        },
+        {
+          "id": "tvleve",
+          "x": 342,
+          "y": 1090,
+          "w": 128,
+          "t": "TV leve",
+          "s": "tv-leve.html · Samsung",
+          "g": "pub",
+          "h": "TV leve (v1)",
+          "p": "Versão separada para a Samsung: já compilada (sem Babel nem Tailwind pela internet), sem efeitos pesados, telão G (palco todo) ou M (70%) e tela cheia. Só TV, pesquisa, apps, rádio, Diário e Bastidores. Usa os mesmos dados/tv.json e radios.json. Efeitos voltam com ?fx=1.",
+          "quem": "Arquivos: tv-leve.html, tv-leve.css, tv-leve.js",
+          "novo": true
         }
       ],
       "ligacoes": [
@@ -1760,6 +1793,10 @@
         [
           "audiotv",
           "radiotv"
+        ],
+        [
+          "radiotv",
+          "tvleve"
         ]
       ],
       "tecnologias": [
@@ -1859,7 +1896,7 @@
           "midia"
         ]
       ],
-      "versao": "TV v3.27 · 19/12/2026",
+      "versao": "TV leve v1 · 20/12/2026",
       "capitulos": [
         {
           "titulo": "A TV e os dados",
