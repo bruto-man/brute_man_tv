@@ -90,6 +90,46 @@
           "label": "TRINITY RAIZ II",
           "url": "https://youtu.be/JMdkYtu0E2Q?si=UWZHzBObLGHLiGU7",
           "data": "2026-11-21T21:32:41.100Z"
+        },
+        {
+          "label": "FAROESTE RAIZ 1",
+          "url": "https://youtu.be/kJPO_BXZhZg",
+          "data": "2026-12-20T20:54:25.000Z"
+        },
+        {
+          "label": "FAROESTE RAIZ 2",
+          "url": "https://youtu.be/3m1B4FUdejM",
+          "data": "2026-12-20T20:54:25.000Z"
+        },
+        {
+          "label": "FAROESTE RAIZ 3",
+          "url": "https://youtu.be/fTS4hz4S7SA",
+          "data": "2026-12-20T20:54:25.000Z"
+        },
+        {
+          "label": "FAROESTE RAIZ 4",
+          "url": "https://youtu.be/5Yvf_BqIuS0",
+          "data": "2026-12-20T20:54:25.000Z"
+        }
+      ],
+      "offers": [],
+      "category": "FILMES",
+      "adIds": [
+        "t800"
+      ]
+    },
+    {
+      "id": "CH_1797800000000",
+      "slug": "acao",
+      "title": "AÇÃO",
+      "badge": "YOUTUBE HD FILMES - BRUTE_MAN",
+      "auraScore": "99.9% AURA",
+      "caseStudy": "PORRADA E ADRENALINA",
+      "videos": [
+        {
+          "label": "AÇÃO 1",
+          "url": "https://youtu.be/0BygofoYbik",
+          "data": "2026-12-20T20:54:25.000Z"
         }
       ],
       "offers": [],
@@ -504,7 +544,7 @@
       "origem": "chat"
     }
   ],
-  "atualizado": "2026-12-20T18:00:00-03:00",
+  "atualizado": "2026-12-20T18:10:00-03:00",
   "claudinha": {
     "v": 1,
     "atualizado": "19/12/2026",
@@ -1108,6 +1148,10 @@
       {
         "data": "20/12/2026",
         "texto": "A TV do Rodrigo abriu na Samsung, mas devagar: o navegador da TV é bom, só não aguenta montar a página inteira na hora. Então fiz uma irmã mais leve, a TV leve, já pronta de fábrica: só canais, telão, pesquisa, apps, rádio, e do meu espaço só o Diário e o Bastidores. O telão agora ocupa o palco quase todo, com dois tamanhos (grande e médio de 70%) e um botão de tela cheia. A TV completa continua intacta, do lado."
+      },
+      {
+        "data": "20/12/2026",
+        "texto": "Chegaram cinco filmes grátis do Rodrigo: quatro de faroeste foram para o Bang Bang Raiz, e o quinto abriu o canal Ação, ao lado dele. Link direto do YouTube, curto e limpo, e a TV monta o player sozinha."
       }
     ],
     "pauta": {
