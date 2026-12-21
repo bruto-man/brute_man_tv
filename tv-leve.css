@@ -503,5 +503,10 @@ html.ac .hb-allch{display:none!important}
 .ac-opt{font:800 clamp(18px,1.5vw,26px) system-ui,sans-serif;color:#fff;background:#000;border:3px solid #666;border-radius:10px;padding:12px 18px;text-align:left;cursor:pointer}
 .ac-opt.on{background:#ffe600;color:#000;border-color:#fff}
 .ac-opt:hover{border-color:#ffe600}
+#hb-carr{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9999;background:#02060f;display:flex;align-items:center;justify-content:center;gap:4vw;overflow:hidden;font:700 clamp(14px,1.6vw,26px) monospace;color:#7dd3fc;letter-spacing:.3em}
+#hb-carr .li-f{height:78vh;width:auto;max-width:42vw;object-fit:cover;border-radius:6px;animation:lizoom 2.8s ease-out both!important}
+#hb-carr .li-t{position:absolute;bottom:5vh;left:0;right:0;text-align:center}
+#hb-carr .li-s{position:absolute;top:2vh;left:2vw;font-size:12px;opacity:.6;letter-spacing:.2em}
+@keyframes lizoom{from{transform:scale(1)}to{transform:scale(1.08)}}
 
 .hb-stage{--cw:90vw;--ch:88vh}
