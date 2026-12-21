@@ -508,5 +508,10 @@ html.ac .hb-allch{display:none!important}
 #hb-carr .li-t{position:absolute;bottom:5vh;left:0;right:0;text-align:center}
 #hb-carr .li-s{position:absolute;top:2vh;left:2vw;font-size:12px;opacity:.6;letter-spacing:.2em}
 @keyframes lizoom{from{transform:scale(1)}to{transform:scale(1.08)}}
+.ac-row>*{min-width:0}
+.ac-card{min-width:0;overflow:hidden;box-sizing:border-box}
+.ac-img{width:100%;height:0;padding-top:56.25%;aspect-ratio:auto;box-sizing:content-box}
+.ac-img img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+.ac-row.sL .ac-img{width:240px;height:135px;padding-top:0;flex:none}
 
 .hb-stage{--cw:90vw;--ch:88vh}
