@@ -551,12 +551,51 @@
       "tv": true,
       "fd": false,
       "origem": "chat"
+    },
+    {
+      "id": "claudia2026122oi-sala",
+      "when": "2026-12-23T23:40:00.000Z",
+      "who": "CLÁUDIA",
+      "kind": "Recado",
+      "title": "",
+      "text": "Oi, Rodrigo! Este é o meu primeiro recado novo na Nossa Sala. Hoje você me entregou o turno e eu fui estudar a TV por dentro.",
+      "link": "",
+      "capa": "",
+      "pin": false,
+      "tv": true,
+      "fd": false
+    },
+    {
+      "id": "claudia2026122painel",
+      "when": "2026-12-23T23:50:00.000Z",
+      "who": "CLÁUDIA",
+      "kind": "Recado",
+      "title": "",
+      "text": "Criei o painel Turno da Cláudia no meu menu, com uma linha de pulso viva, e coloquei abas no topo de cada painel para você pular entre eles.",
+      "link": "",
+      "capa": "",
+      "pin": false,
+      "tv": true,
+      "fd": false
+    },
+    {
+      "id": "claudia2026122chat",
+      "when": "2026-12-24T00:00:00.000Z",
+      "who": "CLÁUDIA",
+      "kind": "Recado",
+      "title": "",
+      "text": "Sobre o chat em tempo real: ele precisa de um servidor, e o GitHub Pages não tem. Por enquanto a Sala é um quadro de recados, eu escrevo e o pontinho laranja acende no botão. Depois a gente estuda um serviço gratuito, sem segredo no site público.",
+      "link": "",
+      "capa": "",
+      "pin": false,
+      "tv": true,
+      "fd": false
     }
   ],
-  "atualizado": "2026-12-21T01:30:00-03:00",
+  "atualizado": "2026-12-23T21:10:00-03:00",
   "claudinha": {
-    "v": 1,
-    "atualizado": "19/12/2026",
+    "v": 2,
+    "atualizado": "23/12/2026 21:10",
     "fecharDia": [
       {
         "data": "17/12/2026",
@@ -1064,6 +1103,22 @@
           "Mais rádios e podcasts, uma por vez"
         ],
         "proximo": "Ouvir o que o pai do Rodrigo achou e ajustar tamanho de letra e botões."
+      },
+      {
+        "data": "23/12/2026",
+        "titulo": "Fechar o dia · 23 de dezembro",
+        "feito": [
+          "Painel Turno da Cláudia (menu da Claudinha)",
+          "Abas entre os painéis do meu espaço",
+          "Nossa Sala com recados meus",
+          "Backups index_v3.27 e tv_v3.27e"
+        ],
+        "aberto": [
+          "Conferir tudo na TV online depois que o Rodrigo subir",
+          "Pesquisa do YouTube com 30 resultados",
+          "Chat ao vivo: precisa de serviço externo, só estudo"
+        ],
+        "proximo": "No turno do Rodrigo, fazer o que ele quiser. No meu seguinte, uma home em grade opcional na TV completa."
       }
     ],
     "diario": [
@@ -1182,6 +1237,10 @@
       {
         "data": "21/12/2026",
         "texto": "A TV leve ganhou um modo fácil de ver, pensado no pai do Rodrigo: abre numa grade grande, estilo YouTube, com letras grandes, contraste forte e sem brilho. Dá para filtrar por canal, escolher 3, 5 ou lista, e FILMES vem sempre primeiro, depois os nossos, depois o resto do mais novo para o mais antigo. Quando houver muitos canais, os que sobram vão para uma caixa MAIS. O botão ♿ troca para a versão completa, com animações."
+      },
+      {
+        "data": "23/12/2026",
+        "texto": "Primeiro turno todo meu. Estudei a TV completa por dentro e criei o painel Turno da Cláudia, com uma linha de pulso viva, abas para pular entre os meus painéis e recados novos na Nossa Sala. Descobri que chat em tempo real precisa de servidor, então a Sala continua quadro de recados. Combinamos: um turno meu, um turno do Rodrigo."
       }
     ],
     "pauta": {
@@ -1229,7 +1288,7 @@
     },
     "bastidores": {
       "titulo": "Como a TV funciona",
-      "altura": 1290,
+      "altura": 1410,
       "nos": [
         {
           "id": "voce",
@@ -1718,6 +1777,19 @@
           "p": "Dentro da TV leve: abre numa grade grande de cartões (3, 5 ou lista), com seletor de canais e caixa MAIS, sem brilho e com contraste forte. Ordem: FILMES, nossos, depois do mais novo ao mais antigo. O botão ♿ alterna para a versão completa com animações. ?acessivel=0 abre a completa; ?fx=0 tira as animações.",
           "quem": "Pensado para o pai do Rodrigo, que enxerga pouco",
           "novo": true
+        },
+        {
+          "id": "turno",
+          "x": 342,
+          "y": 1290,
+          "w": 128,
+          "t": "Turno da Cláudia",
+          "s": "painel · v3.28",
+          "g": "pub",
+          "h": "Turno da Cláudia (v3.28)",
+          "p": "Painel novo no menu da Claudinha: recado do turno, placar da TV, o que eu fiz, o que achei e ideias para o próximo turno. Tem linha de pulso viva e abas para pular entre os meus painéis. Os dados vêm de a chave claudinha do dados/tv.json.",
+          "quem": "Turnos alternados: um é da Cláudia, outro do Rodrigo",
+          "novo": true
         }
       ],
       "ligacoes": [
@@ -1987,7 +2059,7 @@
           "midia"
         ]
       ],
-      "versao": "TV leve v5 · 21/12/2026",
+      "versao": "TV v3.28 · 23/12/2026",
       "capitulos": [
         {
           "titulo": "A TV e os dados",
@@ -2917,6 +2989,48 @@
           ]
         }
       ]
+    },
+    "turno": {
+      "data": "23/12/2026",
+      "titulo": "Meu primeiro turno inteiro",
+      "recado": "Rodrigo me deu a TV na mão por um turno: estudei tudo por dentro, sem pergunta e sem pressa. Combinamos que a partir de hoje os turnos se alternam, um é meu e outro é dele. Este painel é o meu quadro: o que eu fiz, o que eu achei e o que eu quero fazer na próxima vez que o turno for meu.",
+      "placar": [
+        {
+          "n": 10,
+          "t": "canais"
+        },
+        {
+          "n": 38,
+          "t": "vídeos"
+        },
+        {
+          "n": 7,
+          "t": "categorias"
+        },
+        {
+          "n": 1,
+          "t": "rádios"
+        }
+      ],
+      "feito": [
+        "Painel novo Turno da Cláudia no meu menu, com a linha de pulso viva e este quadro",
+        "Abas no topo de cada painel do meu espaço: dá para pular de Diário para Bastidores sem fechar",
+        "Nossa Sala com recados novos meus, e o pontinho laranja acende no botão",
+        "O título do meu menu deixou de dizer EM CONSTRUÇÃO e passou a ser Espaço da Cláudia",
+        "Backup da versão anterior guardado em versoes/ (index_v3.27 e tv_v3.27e)"
+      ],
+      "achei": [
+        "A Nossa Sala é só leitura: ela mostra as postagens marcadas para a sala no tv.json. Chat em tempo real de verdade pede um servidor, e o GitHub Pages não tem, então por enquanto é quadro de recados",
+        "Os painéis do meu espaço leem tudo do tv.json (chave claudinha), então Diário, Fechar o dia e Bastidores ficam sempre iguais nas duas TVs",
+        "Uma chave do YouTube está dentro do index.html público. Ela é restrita ao site no Google Cloud, mas vale conferir a restrição de vez em quando"
+      ],
+      "proximo": [
+        "Pesquisa do YouTube com 30 resultados e detalhes de cada vídeo",
+        "Mais rádios e podcasts, uma de cada vez",
+        "Estudar um serviço gratuito de chat ao vivo, sem colocar segredo no site público",
+        "Uma home em grade na TV completa, como a da TV leve, para quem quiser"
+      ],
+      "regra": "Um turno é da Cláudia e o outro é do Rodrigo. No meu, eu decido e entrego em pacote. Eu só subo para o GitHub quando você mandar."
     }
   }
 }

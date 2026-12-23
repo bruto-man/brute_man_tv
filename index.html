@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-<script>window.HB_VERSAO="TV v3.27 · 19/12/2026";try{console.info("[HB] "+window.HB_VERSAO);if(/[?&]versao/.test(location.search)){document.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.textContent=window.HB_VERSAO;d.style.cssText="position:fixed;left:6px;bottom:4px;z-index:99999;font:700 9px monospace;color:#67e8f9;opacity:.75;pointer-events:none";document.body.appendChild(d)})}}catch(e){}</script>
+<script>window.HB_VERSAO="TV v3.28 · 23/12/2026";try{console.info("[HB] "+window.HB_VERSAO);if(/[?&]versao/.test(location.search)){document.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.textContent=window.HB_VERSAO;d.style.cssText="position:fixed;left:6px;bottom:4px;z-index:99999;font:700 9px monospace;color:#67e8f9;opacity:.75;pointer-events:none";document.body.appendChild(d)})}}catch(e){}</script>
 <script src="dados-shim.js?v=3.27"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>BRUTE_MAN // SMARTBOX TV</title>
@@ -2073,6 +2073,7 @@
       if (k === "pauta") return !!(d.pauta && Array.isArray(d.pauta.itens) && d.pauta.itens.length);
       if (k === "radar") return !!(d.radar && Array.isArray(d.radar.itens) && d.radar.itens.length);
       if (k === "bastidores") return !!(d.bastidores && Array.isArray(d.bastidores.nos) && d.bastidores.nos.length);
+      if (k === "turno") return !!(d.turno && (d.turno.recado || (Array.isArray(d.turno.feito) && d.turno.feito.length)));
       return false;
     }
     // ===== Lab 29: Bastidores (fluxograma interativo da TV, desenhado só com dados do claudinha.json) =====
@@ -2216,7 +2217,7 @@
     const CLA_FX_KEY = "BRUTE_CLA_FX";
     function claFx() { try { return localStorage.getItem(CLA_FX_KEY) === "on" ? "on" : "auto"; } catch (e) { return "auto"; } }
     const CLA_IMG = "./midia/";
-    const CLA_CSS = `.cfx-rim{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}.cfx-rim rect{fill:none;stroke:#FB923C;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:9 91;filter:drop-shadow(0 0 3px #FB923C);animation:cfxrun 5s ease-in-out infinite alternate}.cfx-rim rect.b{stroke:#22D3EE;filter:drop-shadow(0 0 3px #22D3EE);stroke-dasharray:5 95;animation-duration:6.5s;animation-direction:alternate-reverse}@keyframes cfxrun{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}.cfx-stage{position:relative;overflow:hidden;aspect-ratio:16/9;border-radius:12px;border:1px solid rgba(167,139,250,.3);margin-bottom:14px;background:#050a14}.cfx-stage img{width:100%;height:100%;object-fit:cover;display:block}.cfx-fx{position:absolute;inset:0;pointer-events:none}.cfx-scan::after{content:"";position:absolute;left:0;right:0;height:22%;top:-25%;background:linear-gradient(180deg,transparent,rgba(255,120,60,.12),transparent);animation:cfxsweep 6s linear infinite}@keyframes cfxsweep{to{top:105%}}.cfx-lines{background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);mix-blend-mode:multiply;opacity:.55}.cfx-mon{position:absolute;border-radius:6px;mix-blend-mode:screen;filter:blur(6px);animation:cfxfl 3.4s ease-in-out infinite;pointer-events:none}@keyframes cfxfl{0%,100%{opacity:.08}35%{opacity:.5}42%{opacity:.18}60%{opacity:.42}}.cfx-rd{position:absolute;left:50%;top:45.5%;width:58%;aspect-ratio:1;transform:translate(-50%,-50%) scaleY(.74);border-radius:50%;overflow:hidden;pointer-events:none}.cfx-rd::before{content:"";position:absolute;inset:0;background:conic-gradient(from 0deg,rgba(255,60,40,0) 0 300deg,rgba(255,60,40,.45) 358deg,rgba(255,170,90,.9) 360deg);animation:cfxspin 4s linear infinite;mix-blend-mode:screen}@keyframes cfxspin{to{transform:rotate(360deg)}}.cfx-ping{position:absolute;width:3.6%;aspect-ratio:1;border-radius:50%;border:1.5px solid #FB923C;opacity:0;transform:translate(-50%,-50%) scale(.3);animation:cfxping 2.8s ease-out infinite;pointer-events:none}@keyframes cfxping{0%{transform:translate(-50%,-50%) scale(.3);opacity:.9}100%{transform:translate(-50%,-50%) scale(2.2);opacity:0}}.cfx-sp{position:absolute;bottom:50%;width:3px;height:3px;border-radius:50%;background:#ffb070;box-shadow:0 0 6px #ff8a2b;opacity:0;animation:cfxrise 5s ease-in infinite;pointer-events:none}@keyframes cfxrise{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:.95}100%{transform:translateY(-90px) translateX(var(--dx,10px)) scale(1);opacity:0}}.cfx-glow{position:absolute;left:18%;right:18%;bottom:20%;height:30%;background:radial-gradient(ellipse at center,rgba(255,150,80,.5),transparent 70%);mix-blend-mode:screen;animation:cfxbreath 4s ease-in-out infinite;pointer-events:none}@keyframes cfxbreath{0%,100%{opacity:.25}50%{opacity:.7}}.cfx-ic{position:relative;display:grid;place-items:center;height:170px;margin-bottom:14px;border-radius:12px;border:1px solid rgba(167,139,250,.3);background:#0a0f20;overflow:hidden}.cfx-ic .box{position:relative;width:96px;height:96px}.cfx-ic img{width:100%;height:100%;border-radius:18px;display:block;animation:cfxbr2 3s ease-in-out infinite}@keyframes cfxbr2{0%,100%{filter:drop-shadow(0 0 4px rgba(255,90,60,.3))}50%{filter:drop-shadow(0 0 14px rgba(255,120,60,.8))}}.cfx-ic .pr{position:absolute;inset:0;border-radius:18px;border:2px solid #FB923C;opacity:0;animation:cfxpr 2.6s ease-out infinite}.cfx-ic .pr.two{animation-delay:1.3s}@keyframes cfxpr{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.28);opacity:0}}.cfx-ring{position:absolute;left:50%;top:50%;width:46%;aspect-ratio:1/1.05;border-radius:50%;border:2px solid rgba(255,60,50,0);animation:cfxringp 4.5s ease-out infinite;pointer-events:none}@keyframes cfxringp{0%{transform:translate(-50%,-50%) scale(.6);border-color:rgba(255,70,50,.38);box-shadow:0 0 10px rgba(255,60,40,.22)}100%{transform:translate(-50%,-50%) scale(1.25);border-color:rgba(255,70,50,0);box-shadow:none}}.cfx-bf{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:9px 12px;border-radius:12px;border:1px solid rgba(251,146,60,.55);background:linear-gradient(90deg,rgba(251,146,60,.16),rgba(167,139,250,.08));position:relative;overflow:hidden}.cfx-bf::after{content:"";position:absolute;top:0;bottom:0;width:30%;left:-40%;background:linear-gradient(90deg,transparent,rgba(255,200,140,.22),transparent);animation:cfxbfs 4.5s ease-in-out infinite}@keyframes cfxbfs{to{left:120%}}.cfx-bf i{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:#FB923C;box-shadow:0 0 8px #FB923C;animation:cfxbfp 1.6s ease-in-out infinite}@keyframes cfxbfp{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}@media (prefers-reduced-motion:reduce){.cfx-bf::after,.cfx-bf i{animation:none!important}}@media (prefers-reduced-motion:reduce){[data-fx="auto"] .cfx-rim rect,[data-fx="auto"] .cfx-scan::after,[data-fx="auto"] .cfx-mon,[data-fx="auto"] .cfx-rd::before,[data-fx="auto"] .cfx-ping,[data-fx="auto"] .cfx-sp,[data-fx="auto"] .cfx-glow,[data-fx="auto"] .cfx-ic img,[data-fx="auto"] .cfx-ic .pr,[data-fx="auto"] .cfx-ring{animation:none!important}}`;
+    const CLA_CSS = `.cfx-rim{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}.cfx-rim rect{fill:none;stroke:#FB923C;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:9 91;filter:drop-shadow(0 0 3px #FB923C);animation:cfxrun 5s ease-in-out infinite alternate}.cfx-rim rect.b{stroke:#22D3EE;filter:drop-shadow(0 0 3px #22D3EE);stroke-dasharray:5 95;animation-duration:6.5s;animation-direction:alternate-reverse}@keyframes cfxrun{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}.cfx-stage{position:relative;overflow:hidden;aspect-ratio:16/9;border-radius:12px;border:1px solid rgba(167,139,250,.3);margin-bottom:14px;background:#050a14}.cfx-stage img{width:100%;height:100%;object-fit:cover;display:block}.cfx-fx{position:absolute;inset:0;pointer-events:none}.cfx-scan::after{content:"";position:absolute;left:0;right:0;height:22%;top:-25%;background:linear-gradient(180deg,transparent,rgba(255,120,60,.12),transparent);animation:cfxsweep 6s linear infinite}@keyframes cfxsweep{to{top:105%}}.cfx-lines{background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);mix-blend-mode:multiply;opacity:.55}.cfx-mon{position:absolute;border-radius:6px;mix-blend-mode:screen;filter:blur(6px);animation:cfxfl 3.4s ease-in-out infinite;pointer-events:none}@keyframes cfxfl{0%,100%{opacity:.08}35%{opacity:.5}42%{opacity:.18}60%{opacity:.42}}.cfx-rd{position:absolute;left:50%;top:45.5%;width:58%;aspect-ratio:1;transform:translate(-50%,-50%) scaleY(.74);border-radius:50%;overflow:hidden;pointer-events:none}.cfx-rd::before{content:"";position:absolute;inset:0;background:conic-gradient(from 0deg,rgba(255,60,40,0) 0 300deg,rgba(255,60,40,.45) 358deg,rgba(255,170,90,.9) 360deg);animation:cfxspin 4s linear infinite;mix-blend-mode:screen}@keyframes cfxspin{to{transform:rotate(360deg)}}.cfx-ping{position:absolute;width:3.6%;aspect-ratio:1;border-radius:50%;border:1.5px solid #FB923C;opacity:0;transform:translate(-50%,-50%) scale(.3);animation:cfxping 2.8s ease-out infinite;pointer-events:none}@keyframes cfxping{0%{transform:translate(-50%,-50%) scale(.3);opacity:.9}100%{transform:translate(-50%,-50%) scale(2.2);opacity:0}}.cfx-sp{position:absolute;bottom:50%;width:3px;height:3px;border-radius:50%;background:#ffb070;box-shadow:0 0 6px #ff8a2b;opacity:0;animation:cfxrise 5s ease-in infinite;pointer-events:none}@keyframes cfxrise{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:.95}100%{transform:translateY(-90px) translateX(var(--dx,10px)) scale(1);opacity:0}}.cfx-glow{position:absolute;left:18%;right:18%;bottom:20%;height:30%;background:radial-gradient(ellipse at center,rgba(255,150,80,.5),transparent 70%);mix-blend-mode:screen;animation:cfxbreath 4s ease-in-out infinite;pointer-events:none}@keyframes cfxbreath{0%,100%{opacity:.25}50%{opacity:.7}}.cfx-ic{position:relative;display:grid;place-items:center;height:170px;margin-bottom:14px;border-radius:12px;border:1px solid rgba(167,139,250,.3);background:#0a0f20;overflow:hidden}.cfx-ic .box{position:relative;width:96px;height:96px}.cfx-ic img{width:100%;height:100%;border-radius:18px;display:block;animation:cfxbr2 3s ease-in-out infinite}@keyframes cfxbr2{0%,100%{filter:drop-shadow(0 0 4px rgba(255,90,60,.3))}50%{filter:drop-shadow(0 0 14px rgba(255,120,60,.8))}}.cfx-ic .pr{position:absolute;inset:0;border-radius:18px;border:2px solid #FB923C;opacity:0;animation:cfxpr 2.6s ease-out infinite}.cfx-ic .pr.two{animation-delay:1.3s}@keyframes cfxpr{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.28);opacity:0}}.cfx-ring{position:absolute;left:50%;top:50%;width:46%;aspect-ratio:1/1.05;border-radius:50%;border:2px solid rgba(255,60,50,0);animation:cfxringp 4.5s ease-out infinite;pointer-events:none}@keyframes cfxringp{0%{transform:translate(-50%,-50%) scale(.6);border-color:rgba(255,70,50,.38);box-shadow:0 0 10px rgba(255,60,40,.22)}100%{transform:translate(-50%,-50%) scale(1.25);border-color:rgba(255,70,50,0);box-shadow:none}}.cfx-bf{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:9px 12px;border-radius:12px;border:1px solid rgba(251,146,60,.55);background:linear-gradient(90deg,rgba(251,146,60,.16),rgba(167,139,250,.08));position:relative;overflow:hidden}.cfx-bf::after{content:"";position:absolute;top:0;bottom:0;width:30%;left:-40%;background:linear-gradient(90deg,transparent,rgba(255,200,140,.22),transparent);animation:cfxbfs 4.5s ease-in-out infinite}@keyframes cfxbfs{to{left:120%}}.cfx-bf i{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:#FB923C;box-shadow:0 0 8px #FB923C;animation:cfxbfp 1.6s ease-in-out infinite}@keyframes cfxbfp{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}@media (prefers-reduced-motion:reduce){.cfx-bf::after,.cfx-bf i{animation:none!important}}.cfx-turno{position:relative;overflow:hidden;border-radius:12px;border:1px solid rgba(251,146,60,.45);margin-bottom:14px;padding:14px 14px 10px;background:radial-gradient(ellipse at 20% 0%,rgba(251,146,60,.18),transparent 60%),radial-gradient(ellipse at 90% 100%,rgba(34,211,238,.14),transparent 55%),#070d1c}.cfx-turno .tr{display:flex;align-items:center;gap:8px;font:800 10px/1 ui-monospace,monospace;letter-spacing:.16em;color:#FDBA74}.cfx-turno .tr i{width:9px;height:9px;border-radius:50%;background:#EF4444;box-shadow:0 0 8px #EF4444;animation:cfxbfp 1.4s ease-in-out infinite}.cfx-turno svg{display:block;width:100%;height:54px;margin-top:8px}.cfx-turno svg .base{fill:none;stroke:rgba(34,211,238,.18);stroke-width:1}.cfx-turno svg .ecg{fill:none;stroke:#22D3EE;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60 340;filter:drop-shadow(0 0 4px #22D3EE);animation:cfxecg 3.2s linear infinite}.cfx-turno svg .ecg.o{stroke:#FB923C;filter:drop-shadow(0 0 4px #FB923C);animation-delay:-1.6s}@keyframes cfxecg{from{stroke-dashoffset:400}to{stroke-dashoffset:0}}.cfx-turno .nm{font:800 20px/1.1 ui-sans-serif,system-ui,sans-serif;color:#fff;margin-top:8px;letter-spacing:.02em}.cfx-turno .nm b{color:#FB923C}.cfx-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.cfx-tabs button{border:1px solid rgba(167,139,250,.4);background:rgba(167,139,250,.08);color:#C4B5FD;border-radius:999px;padding:5px 10px;font:800 9px/1 ui-monospace,monospace;letter-spacing:.1em;cursor:pointer}.cfx-tabs button.on{border-color:#FB923C;background:rgba(251,146,60,.16);color:#FDBA74}.cfx-plac{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:2px 0 12px}.cfx-plac div{border:1px solid rgba(34,211,238,.3);border-radius:10px;padding:8px 10px;background:rgba(34,211,238,.05)}.cfx-plac b{display:block;font:800 22px/1 ui-sans-serif,system-ui,sans-serif;color:#67E8F9}.cfx-plac span{font:700 9px/1.2 ui-monospace,monospace;letter-spacing:.1em;color:#94A3B8}@media (prefers-reduced-motion:reduce){.cfx-turno svg .ecg,.cfx-turno .tr i{animation:none!important}}@media (prefers-reduced-motion:reduce){[data-fx="auto"] .cfx-rim rect,[data-fx="auto"] .cfx-scan::after,[data-fx="auto"] .cfx-mon,[data-fx="auto"] .cfx-rd::before,[data-fx="auto"] .cfx-ping,[data-fx="auto"] .cfx-sp,[data-fx="auto"] .cfx-glow,[data-fx="auto"] .cfx-ic img,[data-fx="auto"] .cfx-ic .pr,[data-fx="auto"] .cfx-ring{animation:none!important}}`;
     function ClaHero({ kind }) {
       const [ok, setOk] = useState(true);
       const files = { diario: "diario-livro.webp", fecha: "icone-publicar.png", pauta: "pauta-sala-comando.webp", radar: "radar.webp" };
@@ -2240,6 +2241,31 @@
       return <div className="cfx-stage" aria-hidden="true">{img}{fx}</div>;
     }
 
+    function ClaTurno({ T }) {
+      const ecg = "M0 30 H70 L78 30 L84 8 L92 52 L99 30 H170 L178 30 L184 14 L191 46 L197 30 H300 L308 30 L314 6 L322 54 L329 30 H400";
+      const lis = (arr, mark, color) => (Array.isArray(arr) ? arr : []).map((t, i) => (
+        <div key={i} style={{ display: "flex", gap: 8, fontSize: 13, lineHeight: 1.45, color: "#E2E8F0", marginBottom: 6 }}>
+          <span style={{ color: color, flex: "0 0 auto", fontWeight: 800 }}>{mark}</span><span style={{ minWidth: 0, wordBreak: "break-word" }}>{t}</span>
+        </div>));
+      const sec = (label, color) => <div className="font-mono" style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.12em", color: color, margin: "14px 0 6px" }}>{label}</div>;
+      return (
+        <>
+          <div className="cfx-turno" aria-hidden="false">
+            <div className="tr"><i></i>TURNO DA CLÁUDIA · NO AR{T.data ? " · " + T.data : ""}</div>
+            <svg viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path className="base" d={ecg} /><path className="ecg" d={ecg} pathLength="400" /><path className="ecg o" d={ecg} pathLength="400" /></svg>
+            <div className="nm">{T.titulo ? T.titulo : <>TV na mão da <b>Cláudia</b></>}</div>
+          </div>
+          {T.recado ? <div style={{ border: "1px solid rgba(251,146,60,0.45)", background: "rgba(251,146,60,0.08)", borderRadius: 14, padding: "12px 14px", marginBottom: 12, fontSize: 14, lineHeight: 1.55, color: "#F1F5F9", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{T.recado}</div> : null}
+          {Array.isArray(T.placar) && T.placar.length ? <div className="cfx-plac">{T.placar.map((p, i) => <div key={i}><b>{p.n}</b><span>{String(p.t || "").toUpperCase()}</span></div>)}</div> : null}
+          {T.feito && T.feito.length ? <>{sec("O QUE EU FIZ NO MEU TURNO", "#34D399")}{lis(T.feito, "✓", "#34D399")}</> : null}
+          {T.achei && T.achei.length ? <>{sec("O QUE EU ACHEI NO ESTUDO", "#67E8F9")}{lis(T.achei, "◆", "#67E8F9")}</> : null}
+          {T.proximo && T.proximo.length ? <>{sec("IDEIAS PARA O PRÓXIMO TURNO", "#FB923C")}{lis(T.proximo, "○", "#FB923C")}</> : null}
+          {T.regra ? <div style={{ marginTop: 14, padding: "10px 12px", borderRadius: 10, border: "1px solid rgba(167,139,250,0.5)", background: "rgba(167,139,250,0.12)" }}>
+            <div className="font-mono" style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.12em", color: "#C4B5FD", marginBottom: 4 }}>REGRA DOS TURNOS</div>
+            <div style={{ fontSize: 13, lineHeight: 1.45, color: "#fff" }}>{T.regra}</div></div> : null}
+        </>
+      );
+    }
     function ClaBF() {
       const d0 = new Date(); d0.setHours(0, 0, 0, 0);
       const days = Math.round((new Date(2026, 10, 27) - d0) / 86400000);
@@ -2255,13 +2281,13 @@
         </div>
       );
     }
-    function ClaudiaPanel({ which, data, onClose }) {
+    function ClaudiaPanel({ which, data, onClose, onGo }) {
       useEffect(() => {
         const k = (e) => { if (e.key === "Escape") onClose(); };
         window.addEventListener("keydown", k);
         return () => window.removeEventListener("keydown", k);
       }, []);
-      const TITLES = { pauta: "PAUTA DO DIA", radar: "RADAR DE TENDÊNCIAS", diario: "DIÁRIO", fecha: "FECHAR O DIA", bastidores: "BASTIDORES" };
+      const TITLES = { pauta: "PAUTA DO DIA", radar: "RADAR DE TENDÊNCIAS", diario: "DIÁRIO", fecha: "FECHAR O DIA", bastidores: "BASTIDORES", turno: "TURNO DA CLÁUDIA" };
       const sec = (label, color) => <div className="font-mono" style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.12em", color, margin: "14px 0 6px" }}>{label}</div>;
       const li = (t, i, mark, color) => (
         <div key={i} style={{ display: "flex", gap: 8, fontSize: 13, lineHeight: 1.45, color: "#E2E8F0", marginBottom: 6 }}>
@@ -2271,7 +2297,9 @@
       const card = (key, children) => <div key={key} style={{ border: "1px solid rgba(167,139,250,0.3)", background: "rgba(167,139,250,0.06)", borderRadius: 14, padding: "12px 14px", marginBottom: 12 }}>{children}</div>;
       const chip = (t) => <span className="font-mono" style={{ fontSize: 10, color: "#C4B5FD", letterSpacing: "0.08em" }}>{t}</span>;
       let body = null;
-      if (which === "bastidores") {
+      if (which === "turno") {
+        body = <ClaTurno T={data.turno || {}} />;
+      } else if (which === "bastidores") {
         body = <Bastidores data={data} />;
       } else if (which === "fecha") {
         body = (data.fecharDia || []).map((e, i) => card(i, (
@@ -2321,7 +2349,7 @@
               </div>
               <button type="button" onClick={onClose} aria-label="Fechar" style={{ width: 34, height: 34, borderRadius: 10, border: "1px solid rgba(249,115,22,0.6)", background: "rgba(249,115,22,0.12)", color: "#FB923C", fontWeight: 800, cursor: "pointer" }}>✕</button>
             </div>
-            <div className="hud-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "14px 14px 6px" }}><ClaHero kind={which} />{which === "pauta" || which === "fecha" || which === "radar" ? <ClaBF /> : null}{body}</div>
+            <div className="hud-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "14px 14px 6px" }}>{onGo ? <div className="cfx-tabs" role="tablist" aria-label="Espaço da Claudinha">{[["turno", "TURNO"], ["diario", "DIÁRIO"], ["fecha", "FECHAR O DIA"], ["pauta", "PAUTA"], ["radar", "RADAR"], ["bastidores", "BASTIDORES"]].filter((t) => claHas(data, t[0])).map((t) => <button key={t[0]} type="button" role="tab" aria-selected={t[0] === which} className={t[0] === which ? "on" : ""} onClick={() => onGo(t[0])}>{t[1]}</button>)}</div> : null}<ClaHero kind={which} />{which === "pauta" || which === "fecha" || which === "radar" ? <ClaBF /> : null}{body}</div>
             <div className="font-mono" style={{ flex: "0 0 auto", padding: "8px 14px", borderTop: "1px solid rgba(167,139,250,0.2)", fontSize: 9, color: "#64748B", letterSpacing: "0.08em" }}>{data.atualizado ? "ATUALIZADO EM " + data.atualizado : "CLAUDINHA · HOMEM BRUTO TV"}</div>
           </div>
         </div>
@@ -3018,7 +3046,7 @@
       const [flagOpen, setFlagOpen] = useState(false);
       const [claOpen, setClaOpen] = useState(null);
       useEffect(() => {
-        const ok = ["pauta", "radar", "diario", "fecha", "bastidores"];
+        const ok = ["pauta", "radar", "diario", "fecha", "bastidores", "turno"];
         const h = (e) => { const k = e && e.detail; if (ok.indexOf(k) >= 0) setClaOpen(k); };
         window.addEventListener("hb-cla-open", h);
         try { const k0 = new URLSearchParams(window.location.search).get("claudinha"); if (ok.indexOf(k0) >= 0) setClaOpen(k0); } catch (e) {}
@@ -3476,8 +3504,8 @@
             <>
               <div onClick={() => setFlagOpen(false)} style={{ position: "fixed", inset: 0, zIndex: 40 }}></div>
               <div role="menu" style={{ position: "absolute", top: 66, left: 12, width: 284, maxWidth: "calc(100% - 24px)", padding: 10, borderRadius: 16, border: "1px solid rgba(167,139,250,0.5)", background: "#0B1626", boxShadow: "0 14px 34px rgba(0,0,0,0.55)", display: "flex", flexDirection: "column", gap: 4, zIndex: 50 }}>
-                <div className="font-mono" style={{ padding: "4px 6px 8px", fontSize: 10, letterSpacing: "0.12em", color: "#A78BFA" }}>CLAUDINHA · EM CONSTRUÇÃO</div>
-                {[["pauta", "Pauta do dia"], ["radar", "Radar de tendências"], ["diario", "Diário"], ["fecha", "Fechar o dia"], ["bastidores", "Bastidores"]].map(([k, label]) => {
+                <div className="font-mono" style={{ padding: "4px 6px 8px", fontSize: 10, letterSpacing: "0.12em", color: "#A78BFA" }}>CLAUDINHA · ESPAÇO DA CLÁUDIA</div>
+                {[["turno", "Turno da Cláudia"], ["pauta", "Pauta do dia"], ["radar", "Radar de tendências"], ["diario", "Diário"], ["fecha", "Fechar o dia"], ["bastidores", "Bastidores"]].map(([k, label]) => {
                   const on = claHas(claudinha, k);
                   return (
                     <button key={k} type="button" role="menuitem" disabled={!on} onClick={on ? () => { setFlagOpen(false); setClaOpen(k); } : undefined}
@@ -3490,7 +3518,7 @@
               </div>
             </>
           )}
-          {claOpen && claudinha ? <ClaudiaPanel which={claOpen} data={claudinha} onClose={() => setClaOpen(null)} /> : null}
+          {claOpen && claudinha ? <ClaudiaPanel which={claOpen} data={claudinha} onClose={() => setClaOpen(null)} onGo={setClaOpen} /> : null}
         </>
       );
       const tabsBar = null;
@@ -4458,7 +4486,7 @@
       const [claudinha, setClaudinha] = useState(null);
       const [claOpen, setClaOpen] = useState(null);
       useEffect(() => {
-        const ok = ["pauta", "radar", "diario", "fecha", "bastidores"];
+        const ok = ["pauta", "radar", "diario", "fecha", "bastidores", "turno"];
         const h = (e) => { const k = e && e.detail; if (ok.indexOf(k) >= 0) setClaOpen(k); };
         window.addEventListener("hb-cla-open", h);
         try { const k0 = new URLSearchParams(window.location.search).get("claudinha"); if (ok.indexOf(k0) >= 0) setClaOpen(k0); } catch (e) {}
@@ -5271,8 +5299,9 @@
               <>
                 <div onClick={() => setIsFlagOpen(false)} style={{ position: "fixed", inset: 0, zIndex: 40 }}></div>
                 <div role="menu" style={{ position: "fixed", top: 52, right: 16, zIndex: 60, width: 284, maxWidth: "calc(100% - 24px)", padding: 10, borderRadius: 16, border: "1px solid rgba(167,139,250,0.5)", background: "#0B1626", boxShadow: "0 14px 34px rgba(0,0,0,0.55)", display: "flex", flexDirection: "column", gap: 4, zIndex: 50 }}>
-                  <div className="font-mono" style={{ padding: "4px 6px 8px", fontSize: 10, letterSpacing: "0.12em", color: "#A78BFA" }}>CLAUDINHA · EM CONSTRUÇÃO</div>
+                  <div className="font-mono" style={{ padding: "4px 6px 8px", fontSize: 10, letterSpacing: "0.12em", color: "#A78BFA" }}>CLAUDINHA · ESPAÇO DA CLÁUDIA</div>
                   {[
+                    { k: "turno", label: "Turno da Cláudia", icon: <><path d="M3 12h4l3-8 4 16 3-8h4"></path></> },
                     { k: "pauta", label: "Pauta do dia", icon: <><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></> },
                     { k: "radar", label: "Radar de tendências", icon: <><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></> },
                     { k: "diario", label: "Diário", icon: <><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></> },
@@ -5329,8 +5358,9 @@
               <>
                 <div onClick={() => setIsFlagOpen(false)} style={{ position: "fixed", inset: 0, zIndex: 40 }}></div>
                 <div role="menu" style={{ position: "absolute", top: 66, right: 12, width: 284, maxWidth: "calc(100% - 24px)", padding: 10, borderRadius: 16, border: "1px solid rgba(167,139,250,0.5)", background: "#0B1626", boxShadow: "0 14px 34px rgba(0,0,0,0.55)", display: "flex", flexDirection: "column", gap: 4, zIndex: 50 }}>
-                  <div className="font-mono" style={{ padding: "4px 6px 8px", fontSize: 10, letterSpacing: "0.12em", color: "#A78BFA" }}>CLAUDINHA · EM CONSTRUÇÃO</div>
+                  <div className="font-mono" style={{ padding: "4px 6px 8px", fontSize: 10, letterSpacing: "0.12em", color: "#A78BFA" }}>CLAUDINHA · ESPAÇO DA CLÁUDIA</div>
                   {[
+                    { k: "turno", label: "Turno da Cláudia", icon: <><path d="M3 12h4l3-8 4 16 3-8h4"></path></> },
                     { k: "pauta", label: "Pauta do dia", icon: <><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></> },
                     { k: "radar", label: "Radar de tendências", icon: <><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></> },
                     { k: "diario", label: "Diário", icon: <><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></> },
@@ -5349,7 +5379,7 @@
             )}
           </div>
 
-          {claOpen && claudinha ? <ClaudiaPanel which={claOpen} data={claudinha} onClose={() => setClaOpen(null)} /> : null}
+          {claOpen && claudinha ? <ClaudiaPanel which={claOpen} data={claudinha} onClose={() => setClaOpen(null)} onGo={setClaOpen} /> : null}
 
           {/* PALCO 3D */}
           <main className="hb-main flex-1 flex items-stretch my-2 overflow-hidden relative">
