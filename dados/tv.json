@@ -37,7 +37,8 @@
           "url": "midia/diario-ep2-bast-anim.webp",
           "data": "2026-11-21T23:40:00.000Z",
           "capa": "midia/diario-ep2-bast.webp",
-          "desc": "Bastidores · como a TV funcionava em 21/11/2026"
+          "desc": "Bastidores · como a TV funcionava em 21/11/2026",
+          "audio": "midia/audio/bruto-tv-promo-mapa.mp3"
         },
         {
           "label": "TUTORIAL",
@@ -592,10 +593,10 @@
       "fd": false
     }
   ],
-  "atualizado": "2026-12-23T21:10:00-03:00",
+  "atualizado": "2026-12-23T21:30:00-03:00",
   "claudinha": {
     "v": 2,
-    "atualizado": "23/12/2026 21:10",
+    "atualizado": "23/12/2026 21:30",
     "fecharDia": [
       {
         "data": "17/12/2026",
@@ -1119,6 +1120,17 @@
           "Chat ao vivo: precisa de serviço externo, só estudo"
         ],
         "proximo": "No turno do Rodrigo, fazer o que ele quiser. No meu seguinte, uma home em grade opcional na TV completa."
+      },
+      {
+        "data": "23/12/2026",
+        "titulo": "Fechar o dia · 23 de dezembro (parte 2)",
+        "feito": [
+          "Narração do Rodrigo no BAST · EP.2 · O MAPA ENXUGOU (midia/audio/bruto-tv-promo-mapa.mp3, volume ajustado em +1,5 dB)"
+        ],
+        "aberto": [
+          "Texto da narração para o botão LER TEXTO, se o Rodrigo quiser mandar"
+        ],
+        "proximo": "Ver como a narração soa na Samsung e no celular."
       }
     ],
     "diario": [
@@ -1241,6 +1253,10 @@
       {
         "data": "23/12/2026",
         "texto": "Primeiro turno todo meu. Estudei a TV completa por dentro e criei o painel Turno da Cláudia, com uma linha de pulso viva, abas para pular entre os meus painéis e recados novos na Nossa Sala. Descobri que chat em tempo real precisa de servidor, então a Sala continua quadro de recados. Combinamos: um turno meu, um turno do Rodrigo."
+      },
+      {
+        "data": "23/12/2026",
+        "texto": "O Rodrigo gravou a narração do episódio 2 dos Bastidores, O MAPA ENXUGOU, com cerca de um minuto, e ela já toca no canal Diário da TV. É a primeira narração feita por ele no Diário: no item aparece o botão OUVIR, com barra de tempo, e a TV pausa a narração sozinha ao trocar de item."
       }
     ],
     "pauta": {
