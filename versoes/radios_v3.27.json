@@ -1,0 +1,14 @@
+{
+  "v": 1,
+  "atualizado": "19/12/2026",
+  "radios": [
+    {
+      "id": "walkman80",
+      "nome": "80s Walkman Music",
+      "selo": "Indicação Brute_Man",
+      "capa": "midia/radios/radio-80s-walkman.webp",
+      "yt": "w9e6F0SM0hw",
+      "site": "https://www.youtube.com/live/w9e6F0SM0hw"
+    }
+  ]
+}

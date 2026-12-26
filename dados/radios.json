@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "atualizado": "19/12/2026",
+  "atualizado": "26/12/2026",
   "radios": [
     {
       "id": "walkman80",
@@ -9,6 +9,14 @@
       "capa": "midia/radios/radio-80s-walkman.webp",
       "yt": "w9e6F0SM0hw",
       "site": "https://www.youtube.com/live/w9e6F0SM0hw"
+    },
+    {
+      "id": "live-uNKR0COUYt8",
+      "nome": "Na Balada · The History",
+      "selo": "Indicação Brute_Man",
+      "capa": "midia/radios/radio-na-balada.webp",
+      "yt": "uNKR0COUYt8",
+      "site": "https://www.youtube.com/live/uNKR0COUYt8"
     }
   ]
 }
