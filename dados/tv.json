@@ -5,10 +5,17 @@
       "id": "CH_1798329400000",
       "slug": "criminals",
       "title": "CRIMINALS:\\>",
-      "badge": "GOOGLE DRIVE",
+      "badge": "GOOGLE DRIVE + YOUTUBE",
       "auraScore": "99.9% AURA",
       "caseStudy": "Canal do trabalho do Brute_Man: a galera da Vara Criminal, sinal pirata no ar. Duas artes do BREVE CANAL e três fotos da galera.",
       "videos": [
+        {
+          "label": "THE GOOD, THE BAD AND THE UGLY · KONCERTHUSET",
+          "url": "https://youtu.be/enuOArEfqGo",
+          "data": "2026-12-26T23:45:00.000Z",
+          "capa": "midia/criminals-good-bad-ugly.webp",
+          "desc": "Trilha de Ennio Morricone ao vivo, no Koncerthuset (DR), em Copenhague. Para o canal CRIMINALS:\\>."
+        },
         {
           "label": "BREVE CANAL · CRIMINALS:\\>",
           "url": "https://drive.google.com/file/d/1jx5uwK7O9e3HBG6lTPdvtEnl7FTTYV0E/view?usp=drive_link",
@@ -687,7 +694,7 @@
   "atualizado": "2026-12-26T21:10:00-03:00",
   "claudinha": {
     "v": 2,
-    "atualizado": "23/12/2026 21:30",
+    "atualizado": "26/12/2026 21:40",
     "fecharDia": [
       {
         "data": "17/12/2026",
@@ -1222,6 +1229,21 @@
           "Texto da narração para o botão LER TEXTO, se o Rodrigo quiser mandar"
         ],
         "proximo": "Ver como a narração soa na Samsung e no celular."
+      },
+      {
+        "data": "26/12/2026",
+        "titulo": "Fechar o dia · 26 de dezembro",
+        "feito": [
+          "Rádio Na Balada · The History, com capa BRUTE_MAN tv",
+          "Canal CRIMINALS:\\> (TRABALHO) com 5 mídias",
+          "Visualizador da Rede Social no celular (v3.29)",
+          "Rótulo Estúdio virou Rede Social"
+        ],
+        "aberto": [
+          "Mandar o post inteiro (várias mídias) com ◀ ▶ precisaria de um pequeno ajuste no Estúdio",
+          "Testar no celular real"
+        ],
+        "proximo": "Conferir tudo no ar depois do sobe."
       }
     ],
     "diario": [
@@ -1352,6 +1374,10 @@
       {
         "data": "26/12/2026",
         "texto": "Novo canal do Rodrigo na TV: CRIMINALS:\\>, o canal do trabalho dele, com as duas artes do BREVE CANAL vindas do Estúdio (Drive, link de compartilhar). Entrou em uma categoria nova, TRABALHO. Também chegou a segunda rádio, Na Balada · The History, com capa de selo BRUTE_MAN tv."
+      },
+      {
+        "data": "26/12/2026",
+        "texto": "Descobrimos por que a mídia da rede social não chegava no celular: a TV do celular não tem telão, só o feed, então a mensagem chegava e não tinha onde aparecer. Agora a mídia abre num visualizador em tela cheia, com ← REDE SOCIAL e ✕. O ícone Estúdio virou Rede Social (só o texto). No fim da noite entrou no CRIMINALS:\\> o tema The Good, the Bad and the Ugly ao vivo, do Koncerthuset, com capa recortada do print do Rodrigo."
       }
     ],
     "pauta": {
