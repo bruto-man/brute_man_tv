@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-<script>window.HB_VERSAO="TV v3.31 · 27/12/2026";try{console.info("[HB] "+window.HB_VERSAO);if(/[?&]versao/.test(location.search)){document.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.textContent=window.HB_VERSAO;d.style.cssText="position:fixed;left:6px;bottom:4px;z-index:99999;font:700 9px monospace;color:#67e8f9;opacity:.75;pointer-events:none";document.body.appendChild(d)})}}catch(e){}</script>
+<script>window.HB_VERSAO="TV v3.32 · 28/12/2026";try{console.info("[HB] "+window.HB_VERSAO);if(/[?&]versao/.test(location.search)){document.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.textContent=window.HB_VERSAO;d.style.cssText="position:fixed;left:6px;bottom:4px;z-index:99999;font:700 9px monospace;color:#67e8f9;opacity:.75;pointer-events:none";document.body.appendChild(d)})}}catch(e){}</script>
 <script src="dados-shim.js?v=3.27"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>BRUTE_MAN // SMARTBOX TV</title>
@@ -1144,6 +1144,7 @@
                     try {
                       const st = e.target.getPlayerState();
                       if (st === 1) return;
+                      if (hbSoundAllowed() === true) { if (n < 8) setTimeout(() => check(n + 1), 2000); return; }
                       if (st === 3 && n < 3) { setTimeout(() => check(n + 1), 1500); return; }
                       if (st === -1 || st === 5 || st === 2) {
                         e.target.mute(); e.target.playVideo();
@@ -1759,7 +1760,7 @@
         e.stopPropagation();
         playHoloSound("click");
         if (!active) { startPlay(); return; }
-        const next = !soundOn;
+        const next = true;
         setSoundOn(next);
         if (isYt) { ytCmd(next ? "unMute" : "mute"); if (next) ytCmd("setVolume", [hbVol()]); }
         else if (vidRef.current) { try { vidRef.current.muted = !next; vidRef.current.volume = hbVol() / 100; } catch (er) {} }
@@ -1858,8 +1859,8 @@
               <button
                 type="button"
                 onClick={toggleSound}
-                aria-label={soundOn && active ? "Silenciar prévia" : "Ouvir com som"}
-                title={soundOn && active ? "Mudo" : "Som"}
+                aria-label="Ouvir com som"
+                title="Som"
                 style={{
                   width: 32,
                   height: 32,
@@ -1874,7 +1875,7 @@
                   justifyContent: "center"
                 }}
               >
-                {soundOn && active ? (
+                {(soundOn || !soundOn) ? (
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
                 ) : (
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
@@ -3528,7 +3529,7 @@
                       {mApps.itens.length ? it("apps", "APPS DA TV", <><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></>, () => closeDrawer(() => go("apps")), view === "apps") : null}
                       {onOpenStudio ? it("est", "REDE SOCIAL", <><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></>, () => closeDrawer(() => onOpenStudio(chIdx, itemIdx)), false, true) : null}
                       <div style={{ borderTop: "1px solid rgba(148,163,184,0.25)", margin: "4px 10px" }}></div>
-                      {it("som", "SOM", <><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 5a10 10 0 0 1 0 14"></path></>, () => { playHoloSound("click"); setIsMuted(!isMuted); }, false, false, isMuted ? "OFF" : "ON")}
+                      {!isMuted ? null : it("som", "SOM", <><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 5a10 10 0 0 1 0 14"></path></>, () => { playHoloSound("click"); setIsMuted(false); }, false, false, isMuted ? "OFF" : "ON")}
                       {it("auto", "AUTOPLAY", <><path d="M17 2l4 4-4 4"></path><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><path d="M7 22l-4-4 4-4"></path><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></>, () => setAutoPlay(!autoPlay), false, false, autoPlay ? "ON" : "OFF")}
                       {it("cla", "CLAUDIA", <><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"></path></>, () => closeDrawer(() => setFlagOpen(true)))}
                       {waNum ? it("wa", "WHATS", <path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l1.9-5.4A8.5 8.5 0 1 1 21 11.5z"></path>, null, false, false, "", "https://wa.me/" + waNum + "?text=" + encodeURIComponent("Olá! Vim pela TV Homem Bruto.")) : null}
@@ -4494,8 +4495,10 @@
       useEffect(() => {
         const onGesture = (e) => {
           if (!autoMutedRef.current) return;
-          setSoundHint(false);
           const t = e && e.target;
+          // o toque na propria faixa "ligar o som" quem resolve e a faixa (assim o toque nao vaza para o card de baixo)
+          if (t && t.closest && t.closest('[aria-label="Ligar o som"]')) return;
+          setSoundHint(false);
           const btn = t && t.closest ? t.closest("button") : null;
           // se a pessoa mexeu no próprio botão de som, a escolha dela vale
           if (btn && /som (ligado|desligado)/i.test((btn.getAttribute("aria-label") || "") + " " + (btn.textContent || ""))) { autoMutedRef.current = false; return; }
@@ -5287,7 +5290,8 @@
               )}
 
               <button type="button"
-                onClick={() => { playHoloSound('click'); setIsMuted(!isMuted); }}
+                onClick={() => { playHoloSound('click'); setIsMuted(false); }}
+                style={isMuted ? undefined : { display: "none" }}
                 className={`hb-ib ${!isMuted ? 'or' : 'rd'}`} aria-pressed={!isMuted}
                 data-tip={isMuted ? "Som desligado|Toque para ouvir o vídeo" : "Som ligado|Toque para silenciar, sem reiniciar o vídeo"} aria-label={isMuted ? "Som desligado" : "Som ligado"}
               >
@@ -5384,7 +5388,7 @@
               <div style={{ display: "flex", gap: 8 }}>
                 {mBarBtn(autoPlayNext ? "Autoplay ligado" : "Autoplay desligado", autoPlayNext, autoPlayNext ? "on" : "off", () => setAutoPlayNext(!autoPlayNext),
                   mSvg(20, <><path d="M17 2l4 4-4 4"></path><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><path d="M7 22l-4-4 4-4"></path><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></>))}
-                {mBarBtn(isMuted ? "Som desligado (tocar para ligar)" : "Som ligado (tocar para desligar)", !isMuted, isMuted ? "off" : "on", () => { playHoloSound('click'); setIsMuted(!isMuted); },
+                {!isMuted ? null : mBarBtn(isMuted ? "Som desligado (tocar para ligar)" : "Som ligado (tocar para desligar)", !isMuted, isMuted ? "off" : "on", () => { playHoloSound('click'); setIsMuted(false); },
                   isMuted
                     ? mSvg(20, <><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></>)
                     : mSvg(20, <><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></>))}
@@ -5788,7 +5792,7 @@
           ) : null}
 
           {soundHint && isMuted ? (
-            <div aria-live="polite" style={{ position: "fixed", left: "50%", bottom: "max(18px, env(safe-area-inset-bottom, 0px))", transform: "translateX(-50%)", zIndex: 9300, pointerEvents: "none", padding: "10px 16px", borderRadius: 999, background: "rgba(4,14,26,0.94)", border: "1.5px solid rgba(251,146,60,0.9)", color: "#FDBA74", font: "800 12px/1 ui-monospace,monospace", letterSpacing: "0.08em", boxShadow: "0 0 18px rgba(251,146,60,0.45)", whiteSpace: "nowrap", animation: "hbsnd 1.6s ease-in-out infinite" }}>🔊 TOQUE PARA LIGAR O SOM</div>
+            <div role="button" tabIndex={0} aria-label="Ligar o som" onClick={(e) => { e.stopPropagation(); autoMutedRef.current = false; setSoundHint(false); setIsMuted(false); }} aria-live="polite" style={{ position: "fixed", left: "50%", bottom: "max(18px, env(safe-area-inset-bottom, 0px))", transform: "translateX(-50%)", zIndex: 9300, pointerEvents: "auto", cursor: "pointer", padding: "10px 16px", borderRadius: 999, background: "rgba(4,14,26,0.94)", border: "1.5px solid rgba(251,146,60,0.9)", color: "#FDBA74", font: "800 12px/1 ui-monospace,monospace", letterSpacing: "0.08em", boxShadow: "0 0 18px rgba(251,146,60,0.45)", whiteSpace: "nowrap", animation: "hbsnd 1.6s ease-in-out infinite" }}>🔊 TOQUE PARA LIGAR O SOM</div>
           ) : null}
           {isMobile && portalCast ? (
             <div role="dialog" aria-label="Mídia da Rede Social na tela" style={{ position: "fixed", inset: 0, zIndex: 9400, display: "flex", flexDirection: "column", background: "#02060f" }}>
@@ -6088,7 +6092,7 @@
               <div><button type="button" onClick={(e) => { e.stopPropagation(); onRetry(); }} className="font-mono" style={{ marginTop: 10, height: 36, padding: "0 18px", borderRadius: 999, border: "1px solid #22D3EE", background: "rgba(34,211,238,0.14)", color: "#A5F3FC", fontSize: 11, fontWeight: 700, letterSpacing: "0.14em", cursor: "pointer" }}>TENTAR DE NOVO</button></div>
             </div>
           ) : <div className="hb-i2-st font-mono">SINTONIZANDO OS CANAIS<span className="hb-dots"><i>.</i><i>.</i><i>.</i></span></div>}
-          <div className="hb-i2-skip font-mono">TOQUE PARA PULAR</div>
+          <div className="hb-i2-skip font-mono">TOQUE PARA ENTRAR · COM SOM</div>
           <div className="hb-i2-flash" />
         </div>
       );

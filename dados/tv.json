@@ -694,7 +694,7 @@
   "atualizado": "2026-12-26T21:10:00-03:00",
   "claudinha": {
     "v": 2,
-    "atualizado": "28/12/2026 03:10",
+    "atualizado": "28/12/2026 03:50",
     "fecharDia": [
       {
         "data": "17/12/2026",
@@ -1257,6 +1257,21 @@
           "Vários vídeos num card só (partes) aguardando CL_EXE>"
         ],
         "proximo": "Ver o monitor menor no ar e mandar print se algo ficar estranho."
+      },
+      {
+        "data": "28/12/2026",
+        "titulo": "Fechar o dia · 28 de dezembro",
+        "feito": [
+          "Som só ligado, sem botão de mudo (v3.32)",
+          "Rede de segurança do YouTube sem falso alarme",
+          "Faixa de ligar o som não leva mais para outro conteúdo",
+          "Abertura: TOQUE PARA ENTRAR · COM SOM"
+        ],
+        "aberto": [
+          "Conferir no Chrome do celular e na Samsung",
+          "Vários vídeos num card só (partes) aguardando CL_EXE>"
+        ],
+        "proximo": "Ver o som no ar e mandar print se algo ficar estranho."
       }
     ],
     "diario": [
@@ -1395,6 +1410,10 @@
       {
         "data": "27/12/2026",
         "texto": "Dia de afinar o som e o monitor menor. O som agora tem um jeito só: volume padrão 50% (lembra o que você escolher) e, quando o navegador ainda não deixa tocar com som, o vídeo abre mudo e aparece 'TOQUE PARA LIGAR O SOM'; um toque liga. E o anúncio do monitor menor ganhou janela em pé, formato de celular, com a página encaixada inteira, sem corte, e uma moldura que respira."
+      },
+      {
+        "data": "28/12/2026",
+        "texto": "Madrugada de afinar o som de vez. Achamos o conflito: uma rede de segurança silenciava o vídeo por engano (anúncio do YouTube, carregando) e o próximo toque ligava de novo, um desfazendo o outro. Agora o som é só ligado: os botões de mudo saíram, a rede de segurança não silencia mais depois do seu toque, e a faixa 'TOQUE PARA LIGAR O SOM' virou botão de verdade, sem vazar o toque para outro conteúdo."
       }
     ],
     "pauta": {
