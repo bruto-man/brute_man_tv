@@ -694,7 +694,7 @@
   "atualizado": "2026-12-26T21:10:00-03:00",
   "claudinha": {
     "v": 2,
-    "atualizado": "26/12/2026 21:40",
+    "atualizado": "28/12/2026 03:10",
     "fecharDia": [
       {
         "data": "17/12/2026",
@@ -1244,6 +1244,19 @@
           "Testar no celular real"
         ],
         "proximo": "Conferir tudo no ar depois do sobe."
+      },
+      {
+        "data": "27/12/2026",
+        "titulo": "Fechar o dia · 27 de dezembro",
+        "feito": [
+          "Som padronizado: 50%, lembra o volume, aviso para ligar o som (v3.30)",
+          "Monitor menor dos anúncios: janela em pé, anúncio encaixado sem cortes, moldura viva (v3.31)"
+        ],
+        "aberto": [
+          "Conferir o som no Chrome do celular e na Samsung (só dá para ver no aparelho)",
+          "Vários vídeos num card só (partes) aguardando CL_EXE>"
+        ],
+        "proximo": "Ver o monitor menor no ar e mandar print se algo ficar estranho."
       }
     ],
     "diario": [
@@ -1378,6 +1391,10 @@
       {
         "data": "26/12/2026",
         "texto": "Descobrimos por que a mídia da rede social não chegava no celular: a TV do celular não tem telão, só o feed, então a mensagem chegava e não tinha onde aparecer. Agora a mídia abre num visualizador em tela cheia, com ← REDE SOCIAL e ✕. O ícone Estúdio virou Rede Social (só o texto). No fim da noite entrou no CRIMINALS:\\> o tema The Good, the Bad and the Ugly ao vivo, do Koncerthuset, com capa recortada do print do Rodrigo."
+      },
+      {
+        "data": "27/12/2026",
+        "texto": "Dia de afinar o som e o monitor menor. O som agora tem um jeito só: volume padrão 50% (lembra o que você escolher) e, quando o navegador ainda não deixa tocar com som, o vídeo abre mudo e aparece 'TOQUE PARA LIGAR O SOM'; um toque liga. E o anúncio do monitor menor ganhou janela em pé, formato de celular, com a página encaixada inteira, sem corte, e uma moldura que respira."
       }
     ],
     "pauta": {

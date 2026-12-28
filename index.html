@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-<script>window.HB_VERSAO="TV v3.29 · 26/12/2026";try{console.info("[HB] "+window.HB_VERSAO);if(/[?&]versao/.test(location.search)){document.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.textContent=window.HB_VERSAO;d.style.cssText="position:fixed;left:6px;bottom:4px;z-index:99999;font:700 9px monospace;color:#67e8f9;opacity:.75;pointer-events:none";document.body.appendChild(d)})}}catch(e){}</script>
+<script>window.HB_VERSAO="TV v3.31 · 27/12/2026";try{console.info("[HB] "+window.HB_VERSAO);if(/[?&]versao/.test(location.search)){document.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.textContent=window.HB_VERSAO;d.style.cssText="position:fixed;left:6px;bottom:4px;z-index:99999;font:700 9px monospace;color:#67e8f9;opacity:.75;pointer-events:none";document.body.appendChild(d)})}}catch(e){}</script>
 <script src="dados-shim.js?v=3.27"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>BRUTE_MAN // SMARTBOX TV</title>
@@ -55,6 +55,11 @@
     .hb-intro-load { width: 200px; height: 4px; border-radius: 4px; background: rgba(148,163,184,0.18); overflow: hidden; animation: hbFade 0.6s 0.7s both; }
     .hb-intro-load span { display: block; width: 45%; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #F97316, #22D3EE); box-shadow: 0 0 10px rgba(34,211,238,0.7); animation: hbLoad 1.3s ease-in-out infinite; }
     @keyframes hbCrtOn { 0% { transform: scale(0.02, 0.02); opacity: 0; filter: brightness(3); } 45% { transform: scale(1, 0.02); opacity: 1; filter: brightness(3); } 100% { transform: scale(1, 1); opacity: 1; filter: brightness(1); } }
+    @keyframes hbsnd { 0%, 100% { opacity: 1; transform: translateX(-50%) scale(1); } 50% { opacity: 0.72; transform: translateX(-50%) scale(1.05); } }
+    /* v3.31: moldura de celular do anuncio no monitor menor (brilho que respira) */
+    .hb-adglow { box-shadow: inset 0 0 0 1px rgba(249,115,22,0.55), inset 0 0 14px rgba(249,115,22,0.18); animation: hbAdGlow 3.2s ease-in-out infinite; }
+    @keyframes hbAdGlow { 0%, 100% { box-shadow: inset 0 0 0 1px rgba(249,115,22,0.45), inset 0 0 10px rgba(249,115,22,0.12); } 50% { box-shadow: inset 0 0 0 1px rgba(34,211,238,0.6), inset 0 0 18px rgba(34,211,238,0.22); } }
+    @media (prefers-reduced-motion: reduce) { .hb-adglow { animation: none !important; } }
     @keyframes hbPulse { 0%, 100% { transform: scale(1); filter: brightness(1); } 50% { transform: scale(1.06); filter: brightness(1.25); } }
     @keyframes hbGlitch { 0%, 92%, 100% { transform: translateX(0); } 93% { transform: translateX(-3px); } 95% { transform: translateX(3px); } 97% { transform: translateX(-2px); } }
     @keyframes hbBar { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
@@ -951,14 +956,33 @@
       );
     }
 
-    function AdFrame({ ad, url, lock, tools }) {
+    function AdFrame({ ad, url, lock, tools, fluid }) {
       const [shown, setShown] = useState(false);
       useEffect(() => { setShown(false); }, [ad.id, url]);
+      // v3.31: monitor menor fluido. A pagina do anuncio abre numa "tela virtual" (celular 390 px quando a janela esta em pe)
+      // e e reduzida para caber inteira na janela, sem cortes. So vale no monitor menor do PC (fluid); o resto segue igual.
+      const fitRef = React.useRef(null);
+      const [fitBox, setFitBox] = useState(null);
+      useEffect(() => {
+        if (!fluid) return;
+        const el = fitRef.current; if (!el) return;
+        const m = () => { const r = el.getBoundingClientRect(); if (r.width > 40 && r.height > 40) setFitBox((b) => (b && Math.abs(b.w - r.width) < 1 && Math.abs(b.h - r.height) < 1) ? b : { w: r.width, h: r.height }); };
+        m();
+        if (window.ResizeObserver) { const ro = new ResizeObserver(m); ro.observe(el); return () => ro.disconnect(); }
+        window.addEventListener("resize", m); return () => window.removeEventListener("resize", m);
+      }, [fluid]);
       const o = ad.offer || {};
       const capa = ad.media && ad.media[0] && ad.media[0].src;
       const noFrame = !ad.page;
+      let fl = null;
+      if (fluid && fitBox && !noFrame) {
+        const portrait = fitBox.w <= fitBox.h * 0.9;
+        const Wv = portrait ? 390 : Math.min(780, Math.max(390, Math.round(440 * fitBox.w / fitBox.h)));
+        const k = fitBox.w / Wv;
+        fl = { Wv, k, Hv: Math.ceil(fitBox.h / k) };
+      }
       return (
-        <div style={{ position: "absolute", inset: 0, background: "#000", overflow: "hidden" }}>
+        <div ref={fitRef} className={fluid ? "hb-adfit" : undefined} style={{ position: "absolute", inset: 0, background: "#000", overflow: "hidden", borderRadius: fluid ? 14 : undefined }}>
           <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", gap: 14, padding: "0 16px", background: "linear-gradient(135deg,#0b1220,#000)" }}>
             {capa ? <img src={capa} alt="" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.display = "none"; }}
               style={{ height: "70%", maxWidth: "40%", objectFit: "cover", borderRadius: 10, border: "1px solid rgba(249,115,22,0.5)" }} /> : null}
@@ -972,7 +996,9 @@
           {noFrame ? null : <iframe data-adpage="1" src={url} title={"Anúncio " + ad.id}
             onLoad={() => setTimeout(() => setShown(true), 1200)}
             sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-popups-to-escape-sandbox"
-            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0, background: "#000", opacity: shown ? 1 : 0, transition: "opacity .5s" }} />}
+            style={fl ? { position: "absolute", left: 0, top: 0, width: fl.Wv, height: fl.Hv, transform: "scale(" + fl.k + ")", transformOrigin: "0 0", border: 0, background: "#000", opacity: shown ? 1 : 0, transition: "opacity .5s" }
+              : { position: "absolute", inset: 0, width: "100%", height: "100%", border: 0, background: "#000", opacity: shown ? 1 : 0, transition: "opacity .5s" }} />}
+          {fluid ? <div aria-hidden="true" className="hb-adglow" style={{ position: "absolute", inset: 0, zIndex: 7, pointerEvents: "none", borderRadius: 14 }} /> : null}
           {lock && !noFrame ? <div aria-hidden="true" title="Navegação travada neste anúncio"
             style={{ position: "absolute", top: 0, left: 0, right: 18, height: 64, zIndex: 5, background: "transparent", cursor: "default" }} /> : null}
           {tools ? (
@@ -1053,6 +1079,17 @@
 
     // ===== YOUTUBE: usa a API oficial para saber quando o vídeo acaba e controlar o som =====
     let ytApiPromise = null;
+    // v3.30: som padronizado. Volume padrao 50% (lembra o que a pessoa escolheu) e decisao de som sem adivinhar:
+    // se o navegador ja registrou um toque na pagina, o video abre com som; se nao, abre mudo na hora e o 1o toque liga.
+    function hbVol() {
+      try { const v = +localStorage.getItem("BRUTE_VOL"); if (v >= 5 && v <= 100) return Math.round(v); } catch (e) {}
+      return 50;
+    }
+    function hbSaveVol(v) { try { v = Math.round(+v); if (v >= 5 && v <= 100) localStorage.setItem("BRUTE_VOL", String(v)); } catch (e) {} }
+    function hbSoundAllowed() {
+      try { if (navigator.userActivation && typeof navigator.userActivation.hasBeenActive === "boolean") return navigator.userActivation.hasBeenActive; } catch (e) {}
+      return null; // navegador sem a API: mantem o jeito antigo (tenta com som e cai para mudo se bloquear)
+    }
     function loadYTApi() {
       if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
       if (!ytApiPromise) {
@@ -1077,6 +1114,7 @@
         let dead = false;
         let ended = false;
         let tick = null;
+        let volTick = null;
         const host = holder.current;
         const mount = document.createElement("div");
         host.innerHTML = "";
@@ -1095,8 +1133,9 @@
             events: {
               onReady: (e) => {
                 if (cb.current.isMuted) e.target.mute();
-                else { e.target.unMute(); e.target.setVolume(30); }
+                else { e.target.unMute(); e.target.setVolume(hbVol()); }
                 e.target.playVideo();
+                volTick = setInterval(() => { try { if (!cb.current.isMuted && !e.target.isMuted() && e.target.getPlayerState() === 1) hbSaveVol(e.target.getVolume()); } catch (err) {} }, 2000);
                 if (timeRef) { tick = setInterval(() => { try { const t = e.target.getCurrentTime(); if (t >= 0) timeRef.current = t; } catch (err) {} }, 1000); }
                 // abriu com som: se o navegador bloquear o som automático, cai sozinho para o mudo e segue tocando
                 if (!cb.current.isMuted) {
@@ -1130,6 +1169,7 @@
         return () => {
           dead = true;
           if (tick) clearInterval(tick);
+          if (volTick) clearInterval(volTick);
           try { if (timeRef && !ended && playerRef.current && playerRef.current.getCurrentTime) { const t = playerRef.current.getCurrentTime(); if (t > 0) timeRef.current = t; } } catch (err) {}
           try { if (playerRef.current && playerRef.current.destroy) playerRef.current.destroy(); } catch (err) {}
           playerRef.current = null;
@@ -1140,7 +1180,7 @@
       useEffect(() => {
         const pl = playerRef.current;
         if (!pl || !pl.mute) return;
-        try { if (isMuted) pl.mute(); else { pl.unMute(); pl.setVolume(30); } } catch (err) {}
+        try { if (isMuted) pl.mute(); else { pl.unMute(); pl.setVolume(hbVol()); } } catch (err) {}
       }, [isMuted]);
 
       return (
@@ -1156,7 +1196,7 @@
       useEffect(() => {
         const v = ref.current;
         if (!v) return;
-        v.volume = 0.3; v.muted = isMuted;
+        v.volume = hbVol() / 100; v.muted = isMuted;
         if (!isMuted) {
           const p = v.play();
           if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => {}); if (onBlocked) onBlocked(); });
@@ -1721,8 +1761,8 @@
         if (!active) { startPlay(); return; }
         const next = !soundOn;
         setSoundOn(next);
-        if (isYt) ytCmd(next ? "unMute" : "mute");
-        else if (vidRef.current) { try { vidRef.current.muted = !next; } catch (er) {} }
+        if (isYt) { ytCmd(next ? "unMute" : "mute"); if (next) ytCmd("setVolume", [hbVol()]); }
+        else if (vidRef.current) { try { vidRef.current.muted = !next; vidRef.current.volume = hbVol() / 100; } catch (er) {} }
       };
 
       return (
@@ -4445,13 +4485,16 @@
       const [isPipExpanded, setIsPipExpanded] = useState(false);
       const [isSwapped, setIsSwapped] = useState(false);
       const [isMainHovered, setIsMainHovered] = useState(false);
-      const [isMuted, setIsMuted] = useState(false);
+      const [isMuted, setIsMuted] = useState(() => hbSoundAllowed() === false);
+      // v3.30: sem toque ainda no navegador = abre mudo na hora e mostra a faixa "toque para ligar o som"
+      const [soundHint, setSoundHint] = useState(() => hbSoundAllowed() === false);
       // som: se o navegador bloqueou o som automático, o primeiro clique/toque/tecla do visitante liga o som (30%)
-      const autoMutedRef = useRef(false);
-      const reportBlocked = () => { autoMutedRef.current = true; setIsMuted(true); };
+      const autoMutedRef = useRef(hbSoundAllowed() === false);
+      const reportBlocked = () => { autoMutedRef.current = true; setIsMuted(true); setSoundHint(true); };
       useEffect(() => {
         const onGesture = (e) => {
           if (!autoMutedRef.current) return;
+          setSoundHint(false);
           const t = e && e.target;
           const btn = t && t.closest ? t.closest("button") : null;
           // se a pessoa mexeu no próprio botão de som, a escolha dela vale
@@ -5521,7 +5564,7 @@
                   className={`hb-pip absolute bottom-3 right-3 rounded-2xl bg-black/95 border-2 border-orange-500 shadow-[0_0_35px_rgba(249,115,22,0.45)] overflow-hidden flex flex-col z-30 ${pipDrag ? "" : "transition-all duration-300"} ${
                     isPipExpanded ? 'w-[520px] h-[350px]' : 'w-[420px] h-[270px]'
                   }`}
-                  style={(!isMobile && pipBox) ? { position: "fixed", left: Math.min(Math.max(0, pipBox.x), Math.max(0, window.innerWidth - 140)) - pipOrg.x, top: Math.min(Math.max(0, pipBox.y), Math.max(0, window.innerHeight - 40)) - pipOrg.y, right: "auto", bottom: "auto", width: pipBox.w, height: pipBox.h, minWidth: 260, minHeight: 170, maxWidth: "96vw", maxHeight: "94vh", resize: "both", zIndex: 7000 } : undefined}
+                  style={(!isMobile && pipBox) ? { position: "fixed", left: Math.min(Math.max(0, pipBox.x), Math.max(0, window.innerWidth - 140)) - pipOrg.x, top: Math.min(Math.max(0, pipBox.y), Math.max(0, window.innerHeight - 40)) - pipOrg.y, right: "auto", bottom: "auto", width: pipBox.w, height: pipBox.h, minWidth: 260, minHeight: 170, maxWidth: "96vw", maxHeight: "94vh", resize: "both", zIndex: 7000 } : ((!isMobile && curAd && !isSwapped) ? { width: isPipExpanded ? 360 : 300, height: isPipExpanded ? 660 : 520, maxHeight: "calc(100% - 24px)" } : undefined)}
                 >
                   <div className="holo-scanline"></div>
 
@@ -5587,7 +5630,7 @@
                     ) : curAd ? (
                       <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column" }}>
                         <div style={{ flex: 1, position: "relative", minHeight: 0 }}>
-                          <AdFrame key={curAd.id} ad={curAd} url={adPageUrl} lock />
+                          <AdFrame key={curAd.id} ad={curAd} url={adPageUrl} lock fluid={!isMobile} />
                         </div>
                         <AdTicker key={"tk" + curAd.id} ad={curAd} url={adPageUrl} />
                       </div>
@@ -5744,6 +5787,9 @@
             </div>
           ) : null}
 
+          {soundHint && isMuted ? (
+            <div aria-live="polite" style={{ position: "fixed", left: "50%", bottom: "max(18px, env(safe-area-inset-bottom, 0px))", transform: "translateX(-50%)", zIndex: 9300, pointerEvents: "none", padding: "10px 16px", borderRadius: 999, background: "rgba(4,14,26,0.94)", border: "1.5px solid rgba(251,146,60,0.9)", color: "#FDBA74", font: "800 12px/1 ui-monospace,monospace", letterSpacing: "0.08em", boxShadow: "0 0 18px rgba(251,146,60,0.45)", whiteSpace: "nowrap", animation: "hbsnd 1.6s ease-in-out infinite" }}>🔊 TOQUE PARA LIGAR O SOM</div>
+          ) : null}
           {isMobile && portalCast ? (
             <div role="dialog" aria-label="Mídia da Rede Social na tela" style={{ position: "fixed", inset: 0, zIndex: 9400, display: "flex", flexDirection: "column", background: "#02060f" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", paddingTop: "max(10px, env(safe-area-inset-top, 0px))", borderBottom: "1px solid rgba(34,211,238,0.35)", background: "rgba(4,14,26,0.98)" }}>
