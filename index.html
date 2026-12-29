@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-<script>window.HB_VERSAO="TV v3.32 · 28/12/2026";try{console.info("[HB] "+window.HB_VERSAO);if(/[?&]versao/.test(location.search)){document.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.textContent=window.HB_VERSAO;d.style.cssText="position:fixed;left:6px;bottom:4px;z-index:99999;font:700 9px monospace;color:#67e8f9;opacity:.75;pointer-events:none";document.body.appendChild(d)})}}catch(e){}</script>
+<script>window.HB_VERSAO="TV v3.34 · 29/12/2026";try{console.info("[HB] "+window.HB_VERSAO);if(/[?&]versao/.test(location.search)){document.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.textContent=window.HB_VERSAO;d.style.cssText="position:fixed;left:6px;bottom:4px;z-index:99999;font:700 9px monospace;color:#67e8f9;opacity:.75;pointer-events:none";document.body.appendChild(d)})}}catch(e){}</script>
 <script src="dados-shim.js?v=3.27"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>BRUTE_MAN // SMARTBOX TV</title>
@@ -1090,6 +1090,27 @@
       try { if (navigator.userActivation && typeof navigator.userActivation.hasBeenActive === "boolean") return navigator.userActivation.hasBeenActive; } catch (e) {}
       return null; // navegador sem a API: mantem o jeito antigo (tenta com som e cai para mudo se bloquear)
     }
+    // v3.33: TOPO DA TV editavel (tv.json -> "topo"). Sem "topo" no arquivo, tudo fica exatamente como era.
+    function useTopo() {
+      const [t, setT] = useState(null);
+      useEffect(() => {
+        let dead = false;
+        try { const E = window.__estacao; if (E && E.tv) E.tv().then((d) => { if (!dead && d && d.topo && typeof d.topo === "object") setT(d.topo); }).catch(() => {}); } catch (e) {}
+        const on = (e) => { setT((e && e.detail) || null); };
+        window.addEventListener("hb-topo", on);
+        return () => { dead = true; window.removeEventListener("hb-topo", on); };
+      }, []);
+      return t;
+    }
+    function TopoBanner({ t, mobile }) {
+      if (!t || t.ativo === false || !t.banner) return null;
+      const alt = Math.max(20, Math.min(400, +(mobile ? (t.bannerAltM || Math.round((+t.bannerAlt || 120) * 0.6)) : t.bannerAlt) || 120));
+      return (
+        <div className="hb-topo-banner" style={{ width: "100%", background: "#000", lineHeight: 0, overflow: "hidden", borderBottom: "1px solid rgba(34,211,238,0.25)", borderRadius: mobile ? 0 : 10 }}>
+          <img src={t.banner} alt="" decoding="async" style={{ display: "block", width: "100%", height: "auto", maxHeight: alt, objectFit: t.bannerAjuste === "contain" ? "contain" : "cover" }} />
+        </div>
+      );
+    }
     function loadYTApi() {
       if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
       if (!ytApiPromise) {
@@ -2114,6 +2135,7 @@
       if (k === "pauta") return !!(d.pauta && Array.isArray(d.pauta.itens) && d.pauta.itens.length);
       if (k === "radar") return !!(d.radar && Array.isArray(d.radar.itens) && d.radar.itens.length);
       if (k === "bastidores") return !!(d.bastidores && Array.isArray(d.bastidores.nos) && d.bastidores.nos.length);
+      if (k === "nucleo") return Array.isArray(d.diario) && d.diario.length > 0;
       if (k === "turno") return !!(d.turno && (d.turno.recado || (Array.isArray(d.turno.feito) && d.turno.feito.length)));
       return false;
     }
@@ -2282,6 +2304,164 @@
       return <div className="cfx-stage" aria-hidden="true">{img}{fx}</div>;
     }
 
+    // v3.34 · NÚCLEO DA CLAUDINHA: 3D feito à mão em canvas (sem biblioteca). Tudo é função do tempo t (segundos) e repete a cada P=12 s.
+const HB_NUC_P = 12;
+    function hbNucScene(nDia, nFecha) {
+      const PHI = (1 + Math.sqrt(5)) / 2;
+      const iv = [[-1, PHI, 0], [1, PHI, 0], [-1, -PHI, 0], [1, -PHI, 0], [0, -1, PHI], [0, 1, PHI], [0, -1, -PHI], [0, 1, -PHI], [PHI, 0, -1], [PHI, 0, 1], [-PHI, 0, -1], [-PHI, 0, 1]].map((v) => { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; });
+      let min = 9; for (let a = 0; a < 12; a++) for (let b = a + 1; b < 12; b++) { const d = Math.hypot(iv[a][0] - iv[b][0], iv[a][1] - iv[b][1], iv[a][2] - iv[b][2]); if (d < min) min = d; }
+      const ie = []; for (let a = 0; a < 12; a++) for (let b = a + 1; b < 12; b++) { const d = Math.hypot(iv[a][0] - iv[b][0], iv[a][1] - iv[b][1], iv[a][2] - iv[b][2]); if (d < min * 1.05) ie.push([a, b]); }
+      const ov = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+      const oe = [[0, 2], [0, 3], [0, 4], [0, 5], [1, 2], [1, 3], [1, 4], [1, 5], [2, 4], [2, 5], [3, 4], [3, 5]];
+      let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      const parts = []; for (let i = 0; i < 170; i++) { const u = rnd() * 2 - 1, th = rnd() * Math.PI * 2, r = 1.5 + rnd() * 1.9, s = Math.sqrt(1 - u * u); parts.push({ x: r * s * Math.cos(th), y: r * u * 0.8, z: r * s * Math.sin(th), k: 1 + Math.floor(rnd() * 2), dir: rnd() < 0.5 ? -1 : 1, ph: rnd() * Math.PI * 2, sz: 0.6 + rnd() * 1.4 }); }
+      return { iv, ie, ov, oe, parts, nDia, nFecha };
+    }
+    function hbNucRot(p, cy, sy, cx, sx) { // gira em Y e depois em X
+      const x1 = p[0] * cy + p[2] * sy, z1 = -p[0] * sy + p[2] * cy;
+      return [x1, p[1] * cx - z1 * sx, p[1] * sx + z1 * cx];
+    }
+    // desenha um quadro. view = { yaw, pitch, sel:{k,i}|null, hov:{k,i}|null, labels:[dia..], flabels:[...] }. Devolve os pontos clicáveis.
+    function hbNucDraw(ctx, W, H, t, S, view) {
+      const P = HB_NUC_P, TAU = Math.PI * 2, ph = (t % P) / P;
+      const f = 0.152 * Math.min(W, H) * (W < 420 ? 0.9 : 1), D = 5.4, cxp = W / 2, cyp = H / 2 + H * 0.01;
+      const yaw = TAU * ph + (view.yaw || 0), pitch = 0.42 + (view.pitch || 0);
+      const cy = Math.cos(yaw), sy = Math.sin(yaw), cx = Math.cos(pitch), sx = Math.sin(pitch);
+      const proj = (p) => { const q = hbNucRot(p, cy, sy, cx, sx), s = D / (D + q[2]); return { x: cxp + q[0] * f * s, y: cyp - q[1] * f * s, z: q[2], s }; };
+      const tb = (t % 1.2) / 1.2, beat = Math.exp(-7 * tb) + 0.35 * Math.exp(-9 * Math.abs(tb - 0.28));
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalCompositeOperation = "lighter";
+      // brilho do núcleo
+      const gr = ctx.createRadialGradient(cxp, cyp, 0, cxp, cyp, f * 3.1);
+      gr.addColorStop(0, "rgba(251,146,60," + (0.34 + 0.3 * beat).toFixed(3) + ")"); gr.addColorStop(0.35, "rgba(239,68,68," + (0.1 + 0.08 * beat).toFixed(3) + ")"); gr.addColorStop(1, "rgba(34,211,238,0)");
+      ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+      // anéis tracejados
+      const rings = [[1.75, 0.35, 1, "rgba(34,211,238,"], [2.3, -0.55, -1, "rgba(251,146,60,"], [2.95, 1.0, 2, "rgba(167,139,250,"]];
+      rings.forEach((rg, ri) => {
+        const tilt = rg[1], ct = Math.cos(tilt), st = Math.sin(tilt), rot = TAU * ph * rg[2];
+        for (let k = 0; k < 96; k++) {
+          const a = (k / 96) * TAU + rot, p0 = [rg[0] * Math.cos(a), 0, rg[0] * Math.sin(a)], p1 = [p0[0], p0[1] * ct - p0[2] * st, p0[1] * st + p0[2] * ct], q = proj(p1);
+          const dep = Math.max(0, Math.min(1, 0.5 - q.z / 7)); ctx.fillStyle = rg[3] + (0.16 + 0.6 * dep * (k % 4 === 0 ? 1 : 0.6)).toFixed(3) + ")";
+          ctx.beginPath(); ctx.arc(q.x, q.y, (k % 4 === 0 ? 1.7 : 0.9) * q.s, 0, TAU); ctx.fill();
+        }
+      });
+      // núcleo (icosaedro) e octaedro interno
+      const pulse = 1 + 0.05 * beat, spin = TAU * ph * 2;
+      const drawWire = (V, E, r, ry, rx, col, lw) => {
+        const cs = Math.cos(ry), ss = Math.sin(ry), c2 = Math.cos(rx), s2 = Math.sin(rx);
+        const pv = V.map((v) => { const a = hbNucRot([v[0] * r * pulse, v[1] * r * pulse, v[2] * r * pulse], cs, ss, c2, s2); return proj(a); });
+        ctx.lineWidth = lw; E.forEach((e) => { const a = pv[e[0]], b = pv[e[1]], dep = Math.max(0, Math.min(1, 0.5 - (a.z + b.z) / 14)); ctx.strokeStyle = col + (0.25 + 0.6 * dep + 0.15 * beat).toFixed(3) + ")"; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); });
+        pv.forEach((q) => { ctx.fillStyle = col + "0.95)"; ctx.beginPath(); ctx.arc(q.x, q.y, 2.2 * q.s, 0, TAU); ctx.fill(); });
+      };
+      drawWire(S.iv, S.ie, 1.05, spin, 0.4, "rgba(251,146,60,", 1.4);
+      drawWire(S.ov, S.oe, 0.62, -spin * 1.5, 0.9, "rgba(34,211,238,", 1.2);
+      // partículas
+      const items = [];
+      S.parts.forEach((pt) => {
+        const a = TAU * ph * pt.k * pt.dir, ca = Math.cos(a), sa = Math.sin(a), p = [pt.x * ca + pt.z * sa, pt.y, -pt.x * sa + pt.z * ca], q = proj(p), tw = 0.5 + 0.5 * Math.sin(TAU * ph * (pt.k + 1) + pt.ph);
+        items.push({ z: q.z, d: () => { const dep = Math.max(0.12, Math.min(1, 0.55 - q.z / 7)); ctx.fillStyle = "rgba(253,186,116," + (dep * (0.25 + 0.55 * tw)).toFixed(3) + ")"; ctx.beginPath(); ctx.arc(q.x, q.y, pt.sz * q.s, 0, TAU); ctx.fill(); } });
+      });
+      // pontos clicáveis: diário (laranja, anel de fora) e dias fechados (ciano, anel de dentro)
+      const hit = [];
+      const placeNode = (kind, i, n, R, tilt, dir, lab, col) => {
+        const a = (i / n) * TAU + TAU * ph * dir, p0 = [R * Math.cos(a), 0.18 * Math.sin(a * 3 + i), R * Math.sin(a)], ct = Math.cos(tilt), st = Math.sin(tilt), p1 = [p0[0], p0[1] * ct - p0[2] * st, p0[1] * st + p0[2] * ct], q = proj(p1);
+        const isSel = view.sel && view.sel.k === kind && view.sel.i === i, isHov = view.hov && view.hov.k === kind && view.hov.i === i;
+        hit.push({ k: kind, i: i, x: q.x, y: q.y, r: Math.max(14, 11 * q.s), z: q.z });
+        items.push({ z: q.z, d: () => {
+          const dep = Math.max(0.25, Math.min(1, 0.6 - q.z / 6)), rr = (4.2 + (isSel || isHov ? 2.6 : 0) + 1.2 * beat) * q.s;
+          // faísca viajando do núcleo até o ponto
+          const u = (ph * 6 + i * 0.137 + (kind === "f" ? 0.5 : 0)) % 1, sp = proj([p1[0] * u, p1[1] * u, p1[2] * u]);
+          ctx.strokeStyle = col + (0.1 + 0.12 * dep).toFixed(3) + ")"; ctx.lineWidth = 0.8; const c0 = proj([0, 0, 0]); ctx.beginPath(); ctx.moveTo(c0.x, c0.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+          ctx.fillStyle = "rgba(255,255,255," + (0.85 * dep).toFixed(3) + ")"; ctx.beginPath(); ctx.arc(sp.x, sp.y, 1.8 * q.s, 0, TAU); ctx.fill();
+          const g2 = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, rr * 3.2); g2.addColorStop(0, col + (0.85 * dep).toFixed(3) + ")"); g2.addColorStop(1, col + "0)"); ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(q.x, q.y, rr * 3.2, 0, TAU); ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255," + dep.toFixed(3) + ")"; ctx.beginPath(); ctx.arc(q.x, q.y, rr * 0.55, 0, TAU); ctx.fill();
+          if (isSel) { ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(q.x, q.y, rr * 2.1 + 2 * beat, 0, TAU); ctx.stroke(); }
+          if (lab && (q.z < 0.6 || isSel || isHov)) { ctx.globalCompositeOperation = "source-over"; ctx.font = "700 " + Math.round(10 * Math.max(0.85, q.s)) + "px ui-monospace,Menlo,monospace"; ctx.fillStyle = "rgba(255,237,213," + (isSel || isHov ? 1 : 0.55 + 0.4 * dep).toFixed(3) + ")"; ctx.fillText(lab, q.x + rr * 2.2 + 3, q.y + 3); ctx.globalCompositeOperation = "lighter"; }
+        } });
+      };
+      for (let i = 0; i < S.nDia; i++) placeNode("d", i, S.nDia, 2.3, 0.5, 1, (view.labels || [])[i] || "", "rgba(251,146,60,");
+      for (let i = 0; i < S.nFecha; i++) placeNode("f", i, S.nFecha, 1.75, -0.35, -2, (view.flabels || [])[i] || "", "rgba(34,211,238,");
+      items.sort((a, b) => b.z - a.z).forEach((it) => it.d());
+      ctx.globalCompositeOperation = "source-over";
+      return hit;
+    }
+
+    function ClaNucleo({ data }) {
+      const cvRef = useRef(null), wrapRef = useRef(null);
+      const dia = (data.diario || []).slice(-10), fech = (data.fecharDia || []).slice(-6);
+      const [sel, setSel] = useState(null);
+      const st = useRef({ yaw: 0, pitch: 0, vy: 0, drag: null, hov: null, hit: [], sel: null, w: 320, h: 260, t0: 0, redraw: null });
+      const lab = (e) => String(e.data || "").slice(0, 5);
+      useEffect(() => { st.current.sel = sel; if (st.current.redraw) st.current.redraw(); }, [sel]);
+      useEffect(() => {
+        const cv = cvRef.current, wrap = wrapRef.current; if (!cv || !wrap) return;
+        const ctx = cv.getContext("2d"); if (!ctx) return;
+        const S = hbNucScene(dia.length, fech.length);
+        const reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        let raf = 0, alive = true, last = 0;
+        const size = () => {
+          const w = Math.max(240, wrap.clientWidth), h = Math.round(Math.max(250, Math.min(390, w * 0.78))), dpr = Math.min(2, window.devicePixelRatio || 1);
+          cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.height = h + "px"; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          st.current.w = w; st.current.h = h;
+        };
+        const frame = (ms) => {
+          const s = st.current, t = reduce ? 3 : (ms - s.t0) / 1000 + 2;
+          if (!s.drag) { s.yaw += s.vy; s.vy *= 0.94; }
+          s.hit = hbNucDraw(ctx, s.w, s.h, t, S, { yaw: s.yaw, pitch: s.pitch, sel: s.sel, hov: s.hov, labels: dia.map(lab), flabels: fech.map(lab) });
+        };
+        const loop = (ms) => { if (!alive || document.hidden) { raf = 0; return; } if (!last || ms - last > 30) { last = ms; frame(ms); } raf = requestAnimationFrame(loop); };
+        const vis = () => { if (!reduce && !document.hidden && !raf && alive) raf = requestAnimationFrame(loop); };
+        st.current.t0 = performance.now(); st.current.redraw = () => { if (reduce) frame(performance.now()); };
+        size();
+        if (reduce) frame(0); else raf = requestAnimationFrame(loop);
+        const ro = window.ResizeObserver ? new ResizeObserver(() => { size(); if (reduce) frame(0); }) : null;
+        if (ro) ro.observe(wrap);
+        document.addEventListener("visibilitychange", vis);
+        return () => { alive = false; if (raf) cancelAnimationFrame(raf); if (ro) ro.disconnect(); document.removeEventListener("visibilitychange", vis); st.current.redraw = null; };
+      }, []);
+      const near = (e) => {
+        const r = cvRef.current.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+        let best = null, bd = 1e9;
+        st.current.hit.forEach((h) => { const d = Math.hypot(h.x - x, h.y - y); if (d <= h.r + 6 && d < bd) { bd = d; best = h; } });
+        return best;
+      };
+      const onDown = (e) => { st.current.drag = { x: e.clientX, y: e.clientY, moved: false }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {} };
+      const onMove = (e) => {
+        const s = st.current, d = s.drag;
+        if (d) {
+          const dx = e.clientX - d.x, dy = e.clientY - d.y;
+          if (Math.abs(dx) + Math.abs(dy) > 4) d.moved = true;
+          s.yaw += dx * 0.008; s.vy = dx * 0.002;
+          if (e.pointerType !== "touch") s.pitch = Math.max(-0.7, Math.min(0.7, s.pitch + dy * 0.006));
+          d.x = e.clientX; d.y = e.clientY;
+        } else if (e.pointerType === "mouse") { const h = near(e); s.hov = h ? { k: h.k, i: h.i } : null; }
+        if (s.redraw) s.redraw();
+      };
+      const onUp = (e) => {
+        const d = st.current.drag; st.current.drag = null;
+        if (d && !d.moved) { const h = near(e); setSel(h ? { k: h.k, i: h.i } : null); }
+      };
+      const item = sel ? (sel.k === "d" ? dia[sel.i] : fech[sel.i]) : null;
+      const cap = item ? (sel.k === "d" ? String(item.texto || "") : [item.titulo, (item.feito || []).join(" · ")].filter(Boolean).join(" — ")) : "";
+      const stat = (n, t) => <div style={{ flex: "1 1 0", minWidth: 0, textAlign: "center", border: "1px solid rgba(167,139,250,0.3)", borderRadius: 12, padding: "8px 4px", background: "rgba(167,139,250,0.06)" }}><div className="font-hud font-bold" style={{ fontSize: 20, color: "#FB923C", lineHeight: 1 }}>{n}</div><div className="font-mono" style={{ fontSize: 8.5, letterSpacing: "0.08em", color: "#94A3B8", marginTop: 4 }}>{t}</div></div>;
+      const nos = ((data.bastidores && data.bastidores.nos) || []).length;
+      return (
+        <div>
+          <style>{".cfx-nuc{position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(167,139,250,.4);background:radial-gradient(ellipse at 50% 45%,#10203a 0%,#07101d 62%,#04080f 100%);box-shadow:inset 0 0 40px rgba(34,211,238,.06)}.cfx-nuc canvas{display:block;width:100%;touch-action:pan-y;cursor:grab}.cfx-nuc canvas:active{cursor:grabbing}.cfx-nuc .tg{position:absolute;left:10px;top:9px;font:800 9px/1 ui-monospace,monospace;letter-spacing:.14em;color:#FDBA74;display:flex;align-items:center;gap:6px;pointer-events:none}.cfx-nuc .tg i{width:6px;height:6px;border-radius:50%;background:#EF4444;box-shadow:0 0 8px #EF4444;animation:cfxnb 1.4s ease-in-out infinite}.cfx-nuc .sc{position:absolute;left:0;right:0;top:-30%;height:30%;background:linear-gradient(transparent,rgba(34,211,238,.07),transparent);pointer-events:none;animation:cfxns 6s linear infinite}@keyframes cfxnb{0%,100%{opacity:1}50%{opacity:.25}}@keyframes cfxns{to{transform:translateY(430%)}}@media (prefers-reduced-motion:reduce){.cfx-nuc .tg i,.cfx-nuc .sc{animation:none}}"}</style>
+          <div ref={wrapRef} className="cfx-nuc">
+            <canvas ref={cvRef} role="img" aria-label="Núcleo da Claudinha em 3D: cada ponto de luz é uma entrada do diário ou um dia fechado" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { st.current.drag = null; }} onPointerLeave={() => { st.current.hov = null; }} />
+            <div className="tg"><i></i>NÚCLEO · AO VIVO</div><div className="sc"></div>
+          </div>
+          <div className="font-mono" style={{ fontSize: 10, color: "#94A3B8", margin: "8px 2px 10px", letterSpacing: "0.06em" }}>● laranja = Diário · ● ciano = dias fechados · arraste para girar · toque num ponto para abrir</div>
+          <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>{stat((data.diario || []).length, "DIÁRIO")}{stat((data.fecharDia || []).length, "DIAS FECHADOS")}{stat(nos, "NÓS NOS BASTIDORES")}</div>
+          <div role="status" aria-live="polite" style={{ border: "1px solid rgba(251,146,60,0.4)", background: "rgba(251,146,60,0.07)", borderRadius: 14, padding: "12px 14px", minHeight: 74 }}>
+            {item ? (<><div className="font-mono" style={{ fontSize: 10, color: sel.k === "d" ? "#FDBA74" : "#67E8F9", letterSpacing: "0.1em", marginBottom: 4 }}>{(sel.k === "d" ? "DIÁRIO · " : "FECHAR O DIA · ") + (item.data || "")}</div><div style={{ fontSize: 13, lineHeight: 1.5, color: "#F1F5F9", wordBreak: "break-word" }}>{cap.length > 420 ? cap.slice(0, 420) + "…" : cap}</div></>)
+              : <div style={{ fontSize: 13, lineHeight: 1.5, color: "#94A3B8" }}>Cada ponto de luz é uma lembrança do meu espaço. Toque em um para ler.</div>}
+          </div>
+        </div>
+      );
+    }
+
     function ClaTurno({ T }) {
       const ecg = "M0 30 H70 L78 30 L84 8 L92 52 L99 30 H170 L178 30 L184 14 L191 46 L197 30 H300 L308 30 L314 6 L322 54 L329 30 H400";
       const lis = (arr, mark, color) => (Array.isArray(arr) ? arr : []).map((t, i) => (
@@ -2328,7 +2508,7 @@
         window.addEventListener("keydown", k);
         return () => window.removeEventListener("keydown", k);
       }, []);
-      const TITLES = { pauta: "PAUTA DO DIA", radar: "RADAR DE TENDÊNCIAS", diario: "DIÁRIO", fecha: "FECHAR O DIA", bastidores: "BASTIDORES", turno: "TURNO DA CLÁUDIA" };
+      const TITLES = { pauta: "PAUTA DO DIA", radar: "RADAR DE TENDÊNCIAS", diario: "DIÁRIO", fecha: "FECHAR O DIA", bastidores: "BASTIDORES", turno: "TURNO DA CLÁUDIA", nucleo: "NÚCLEO 3D" };
       const sec = (label, color) => <div className="font-mono" style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.12em", color, margin: "14px 0 6px" }}>{label}</div>;
       const li = (t, i, mark, color) => (
         <div key={i} style={{ display: "flex", gap: 8, fontSize: 13, lineHeight: 1.45, color: "#E2E8F0", marginBottom: 6 }}>
@@ -2338,7 +2518,9 @@
       const card = (key, children) => <div key={key} style={{ border: "1px solid rgba(167,139,250,0.3)", background: "rgba(167,139,250,0.06)", borderRadius: 14, padding: "12px 14px", marginBottom: 12 }}>{children}</div>;
       const chip = (t) => <span className="font-mono" style={{ fontSize: 10, color: "#C4B5FD", letterSpacing: "0.08em" }}>{t}</span>;
       let body = null;
-      if (which === "turno") {
+      if (which === "nucleo") {
+        body = <ClaNucleo data={data} />;
+      } else if (which === "turno") {
         body = <ClaTurno T={data.turno || {}} />;
       } else if (which === "bastidores") {
         body = <Bastidores data={data} />;
@@ -2390,7 +2572,7 @@
               </div>
               <button type="button" onClick={onClose} aria-label="Fechar" style={{ width: 34, height: 34, borderRadius: 10, border: "1px solid rgba(249,115,22,0.6)", background: "rgba(249,115,22,0.12)", color: "#FB923C", fontWeight: 800, cursor: "pointer" }}>✕</button>
             </div>
-            <div className="hud-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "14px 14px 6px" }}>{onGo ? <div className="cfx-tabs" role="tablist" aria-label="Espaço da Claudinha">{[["turno", "TURNO"], ["diario", "DIÁRIO"], ["fecha", "FECHAR O DIA"], ["pauta", "PAUTA"], ["radar", "RADAR"], ["bastidores", "BASTIDORES"]].filter((t) => claHas(data, t[0])).map((t) => <button key={t[0]} type="button" role="tab" aria-selected={t[0] === which} className={t[0] === which ? "on" : ""} onClick={() => onGo(t[0])}>{t[1]}</button>)}</div> : null}<ClaHero kind={which} />{which === "pauta" || which === "fecha" || which === "radar" ? <ClaBF /> : null}{body}</div>
+            <div className="hud-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "14px 14px 6px" }}>{onGo ? <div className="cfx-tabs" role="tablist" aria-label="Espaço da Claudinha">{[["nucleo", "NÚCLEO"], ["turno", "TURNO"], ["diario", "DIÁRIO"], ["fecha", "FECHAR O DIA"], ["pauta", "PAUTA"], ["radar", "RADAR"], ["bastidores", "BASTIDORES"]].filter((t) => claHas(data, t[0])).map((t) => <button key={t[0]} type="button" role="tab" aria-selected={t[0] === which} className={t[0] === which ? "on" : ""} onClick={() => onGo(t[0])}>{t[1]}</button>)}</div> : null}<ClaHero kind={which} />{which === "pauta" || which === "fecha" || which === "radar" ? <ClaBF /> : null}{body}</div>
             <div className="font-mono" style={{ flex: "0 0 auto", padding: "8px 14px", borderTop: "1px solid rgba(167,139,250,0.2)", fontSize: 9, color: "#64748B", letterSpacing: "0.08em" }}>{data.atualizado ? "ATUALIZADO EM " + data.atualizado : "CLAUDINHA · HOMEM BRUTO TV"}</div>
           </div>
         </div>
@@ -3028,6 +3210,7 @@
     }
 
     function MobileTV({ channels, ads, isMuted, setIsMuted, onBlocked, autoPlay, setAutoPlay, holdSec, onAdmin, chatTxt, claudinha, onOpenStudio }) {
+      const topo = useTopo();
       const initDeep = useRef(readItemParamsFromUrl(channels)).current;
       const initAdDeep = useRef(readAdParamFromUrl()).current;
       const [view, setView] = useState(initDeep ? "viewer" : initAdDeep ? "ad" : "mix");
@@ -3469,12 +3652,13 @@
         </div>
       );
       // ---------- TOPO (home, feed e ofertas) ----------
-      const LOGO_URL = ""; // Opcional: coloque ex. "logo.png" (subida no GitHub/Netlify) ou URL completa; vazio = "HB"
+      const LOGO_URL = (topo && topo.ativo !== false && topo.logo) || ""; // v3.33: logo vem do admin (Topo da TV); vazio = "HB". Opcional: coloque ex. "logo.png" (subida no GitHub/Netlify) ou URL completa; vazio = "HB"
       const subtitle = view === "mix" ? "SHOPEE TV · FEED" : view === "home" ? "SHOPEE TV · CANAIS" : view === "offers" ? "SHOPEE TV · OFERTAS" : "SHOPEE TV · CANAL " + (chIdx + 1) + "/" + channels.length;
       const topHeader = (extraRow) => (
         <>
           <div style={{ position: "sticky", top: 0, zIndex: 35, background: "#050A14" }}>
-          <div style={{ padding: "10px 12px 14px", background: "#07101D", borderBottom: "1px solid rgba(34,211,238,0.22)", boxShadow: "0 8px 18px rgba(0,0,0,0.35)" }}>
+          <TopoBanner t={topo} mobile />
+          <div style={{ padding: "10px 12px 14px", minHeight: (topo && topo.ativo !== false && +topo.alturaM > 0) ? +topo.alturaM : undefined, background: "#07101D", borderBottom: "1px solid rgba(34,211,238,0.22)", boxShadow: "0 8px 18px rgba(0,0,0,0.35)" }}>
             <div style={{ textAlign: "center", fontSize: "clamp(9.5px, 2.8vw, 12px)", color: "#F8FAFC", letterSpacing: "0.02em", lineHeight: 1.3, marginBottom: 8, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
               Rod_Oz - dhigoos@gmail.com - zap: 38.9247.6634
             </div>
@@ -3483,8 +3667,8 @@
                 {LOGO_URL ? <img src={LOGO_URL} alt="HB" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} /> : "HB"}
               </div>
               <div style={{ flex: 1, minWidth: 0, textAlign: "center" }}>
-                <div className="font-hud font-bold" style={{ fontSize: "clamp(16px, 5vw, 20px)", color: "#FB923C", letterSpacing: "0.06em", lineHeight: 1.1, whiteSpace: "nowrap" }}>HOMEM BRUTO</div>
-                <div className="font-mono" style={{ fontSize: "clamp(9px, 2.6vw, 10.5px)", color: "#67E8F9", letterSpacing: "0.08em", lineHeight: 1.35, marginTop: 3 }}>PRODUTOS RAIZ · PARA ELES &amp; ELAS</div>
+                <div className="font-hud font-bold" style={{ fontSize: "clamp(16px, 5vw, 20px)", color: "#FB923C", letterSpacing: "0.06em", lineHeight: 1.1, whiteSpace: "nowrap" }}>{(topo && topo.ativo !== false && topo.mTitulo) || "HOMEM BRUTO"}</div>
+                <div className="font-mono" style={{ fontSize: "clamp(9px, 2.6vw, 10.5px)", color: "#67E8F9", letterSpacing: "0.08em", lineHeight: 1.35, marginTop: 3 }}>{(topo && topo.ativo !== false && topo.mSub) || "PRODUTOS RAIZ · PARA ELES & ELAS"}</div>
               </div>
               <button type="button" aria-label="Menu" onClick={openDrawer}
                 style={{ flex: "0 0 50px", width: 50, height: 50, padding: 0, borderRadius: 14, border: "1px solid #F97316", background: "rgba(249,115,22,0.14)", color: "#FB923C", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
@@ -3546,7 +3730,7 @@
               <div onClick={() => setFlagOpen(false)} style={{ position: "fixed", inset: 0, zIndex: 40 }}></div>
               <div role="menu" style={{ position: "absolute", top: 66, left: 12, width: 284, maxWidth: "calc(100% - 24px)", padding: 10, borderRadius: 16, border: "1px solid rgba(167,139,250,0.5)", background: "#0B1626", boxShadow: "0 14px 34px rgba(0,0,0,0.55)", display: "flex", flexDirection: "column", gap: 4, zIndex: 50 }}>
                 <div className="font-mono" style={{ padding: "4px 6px 8px", fontSize: 10, letterSpacing: "0.12em", color: "#A78BFA" }}>CLAUDINHA · ESPAÇO DA CLÁUDIA</div>
-                {[["turno", "Turno da Cláudia"], ["pauta", "Pauta do dia"], ["radar", "Radar de tendências"], ["diario", "Diário"], ["fecha", "Fechar o dia"], ["bastidores", "Bastidores"]].map(([k, label]) => {
+                {[["nucleo", "Núcleo 3D"], ["turno", "Turno da Cláudia"], ["pauta", "Pauta do dia"], ["radar", "Radar de tendências"], ["diario", "Diário"], ["fecha", "Fechar o dia"], ["bastidores", "Bastidores"]].map(([k, label]) => {
                   const on = claHas(claudinha, k);
                   return (
                     <button key={k} type="button" role="menuitem" disabled={!on} onClick={on ? () => { setFlagOpen(false); setClaOpen(k); } : undefined}
@@ -4489,6 +4673,8 @@
       const [isMuted, setIsMuted] = useState(() => hbSoundAllowed() === false);
       // v3.30: sem toque ainda no navegador = abre mudo na hora e mostra a faixa "toque para ligar o som"
       const [soundHint, setSoundHint] = useState(() => hbSoundAllowed() === false);
+      const topo = useTopo(); // v3.33: topo editavel (texto, logo, banner, altura)
+      const topoOn = !!(topo && topo.ativo !== false);
       // som: se o navegador bloqueou o som automático, o primeiro clique/toque/tecla do visitante liga o som (30%)
       const autoMutedRef = useRef(hbSoundAllowed() === false);
       const reportBlocked = () => { autoMutedRef.current = true; setIsMuted(true); setSoundHint(true); };
@@ -5193,25 +5379,27 @@
               />
           ) : (<>
           {/* HEADER PÚBLICO */}
-          <header className="hb-header flex items-center justify-between gap-3 border-b border-cyan-500/20 pb-2 text-xs">
+          {topoOn ? <TopoBanner t={topo} /> : null}
+          <header className="hb-header flex items-center justify-between gap-3 border-b border-cyan-500/20 pb-2 text-xs" style={(topoOn && +topo.altura > 0) ? { minHeight: +topo.altura } : undefined}>
             <div className="flex items-center gap-3 min-w-0 flex-1">
               <div 
-                className="hb-logo w-8 h-8 rounded-lg bg-orange-600/30 border border-orange-500 flex items-center justify-center font-hud font-bold text-orange-400 text-xs shadow-[0_0_12px_rgba(249,115,22,0.4)] cursor-pointer select-none hover:scale-105 transition"
+                className={"hb-logo rounded-lg flex items-center justify-center font-hud font-bold text-orange-400 text-xs cursor-pointer select-none hover:scale-105 transition " + ((topoOn && topo.logo) ? "" : "w-8 h-8 bg-orange-600/30 border border-orange-500 shadow-[0_0_12px_rgba(249,115,22,0.4)]")}
+                style={(topoOn && topo.logo) ? { width: Math.max(24, Math.min(120, +topo.logoTam || 40)), height: Math.max(24, Math.min(120, +topo.logoTam || 40)), flex: "0 0 auto" } : undefined}
               >
-                HB
+                {(topoOn && topo.logo) ? <img src={topo.logo} alt="Logo" style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} /> : "HB"}
               </div>
 
               <div className="min-w-0">
                 <div className="flex items-center gap-2 min-w-0">
                   <h1 className="font-hud font-bold text-sm tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-yellow-300 to-cyan-300 min-w-0 truncate">
-                    BRUTE_MAN TV™ - ENTRETENIMENTO RAIZ
+                    {(topoOn && topo.titulo) || "BRUTE_MAN TV™ - ENTRETENIMENTO RAIZ"}
                   </h1>
-                  <span className="shrink-0 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-cyan-950 text-cyan-300 border border-cyan-500/40">
+                  {(topoOn && topo.chip === false) ? null : <span className="shrink-0 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-cyan-950 text-cyan-300 border border-cyan-500/40">
                     CANAL {currentIndex + 1}/{channels.length}
-                  </span>
+                  </span>}
                 </div>
-                <p className="text-[9px] font-mono text-cyan-400/70 truncate" title="TRANSMISSÃO 24/7 • Produtos para Brutos e Brutas : dhigoos@gmail.com & ESPAÇO CLAUDINHA">
-                  TRANSMISSÃO 24/7 • Produtos para Brutos e Brutas : dhigoos@gmail.com & ESPAÇO CLAUDINHA
+                <p className="text-[9px] font-mono text-cyan-400/70 truncate" title={(topoOn && topo.subtitulo) || "TRANSMISSÃO 24/7 • Produtos para Brutos e Brutas : dhigoos@gmail.com & ESPAÇO CLAUDINHA"}>
+                  {(topoOn && topo.subtitulo) || "TRANSMISSÃO 24/7 • Produtos para Brutos e Brutas : dhigoos@gmail.com & ESPAÇO CLAUDINHA"}
                 </p>
               </div>
             </div>
@@ -5348,6 +5536,7 @@
                 <div role="menu" style={{ position: "fixed", top: 52, right: 16, zIndex: 60, width: 284, maxWidth: "calc(100% - 24px)", padding: 10, borderRadius: 16, border: "1px solid rgba(167,139,250,0.5)", background: "#0B1626", boxShadow: "0 14px 34px rgba(0,0,0,0.55)", display: "flex", flexDirection: "column", gap: 4, zIndex: 50 }}>
                   <div className="font-mono" style={{ padding: "4px 6px 8px", fontSize: 10, letterSpacing: "0.12em", color: "#A78BFA" }}>CLAUDINHA · ESPAÇO DA CLÁUDIA</div>
                   {[
+                    { k: "nucleo", label: "Núcleo 3D", icon: <><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon><polyline points="3 7 12 12 21 7"></polyline><line x1="12" y1="12" x2="12" y2="22"></line></> },
                     { k: "turno", label: "Turno da Cláudia", icon: <><path d="M3 12h4l3-8 4 16 3-8h4"></path></> },
                     { k: "pauta", label: "Pauta do dia", icon: <><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></> },
                     { k: "radar", label: "Radar de tendências", icon: <><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></> },
@@ -5407,6 +5596,7 @@
                 <div role="menu" style={{ position: "absolute", top: 66, right: 12, width: 284, maxWidth: "calc(100% - 24px)", padding: 10, borderRadius: 16, border: "1px solid rgba(167,139,250,0.5)", background: "#0B1626", boxShadow: "0 14px 34px rgba(0,0,0,0.55)", display: "flex", flexDirection: "column", gap: 4, zIndex: 50 }}>
                   <div className="font-mono" style={{ padding: "4px 6px 8px", fontSize: 10, letterSpacing: "0.12em", color: "#A78BFA" }}>CLAUDINHA · ESPAÇO DA CLÁUDIA</div>
                   {[
+                    { k: "nucleo", label: "Núcleo 3D", icon: <><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon><polyline points="3 7 12 12 21 7"></polyline><line x1="12" y1="12" x2="12" y2="22"></line></> },
                     { k: "turno", label: "Turno da Cláudia", icon: <><path d="M3 12h4l3-8 4 16 3-8h4"></path></> },
                     { k: "pauta", label: "Pauta do dia", icon: <><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></> },
                     { k: "radar", label: "Radar de tendências", icon: <><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></> },

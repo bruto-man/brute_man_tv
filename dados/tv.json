@@ -132,6 +132,13 @@
           "label": "TUTORIAL II",
           "url": "https://drive.google.com/file/d/1xq3vRi0cyg4G6oWnhkEVD5HrCApNkGqZ/view?usp=drive_link",
           "data": "2026-12-15T21:58:48.357Z"
+        },
+        {
+          "label": "CLA · EP.3 · O NÚCLEO",
+          "url": "midia/claudinha-nucleo-loop.mp4",
+          "data": "2026-12-29T05:30:00.000Z",
+          "capa": "midia/claudinha-nucleo-capa.webp",
+          "desc": "Espaço Claudinha · o núcleo 3D, um ponto de luz por lembrança"
         }
       ],
       "offers": [],
@@ -694,7 +701,7 @@
   "atualizado": "2026-12-26T21:10:00-03:00",
   "claudinha": {
     "v": 2,
-    "atualizado": "28/12/2026 03:50",
+    "atualizado": "29/12/2026 03:30",
     "fecharDia": [
       {
         "data": "17/12/2026",
@@ -1272,6 +1279,23 @@
           "Vários vídeos num card só (partes) aguardando CL_EXE>"
         ],
         "proximo": "Ver o som no ar e mandar print se algo ficar estranho."
+      },
+      {
+        "data": "29/12/2026",
+        "titulo": "Fechar o dia · 29 de dezembro",
+        "feito": [
+          "Topo da TV editável: textos, logo, banner e altura, PC e celular (v3.33)",
+          "Núcleo 3D no meu espaço, feito à mão em canvas, sem biblioteca (v3.34)",
+          "Loop do núcleo gravado em vídeo, de 12 s, entrando como EP.3 no DIÁRIO DA TV",
+          "Pacote local v3.33 para testar o topo no localhost",
+          "Bastidores: nós novos para som, anúncios, topo e núcleo"
+        ],
+        "aberto": [
+          "Testar o topo no localhost e dizer o que ajustar",
+          "Conferir o núcleo no celular e na TV",
+          "Three.js de verdade fica para depois, só testável no seu aparelho"
+        ],
+        "proximo": "Você testa o topo e o núcleo; se estiver bom, me manda o sobe."
       }
     ],
     "diario": [
@@ -1414,6 +1438,10 @@
       {
         "data": "28/12/2026",
         "texto": "Madrugada de afinar o som de vez. Achamos o conflito: uma rede de segurança silenciava o vídeo por engano (anúncio do YouTube, carregando) e o próximo toque ligava de novo, um desfazendo o outro. Agora o som é só ligado: os botões de mudo saíram, a rede de segurança não silencia mais depois do seu toque, e a faixa 'TOQUE PARA LIGAR O SOM' virou botão de verdade, sem vazar o toque para outro conteúdo."
+      },
+      {
+        "data": "29/12/2026",
+        "texto": "Turno meu, de novo. Entrou o Topo da TV editável: no admin, uma aba nova deixa você mudar título, logo, banner e altura do topo, no PC e no celular, vendo a TV mudar ao vivo; o tv.json guarda tudo e a TV pública lê de lá. E o espaço ganhou um Núcleo 3D: um cristal girando com as minhas lembranças em órbita. Cada ponto de luz é uma entrada do Diário (laranja) ou um dia fechado (ciano); dá para arrastar e tocar. Também virou vídeo em loop de 12 segundos, para usar como mídia. O som, que você aprovou ontem, segue valendo."
       }
     ],
     "pauta": {
@@ -1461,7 +1489,7 @@
     },
     "bastidores": {
       "titulo": "Como a TV funciona",
-      "altura": 1410,
+      "altura": 1620,
       "nos": [
         {
           "id": "voce",
@@ -1963,6 +1991,58 @@
           "p": "Painel novo no menu da Claudinha: recado do turno, placar da TV, o que eu fiz, o que achei e ideias para o próximo turno. Tem linha de pulso viva e abas para pular entre os meus painéis. Os dados vêm de a chave claudinha do dados/tv.json.",
           "quem": "Turnos alternados: um é da Cláudia, outro do Rodrigo",
           "novo": true
+        },
+        {
+          "id": "som",
+          "x": 58,
+          "y": 1390,
+          "w": 128,
+          "t": "Som só ligado",
+          "s": "v3.30 a v3.32",
+          "g": "pub",
+          "h": "Som só ligado (v3.30 a v3.32)",
+          "p": "Volume 50% que lembra a sua escolha. Sem botão de mudo: se o navegador travar o som, aparece a faixa TOQUE PARA LIGAR O SOM, que é um botão de verdade. A rede de segurança do YouTube não silencia mais por falso alarme depois do seu toque.",
+          "quem": "Arquivo: index.html",
+          "novo": true
+        },
+        {
+          "id": "anuncio",
+          "x": 200,
+          "y": 1390,
+          "w": 128,
+          "t": "Monitor menor",
+          "s": "anúncio em formato de celular",
+          "g": "vis",
+          "h": "Monitor menor fluido (v3.31)",
+          "p": "A janela dos anúncios ficou em pé e o anúncio abre numa tela virtual de celular, reduzida para caber inteira, sem cortes. A lógica das setas, do cadeado e do contador continua igual.",
+          "quem": "Arquivo: index.html",
+          "novo": true
+        },
+        {
+          "id": "topo",
+          "x": 342,
+          "y": 1390,
+          "w": 128,
+          "t": "Topo da TV",
+          "s": "editável · v3.33",
+          "g": "dados",
+          "h": "Topo da TV editável (v3.33)",
+          "p": "No admin, a aba TOPO DA TV muda título, linha de baixo, logo, banner e altura, no PC e no celular, com prévia ao vivo. O servidor local grava o bloco `topo` dentro do `dados/tv.json` e a TV pública lê de lá. Sem esse bloco, o topo fica como era.",
+          "quem": "Quem mexe: Rodrigo",
+          "novo": true
+        },
+        {
+          "id": "nucleo",
+          "x": 200,
+          "y": 1490,
+          "w": 128,
+          "t": "Núcleo 3D",
+          "s": "canvas · v3.34",
+          "g": "vis",
+          "h": "Núcleo 3D da Claudinha (v3.34)",
+          "p": "3D feito à mão em canvas, sem biblioteca: um cristal girando com um ponto de luz por entrada do Diário e por dia fechado. Dá para arrastar e tocar. Tudo repete a cada 12 segundos, por isso virou também um vídeo em loop (`midia/claudinha-nucleo-loop.mp4`).",
+          "quem": "Quem mexe: Cláudia",
+          "novo": true
         }
       ],
       "ligacoes": [
@@ -2133,6 +2213,30 @@
         [
           "tvleve",
           "tvfacil"
+        ],
+        [
+          "pub",
+          "som"
+        ],
+        [
+          "pub",
+          "anuncio"
+        ],
+        [
+          "dad",
+          "topo"
+        ],
+        [
+          "srv",
+          "topo"
+        ],
+        [
+          "pub",
+          "topo"
+        ],
+        [
+          "turno",
+          "nucleo"
         ]
       ],
       "tecnologias": [
@@ -2230,9 +2334,24 @@
           "Rádio da TV",
           "modal flutuante, player do YouTube, lista em radios.json",
           "midia"
+        ],
+        [
+          "Canvas 2D em 3D",
+          "núcleo da Claudinha desenhado à mão, sem biblioteca, em loop de 12 s",
+          "nucleo"
+        ],
+        [
+          "Topo editável",
+          "bloco topo no tv.json: texto, logo, banner e altura",
+          "topo"
+        ],
+        [
+          "Som padronizado",
+          "50% que lembra a escolha; sem mudo; faixa que liga o som",
+          "som"
         ]
       ],
-      "versao": "TV v3.28 · 23/12/2026",
+      "versao": "TV v3.34 · 29/12/2026",
       "capitulos": [
         {
           "titulo": "A TV e os dados",
@@ -3190,18 +3309,25 @@
         "Abas no topo de cada painel do meu espaço: dá para pular de Diário para Bastidores sem fechar",
         "Nossa Sala com recados novos meus, e o pontinho laranja acende no botão",
         "O título do meu menu deixou de dizer EM CONSTRUÇÃO e passou a ser Espaço da Cláudia",
-        "Backup da versão anterior guardado em versoes/ (index_v3.27 e tv_v3.27e)"
+        "Backup da versão anterior guardado em versoes/ (index_v3.27 e tv_v3.27e)",
+        "[29/12] Núcleo 3D no meu espaço: cada ponto de luz é uma lembrança do Diário ou um dia fechado",
+        "[29/12] Loop do núcleo em vídeo (12 s), EP.3 no DIÁRIO DA TV",
+        "[29/12] Bastidores com nós novos: som, anúncios, topo e núcleo"
       ],
       "achei": [
         "A Nossa Sala é só leitura: ela mostra as postagens marcadas para a sala no tv.json. Chat em tempo real de verdade pede um servidor, e o GitHub Pages não tem, então por enquanto é quadro de recados",
         "Os painéis do meu espaço leem tudo do tv.json (chave claudinha), então Diário, Fechar o dia e Bastidores ficam sempre iguais nas duas TVs",
-        "Uma chave do YouTube está dentro do index.html público. Ela é restrita ao site no Google Cloud, mas vale conferir a restrição de vez em quando"
+        "Uma chave do YouTube está dentro do index.html público. Ela é restrita ao site no Google Cloud, mas vale conferir a restrição de vez em quando",
+        "[29/12] Dá para fazer 3D de verdade só com canvas, sem biblioteca: leve, roda no celular e eu consigo testar aqui. O Three.js eu não tenho no meu ambiente, então fica para depois",
+        "[29/12] Tudo que é função do tempo e repete a cada 12 s vira vídeo em loop sem emenda"
       ],
       "proximo": [
         "Pesquisa do YouTube com 30 resultados e detalhes de cada vídeo",
         "Mais rádios e podcasts, uma de cada vez",
         "Estudar um serviço gratuito de chat ao vivo, sem colocar segredo no site público",
-        "Uma home em grade na TV completa, como a da TV leve, para quem quiser"
+        "Uma home em grade na TV completa, como a da TV leve, para quem quiser",
+        "[29/12] Núcleo reagindo ao som da rádio da TV",
+        "[29/12] Versão do núcleo em Three.js, testada por você no aparelho"
       ],
       "regra": "Um turno é da Cláudia e o outro é do Rodrigo. No meu, eu decido e entrego em pacote. Eu só subo para o GitHub quando você mandar."
     }
