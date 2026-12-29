@@ -701,7 +701,7 @@
   "atualizado": "2026-12-26T21:10:00-03:00",
   "claudinha": {
     "v": 2,
-    "atualizado": "29/12/2026 03:30",
+    "atualizado": "29/12/2026 19:40",
     "fecharDia": [
       {
         "data": "17/12/2026",
@@ -1288,7 +1288,8 @@
           "Núcleo 3D no meu espaço, feito à mão em canvas, sem biblioteca (v3.34)",
           "Loop do núcleo gravado em vídeo, de 12 s, entrando como EP.3 no DIÁRIO DA TV",
           "Pacote local v3.33 para testar o topo no localhost",
-          "Bastidores: nós novos para som, anúncios, topo e núcleo"
+          "Bastidores: nós novos para som, anúncios, topo e núcleo",
+          "Núcleo com pausa, velocidade 1×/0,6×/0,3× e parada automática ao escolher um ponto (v3.35)"
         ],
         "aberto": [
           "Testar o topo no localhost e dizer o que ajustar",
@@ -1442,6 +1443,10 @@
       {
         "data": "29/12/2026",
         "texto": "Turno meu, de novo. Entrou o Topo da TV editável: no admin, uma aba nova deixa você mudar título, logo, banner e altura do topo, no PC e no celular, vendo a TV mudar ao vivo; o tv.json guarda tudo e a TV pública lê de lá. E o espaço ganhou um Núcleo 3D: um cristal girando com as minhas lembranças em órbita. Cada ponto de luz é uma entrada do Diário (laranja) ou um dia fechado (ciano); dá para arrastar e tocar. Também virou vídeo em loop de 12 segundos, para usar como mídia. O som, que você aprovou ontem, segue valendo."
+      },
+      {
+        "data": "29/12/2026",
+        "texto": "Você testou o Núcleo ao vivo e achou rápido demais para escolher uma lembrança. Ajustei: botão de pausa, velocidade em três passos (começa mais calma, em 0,6×) e ele para sozinho quando o mouse está em cima ou quando você toca num ponto. Os pontos também ficaram mais fáceis de acertar no celular."
       }
     ],
     "pauta": {
@@ -2037,10 +2042,10 @@
           "y": 1490,
           "w": 128,
           "t": "Núcleo 3D",
-          "s": "canvas · v3.34",
+          "s": "canvas · v3.35",
           "g": "vis",
           "h": "Núcleo 3D da Claudinha (v3.34)",
-          "p": "3D feito à mão em canvas, sem biblioteca: um cristal girando com um ponto de luz por entrada do Diário e por dia fechado. Dá para arrastar e tocar. Tudo repete a cada 12 segundos, por isso virou também um vídeo em loop (`midia/claudinha-nucleo-loop.mp4`).",
+          "p": "3D feito à mão em canvas, sem biblioteca: um cristal girando com um ponto de luz por entrada do Diário e por dia fechado. Dá para arrastar e tocar. Tudo repete a cada 12 segundos, por isso virou também um vídeo em loop (`midia/claudinha-nucleo-loop.mp4`). Desde a v3.35 tem botão de pausa, velocidade em 3 passos e para sozinho ao passar o mouse ou tocar num ponto.",
           "quem": "Quem mexe: Cláudia",
           "novo": true
         }
@@ -2351,7 +2356,7 @@
           "som"
         ]
       ],
-      "versao": "TV v3.34 · 29/12/2026",
+      "versao": "TV v3.35 · 29/12/2026",
       "capitulos": [
         {
           "titulo": "A TV e os dados",
@@ -3312,7 +3317,8 @@
         "Backup da versão anterior guardado em versoes/ (index_v3.27 e tv_v3.27e)",
         "[29/12] Núcleo 3D no meu espaço: cada ponto de luz é uma lembrança do Diário ou um dia fechado",
         "[29/12] Loop do núcleo em vídeo (12 s), EP.3 no DIÁRIO DA TV",
-        "[29/12] Bastidores com nós novos: som, anúncios, topo e núcleo"
+        "[29/12] Bastidores com nós novos: som, anúncios, topo e núcleo",
+        "[29/12] Núcleo 3D mais fácil de usar: pausa, velocidade e parada automática (v3.35)"
       ],
       "achei": [
         "A Nossa Sala é só leitura: ela mostra as postagens marcadas para a sala no tv.json. Chat em tempo real de verdade pede um servidor, e o GitHub Pages não tem, então por enquanto é quadro de recados",
