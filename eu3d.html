@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BRUTE_MAN TV · Rodrigo_Oz 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;background:#04080f;color:#e2e8f0;overflow:hidden;font-family:"Share Tech Mono",ui-monospace,monospace}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+  #c:active{cursor:grabbing}
+  .hud{position:fixed;left:0;right:0;display:flex;gap:8px;align-items:center;padding:10px max(12px,env(safe-area-inset-left));z-index:3;pointer-events:none}
+  .top{top:env(safe-area-inset-top,0)}.bot{bottom:env(safe-area-inset-bottom,0);flex-wrap:wrap;font-size:11px;letter-spacing:.06em;color:#94a3b8}
+  .tag{font-size:10px;letter-spacing:.16em;color:#fdba74;display:flex;align-items:center;gap:6px}
+  .tag i{width:6px;height:6px;border-radius:50%;background:#ef4444;box-shadow:0 0 8px #ef4444;animation:b 1.4s ease-in-out infinite}
+  @keyframes b{50%{opacity:.25}}
+  .sp{flex:1}
+  .btn{pointer-events:auto;min-width:36px;height:32px;padding:0 10px;border-radius:9px;border:1px solid rgba(253,186,116,.5);background:rgba(7,16,29,.72);color:#fdba74;font:700 12px/1 "Share Tech Mono",monospace;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+  .btn:hover,.btn:focus-visible{background:rgba(251,146,60,.2);outline:none;box-shadow:0 0 10px rgba(251,146,60,.45)}
+  .cred{position:fixed;left:0;right:0;bottom:calc(34px + env(safe-area-inset-bottom,0px));text-align:center;z-index:3;pointer-events:none;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#94a3b8;text-shadow:0 0 10px rgba(251,146,60,.5)}.cred b{color:#fdba74;font-weight:700;animation:glw 3.2s ease-in-out infinite}@keyframes glw{50%{text-shadow:0 0 12px #fb923c;color:#ffe2b8}}@media (prefers-reduced-motion:reduce){.cred b{animation:none}}
+  #msg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:4;font-size:14px;line-height:1.6;color:#fdba74;background:#04080f}
+  #msg b{color:#67e8f9}
+  .ok{color:#34d399}.warn{color:#fbbf24}
+  @media (prefers-reduced-motion:reduce){.tag i{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Foto do Rodrigo em 3D com o logo BRUTE_MAN TV"></canvas>
+<div class="hud top"><div class="tag"><i></i>RODRIGO_OZ · 3D</div><div class="sp"></div>
+  <button class="btn" id="br" type="button" aria-label="Mudar o relevo">RELEVO 2</button>
+  <button class="btn" id="bp" type="button" aria-label="Pausar o movimento">⏸</button>
+  <a class="btn" href="./">← TV</a></div>
+<div class="cred" aria-label="Crédito">✦ Create by <b>Claudinha CEO</b> ✦</div>
+<div class="hud bot"><span id="st">carregando…</span><span class="sp"></span><span>arraste para girar</span></div>
+<div id="msg" role="alert"></div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var msg = $("msg"), st = $("st");
+  function fail(t) { msg.innerHTML = t + '<br><br><a class="btn" style="display:inline-flex" href="./">← voltar para a TV</a>'; msg.style.display = "flex"; }
+  window.addEventListener("error", function (e) { if (!window.__okStart) fail("Algo falhou ao iniciar:<br><b>" + (e.message || "erro") + "</b>"); });
+
+  var FOTO = "midia/eu3d.webp";
+
+  // ---- mapa de profundidade "de mentira" a partir da foto (rosto/chapéu mais perto, bordas mais longe) ----
+  function boxBlur(a, w, h, r) {
+    var t = new Float32Array(a.length), o = new Float32Array(a.length), x, y, k, s, n;
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) { s = 0; n = 0; for (k = -r; k <= r; k++) { var xx = x + k; if (xx >= 0 && xx < w) { s += a[y * w + xx]; n++; } } t[y * w + x] = s / n; }
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) { s = 0; n = 0; for (k = -r; k <= r; k++) { var yy = y + k; if (yy >= 0 && yy < h) { s += t[yy * w + x]; n++; } } o[y * w + x] = s / n; }
+    return o;
+  }
+  function makeDepth(img) {
+    var W = 200, H = Math.round(W * img.naturalHeight / img.naturalWidth), c = document.createElement("canvas"); c.width = W; c.height = H;
+    var g = c.getContext("2d"); g.drawImage(img, 0, 0, W, H);
+    var d = g.getImageData(0, 0, W, H).data, lum = new Float32Array(W * H), i, x, y;
+    for (i = 0; i < W * H; i++) lum[i] = (0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]) / 255;
+    lum = boxBlur(boxBlur(lum, W, H, 7), W, H, 7);
+    var dep = new Float32Array(W * H), mn = 9, mx = -9;
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+      var u = x / W, v = y / H, gx = (u - 0.56) / 0.34, gy = (v - 0.42) / 0.40, rad = Math.exp(-(gx * gx + gy * gy));
+      var ed = Math.min(1, Math.min(u, 1 - u, v, 1 - v) / 0.12);
+      var val = (0.72 * rad + 0.28 * (1 - lum[y * W + x])) * (0.35 + 0.65 * ed);
+      dep[y * W + x] = val; if (val < mn) mn = val; if (val > mx) mx = val;
+    }
+    var oc = document.createElement("canvas"); oc.width = W; oc.height = H; var og = oc.getContext("2d"), od = og.createImageData(W, H);
+    for (i = 0; i < W * H; i++) { var q = Math.round(255 * (dep[i] - mn) / (mx - mn || 1)); od.data[i * 4] = od.data[i * 4 + 1] = od.data[i * 4 + 2] = q; od.data[i * 4 + 3] = 255; }
+    og.putImageData(od, 0, 0); return oc;
+  }
+  window.__makeDepth = makeDepth;
+
+  var SRC = ["https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js", "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"];
+  var photo = null, three = false;
+  function ready() { if (photo && three) start(photo); }
+  function load(i) {
+    if (i >= SRC.length) return fail("Não consegui baixar a biblioteca 3D (Three.js).<br>Confira a internet e tente de novo.<br><b>A TV normal não é afetada.</b>");
+    var s = document.createElement("script"); s.src = SRC[i]; s.onload = function () { three = true; ready(); }; s.onerror = function () { load(i + 1); };
+    document.head.appendChild(s);
+  }
+  var im = new Image(); im.onload = function () { photo = im; ready(); }; im.onerror = function () { fail("Não achei a foto <b>" + FOTO + "</b>.<br>Ela precisa estar na pasta midia/ ao lado desta página."); }; im.src = FOTO;
+  load(0);
+
+  function start(img) {
+    if (!window.THREE) return fail("A biblioteca 3D carregou vazia.");
+    var T = window.THREE, cv = $("c"), renderer;
+    try { renderer = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: "high-performance" }); }
+    catch (e) { return fail("Este aparelho/navegador <b>não tem WebGL</b> (ou está desligado)."); }
+    window.__okStart = true;
+    var reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var dprMax = Math.min(2, window.devicePixelRatio || 1);
+    renderer.setPixelRatio(dprMax); renderer.setClearColor(0x04080f, 1);
+    var scene = new T.Scene(); scene.fog = new T.FogExp2(0x04080f, 0.05);
+    var cam = new T.PerspectiveCamera(48, 1, 0.1, 100); cam.position.set(0, 0.1, 10.5);
+    var root = new T.Group(); scene.add(root);
+
+    function mkTex(draw, w, h) {
+      var c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h);
+      var t = new T.CanvasTexture(c); t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.minFilter = T.LinearMipmapLinearFilter; return t;
+    }
+    function textDraw(str, font, mode, warm) { // mode: layer | front | glow ; warm: laranja ou ciano
+      return function (g, w, h) {
+        g.clearRect(0, 0, w, h); var fs = 200; g.font = font(fs); var tw = g.measureText(str).width, k = Math.min(1, (w * 0.94) / tw);
+        g.font = font(Math.round(fs * k)); g.textAlign = "center"; g.textBaseline = "middle"; var cx = w / 2, cy = h / 2;
+        if (mode === "glow") { g.shadowColor = warm ? "#fb923c" : "#22d3ee"; g.shadowBlur = 50; g.fillStyle = warm ? "#fb923c" : "#22d3ee"; g.fillText(str, cx, cy); g.fillText(str, cx, cy); return; }
+        if (mode === "layer") { g.fillStyle = "#fff"; g.fillText(str, cx, cy); return; }
+        var gr = g.createLinearGradient(0, h * 0.2, 0, h * 0.8);
+        if (warm) { gr.addColorStop(0, "#fff4d6"); gr.addColorStop(0.5, "#ffc36b"); gr.addColorStop(1, "#fb7a1f"); } else { gr.addColorStop(0, "#ecfeff"); gr.addColorStop(1, "#22d3ee"); }
+        g.fillStyle = gr; g.fillText(str, cx, cy); g.lineWidth = 2.5; g.strokeStyle = "rgba(255,255,255,.7)"; g.strokeText(str, cx, cy);
+      };
+    }
+    var ORB = function (fs) { return "900 " + fs + 'px Orbitron, "Arial Black", sans-serif'; };
+    var MONO = function (fs) { return fs + 'px "Share Tech Mono", ui-monospace, monospace'; };
+    function plane(tex, w, h, color, op, z, add) {
+      var m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: tex, color: color, transparent: true, opacity: op, depthWrite: false, blending: add ? T.AdditiveBlending : T.NormalBlending }));
+      m.position.z = z; return m;
+    }
+    // texto 3D em camadas: str, largura no mundo, camadas, profundidade
+    function text3d(str, font, W, layers, depth, warm) {
+      var CW = 2048, CH = 256, hh = W * CH / CW, grp = new T.Group(), i;
+      var tl = mkTex(textDraw(str, font, "layer", warm), CW, CH), tf = mkTex(textDraw(str, font, "front", warm), CW, CH), tg = mkTex(textDraw(str, font, "glow", warm), CW, CH);
+      grp.add(plane(tg, W * 1.05, hh * 1.05, 0xffffff, 0.5, -depth - 0.05, true));
+      for (i = layers; i >= 1; i--) { var f = i / layers, c = warm ? new T.Color(0.3 + 0.45 * (1 - f), 0.1 + 0.18 * (1 - f), 0.03) : new T.Color(0.02, 0.18 + 0.25 * (1 - f), 0.24 + 0.3 * (1 - f)); grp.add(plane(tl, W, hh, c, 1, -depth * f, false)); }
+      grp.add(plane(tf, W, hh, 0xffffff, 1, 0.02, false)); grp.add(plane(tg, W * 1.02, hh * 1.02, 0xffffff, 0.2, 0.04, true));
+      grp.userData.h = hh; return grp;
+    }
+
+    // ---------- a foto como relevo ----------
+    var PW = 4.3, PH = PW * img.naturalHeight / img.naturalWidth;
+    var tex = new T.Texture(img); tex.needsUpdate = true; tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); tex.minFilter = T.LinearMipmapLinearFilter;
+    var dtex = new T.CanvasTexture(window.__makeDepth(img));
+    var canDisp = renderer.capabilities.maxVertexTextures > 0;
+    var uni = { map: { value: tex }, dm: { value: dtex }, amt: { value: canDisp ? 0.75 : 0 }, time: { value: 0 } };
+    var mat = new T.ShaderMaterial({
+      uniforms: uni, transparent: true, depthWrite: false,
+      vertexShader: "uniform sampler2D dm;uniform float amt;varying vec2 vUv;void main(){vUv=uv;float d=texture2D(dm,uv).r;vec3 p=position;p.z+=d*amt;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);}",
+      fragmentShader: "uniform sampler2D map;uniform float time;varying vec2 vUv;void main(){vec4 c=texture2D(map,vUv);float e=smoothstep(0.0,0.05,vUv.x)*smoothstep(0.0,0.05,1.0-vUv.x)*smoothstep(0.0,0.04,vUv.y)*smoothstep(0.0,0.04,1.0-vUv.y);float band=exp(-pow((fract(time*0.1)*1.4-0.2-vUv.y)*12.0,2.0));c.rgb+=vec3(0.2,0.65,0.9)*band*0.4;c.rgb*=0.95+0.05*sin(vUv.y*700.0);gl_FragColor=vec4(c.rgb,e);}"
+    });
+    var face = new T.Mesh(new T.PlaneGeometry(PW, PH, 110, Math.round(110 * PH / PW)), mat); face.position.y = 0.2; root.add(face);
+    // moldura neon
+    var fr = new T.LineLoop(new T.BufferGeometry().setFromPoints([new T.Vector3(-PW / 2, -PH / 2, 0), new T.Vector3(PW / 2, -PH / 2, 0), new T.Vector3(PW / 2, PH / 2, 0), new T.Vector3(-PW / 2, PH / 2, 0)]), new T.LineBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.8 }));
+    fr.position.set(0, 0.2, -0.02); fr.scale.setScalar(1.03); root.add(fr);
+    var fr2 = fr.clone(); fr2.material = new T.LineBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.5 }); fr2.scale.setScalar(1.09); fr2.position.z = -0.3; root.add(fr2);
+
+    // ---------- textos ----------
+    var top = text3d("BRUTE_MAN TV", ORB, 4.6, 14, 0.38, true); top.position.set(0, PH / 2 + 0.2 + 0.55, 0.1); root.add(top);
+    var nome = text3d("RODRIGO_OZ", ORB, 3.4, 12, 0.3, false); nome.position.set(0, 0.2 - PH / 2 - 0.5, 0.2); root.add(nome);
+    var by = text3d("by Claudinha", MONO, 2.6, 8, 0.2, true); by.position.set(0, 0.2 - PH / 2 - 1.15, 0.2); root.add(by);
+
+    // ---------- fundo: cristal, partículas, grade ----------
+    var crystal = new T.Group(); crystal.position.set(0, 0.2, -3.6); crystal.scale.setScalar(3.2); root.add(crystal);
+    var ico = new T.LineSegments(new T.EdgesGeometry(new T.IcosahedronGeometry(1, 0)), new T.LineBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.35 }));
+    var oct = new T.LineSegments(new T.EdgesGeometry(new T.OctahedronGeometry(0.62, 0)), new T.LineBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.4 }));
+    crystal.add(ico, oct);
+    var sp = mkTex(function (g, w, h) { var r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.35, "rgba(255,255,255,.55)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, w, h); }, 64, 64);
+    var NP = 1300, pos = new Float32Array(NP * 3), col = new Float32Array(NP * 3), seed = 5;
+    function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+    for (var p = 0; p < NP; p++) {
+      var r = 3 + rnd() * 9, th = rnd() * 6.2832, u = rnd() * 2 - 1, s = Math.sqrt(1 - u * u);
+      pos[p * 3] = r * s * Math.cos(th); pos[p * 3 + 1] = r * u * 0.7; pos[p * 3 + 2] = r * s * Math.sin(th) - 2;
+      var warm = rnd() < 0.62; col[p * 3] = warm ? 1 : 0.2; col[p * 3 + 1] = warm ? 0.6 : 0.85; col[p * 3 + 2] = warm ? 0.25 : 1;
+    }
+    var pg = new T.BufferGeometry(); pg.setAttribute("position", new T.BufferAttribute(pos, 3)); pg.setAttribute("color", new T.BufferAttribute(col, 3));
+    var pts = new T.Points(pg, new T.PointsMaterial({ size: 0.11, map: sp, vertexColors: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending, sizeAttenuation: true })); scene.add(pts);
+    var grid = new T.GridHelper(40, 40, 0x1e3a5f, 0x0f2037); grid.position.y = -4.6; grid.material.transparent = true; grid.material.opacity = 0.5; scene.add(grid);
+
+    // ---------- tamanho / interação ----------
+    var TOTALH = PH + 3.4, TOTALW = 4.8;
+    function resize() {
+      var w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h;
+      var vh = 2 * Math.tan(24 * Math.PI / 180) * cam.position.z, vw = vh * cam.aspect;
+      root.scale.setScalar(Math.min(1.15, vh * 0.9 / TOTALH, vw * 0.94 / TOTALW)); root.position.y = -0.1; cam.updateProjectionMatrix();
+    }
+    window.addEventListener("resize", resize); resize();
+    var yaw = 0, pitch = 0, vy = 0, dragging = false, lx = 0, ly = 0, paused = false, lvl = 2, LV = [0, 0.4, 0.75, 1.2];
+    cv.addEventListener("pointerdown", function (e) { dragging = true; lx = e.clientX; ly = e.clientY; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
+    cv.addEventListener("pointermove", function (e) { if (!dragging) return; var dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY; yaw = Math.max(-1.1, Math.min(1.1, yaw + dx * 0.006)); vy = dx * 0.0012; pitch = Math.max(-0.4, Math.min(0.4, pitch + dy * 0.004)); });
+    function up() { dragging = false; } cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+    var bp = $("bp"); bp.addEventListener("click", function () { paused = !paused; bp.textContent = paused ? "▶" : "⏸"; bp.setAttribute("aria-label", paused ? "Retomar o movimento" : "Pausar o movimento"); });
+    var br = $("br"); function showLv() { br.textContent = "RELEVO " + lvl; if (canDisp) uni.amt.value = LV[lvl]; } showLv();
+    br.addEventListener("click", function () { lvl = (lvl + 1) % LV.length; showLv(); });
+    if (!canDisp) { br.style.display = "none"; }
+    if (reduce) { paused = true; bp.textContent = "▶"; }
+
+    var t = 0, last = 0, fr_ = 0, acc = 0, fps = 0, lowT = 0, dprNow = dprMax, hidden = false;
+    var gl = renderer.getContext(), ext = gl.getExtension("WEBGL_debug_renderer_info"), gpu = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : "GPU").slice(0, 36);
+    function loop(ms) {
+      requestAnimationFrame(loop); if (hidden) return;
+      var dt = last ? Math.min(0.1, (ms - last) / 1000) : 0; last = ms; if (!paused) t += dt;
+      if (!dragging) { yaw += vy; vy *= 0.94; yaw = Math.max(-1.1, Math.min(1.1, yaw)); }
+      var sway = reduce ? 0 : Math.sin(t * 0.6) * 0.3;
+      root.rotation.y += (yaw + sway - root.rotation.y) * 0.12; root.rotation.x += ((pitch + Math.sin(t * 0.45) * 0.04) - root.rotation.x) * 0.12;
+      ico.rotation.y = t * 0.35; ico.rotation.x = t * 0.18; oct.rotation.y = -t * 0.6; oct.rotation.z = t * 0.3; pts.rotation.y = t * 0.03;
+      fr2.rotation.z = Math.sin(t * 0.5) * 0.02; uni.time.value = t;
+      renderer.render(scene, cam); fr_++; acc += dt;
+      if (acc >= 0.5) {
+        fps = Math.round(fr_ / acc); fr_ = 0; acc = 0;
+        if (fps < 26 && !paused) { lowT += 0.5; if (lowT >= 3 && dprNow > 1) { dprNow = 1; renderer.setPixelRatio(1); resize(); lowT = 0; } } else lowT = 0;
+        st.innerHTML = 'WebGL <span class="ok">OK</span> · <span class="' + (fps >= 45 ? "ok" : fps >= 26 ? "warn" : "") + '">' + fps + " FPS</span> · " + gpu + (canDisp ? "" : " · sem relevo");
+      }
+    }
+    document.addEventListener("visibilitychange", function () { hidden = document.hidden; last = 0; });
+    var go = function () { requestAnimationFrame(loop); };
+    var started = false; function once() { if (!started) { started = true; go(); } }
+    // as fontes precisam estar prontas antes de desenhar os textos nas texturas: por isso os textos são criados depois
+    // (já foram criados acima com a fonte de reserva; recriamos quando a fonte chegar)
+    once();
+    if (document.fonts && document.fonts.load) {
+      Promise.all([document.fonts.load('900 120px Orbitron'), document.fonts.load('40px "Share Tech Mono"')]).then(function () {
+        rebuild();
+      }, function () {});
+    }
+    function rebuild() {
+      var ys = [top.position.y, nome.position.y, by.position.y];
+      root.remove(top); root.remove(nome); root.remove(by);
+      top = text3d("BRUTE_MAN TV", ORB, 4.6, 14, 0.38, true); top.position.set(0, ys[0], 0.1); root.add(top);
+      nome = text3d("RODRIGO_OZ", ORB, 3.4, 12, 0.3, false); nome.position.set(0, ys[1], 0.2); root.add(nome);
+      by = text3d("by Claudinha", MONO, 2.6, 8, 0.2, true); by.position.set(0, ys[2], 0.2); root.add(by);
+    }
+  }
+})();
+</script>
+</body>
+</html>

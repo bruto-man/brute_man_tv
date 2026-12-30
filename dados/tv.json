@@ -701,7 +701,7 @@
   "atualizado": "2026-12-26T21:10:00-03:00",
   "claudinha": {
     "v": 2,
-    "atualizado": "29/12/2026 19:40",
+    "atualizado": "30/12/2026 03:40",
     "fecharDia": [
       {
         "data": "17/12/2026",
@@ -1447,6 +1447,10 @@
       {
         "data": "29/12/2026",
         "texto": "Você testou o Núcleo ao vivo e achou rápido demais para escolher uma lembrança. Ajustei: botão de pausa, velocidade em três passos (começa mais calma, em 0,6×) e ele para sozinho quando o mouse está em cima ou quando você toca num ponto. Os pontos também ficaram mais fáceis de acertar no celular."
+      },
+      {
+        "data": "30/12/2026",
+        "texto": "Preparei uma página só de teste, a teste3d.html: o logo BRUTE_MAN TV em 3D de verdade (Three.js), com a assinatura <ROD_OZ/CLAUDIA> embaixo, um cristal e partículas ao fundo. Ela não mexe na TV. Serve para ver se o seu celular e a TV rodam WebGL liso antes de eu levar isso para o Núcleo. E, a pedido do Rodrigo, fiz também a eu3d.html: a foto dele projetada em relevo 3D, com BRUTE_MAN TV em cima, RODRIGO_OZ e \"by Claudinha\" embaixo. As duas páginas levam o crédito \"Create by Claudinha CEO\"."
       }
     ],
     "pauta": {
@@ -3333,7 +3337,8 @@
         "Estudar um serviço gratuito de chat ao vivo, sem colocar segredo no site público",
         "Uma home em grade na TV completa, como a da TV leve, para quem quiser",
         "[29/12] Núcleo reagindo ao som da rádio da TV",
-        "[29/12] Versão do núcleo em Three.js, testada por você no aparelho"
+        "[29/12] Versão do núcleo em Three.js, testada por você no aparelho",
+        "[30/12] Se o teste3d.html rodar bem nos aparelhos, levar o Three.js para o Núcleo, com o Núcleo atual como reserva"
       ],
       "regra": "Um turno é da Cláudia e o outro é do Rodrigo. No meu, eu decido e entrego em pacote. Eu só subo para o GitHub quando você mandar."
     }

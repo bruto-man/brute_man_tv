@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BRUTE_MAN TV · Teste 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;background:#04080f;color:#e2e8f0;overflow:hidden;font-family:"Share Tech Mono",ui-monospace,monospace}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+  #c:active{cursor:grabbing}
+  .hud{position:fixed;left:0;right:0;display:flex;gap:8px;align-items:center;padding:10px max(12px,env(safe-area-inset-left));pointer-events:none;z-index:3}
+  .top{top:env(safe-area-inset-top,0)}.bot{bottom:env(safe-area-inset-bottom,0);flex-wrap:wrap;font-size:11px;letter-spacing:.06em;color:#94a3b8}
+  .tag{font-size:10px;letter-spacing:.16em;color:#fdba74;display:flex;align-items:center;gap:6px}
+  .tag i{width:6px;height:6px;border-radius:50%;background:#ef4444;box-shadow:0 0 8px #ef4444;animation:b 1.4s ease-in-out infinite}
+  @keyframes b{50%{opacity:.25}}
+  .sp{flex:1}
+  .btn{pointer-events:auto;min-width:36px;height:32px;padding:0 10px;border-radius:9px;border:1px solid rgba(253,186,116,.5);background:rgba(7,16,29,.72);color:#fdba74;font:700 12px/1 "Share Tech Mono",monospace;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+  .btn:hover,.btn:focus-visible{background:rgba(251,146,60,.2);outline:none;box-shadow:0 0 10px rgba(251,146,60,.45)}
+  .cred{position:fixed;left:0;right:0;bottom:calc(34px + env(safe-area-inset-bottom,0px));text-align:center;z-index:3;pointer-events:none;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#94a3b8;text-shadow:0 0 10px rgba(251,146,60,.5)}.cred b{color:#fdba74;font-weight:700;animation:glw 3.2s ease-in-out infinite}@keyframes glw{50%{text-shadow:0 0 12px #fb923c;color:#ffe2b8}}@media (prefers-reduced-motion:reduce){.cred b{animation:none}}
+  #msg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:4;font-size:14px;line-height:1.6;color:#fdba74;background:#04080f}
+  #msg b{color:#67e8f9}
+  .ok{color:#34d399}.warn{color:#fbbf24}
+  @media (prefers-reduced-motion:reduce){.tag i{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Logo BRUTE_MAN TV em 3D"></canvas>
+<div class="hud top"><div class="tag"><i></i>TESTE 3D · THREE.JS</div><div class="sp"></div>
+  <button class="btn" id="bp" type="button" aria-label="Pausar o movimento">⏸</button>
+  <a class="btn" href="./">← TV</a></div>
+<div class="cred" aria-label="Crédito">✦ Create by <b>Claudinha CEO</b> ✦</div>
+<div class="hud bot"><span id="st">carregando…</span><span class="sp"></span><span>arraste para girar</span></div>
+<div id="msg" role="alert"></div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var msg = $("msg"), st = $("st");
+  function fail(t) { msg.innerHTML = t + '<br><br><a class="btn" style="display:inline-flex" href="./">← voltar para a TV</a>'; msg.style.display = "flex"; }
+  window.addEventListener("error", function (e) { if (!window.__okStart) fail("Algo falhou ao iniciar o teste:<br><b>" + (e.message || "erro") + "</b>"); });
+
+  // carrega o three (r128) da cdnjs; se falhar, tenta a jsDelivr
+  var SRC = ["https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js", "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"];
+  function load(i) {
+    if (i >= SRC.length) return fail("Não consegui baixar a biblioteca 3D (Three.js).<br>Confira a internet e tente de novo.<br><b>A TV normal não é afetada.</b>");
+    var s = document.createElement("script"); s.src = SRC[i]; s.onload = start; s.onerror = function () { load(i + 1); };
+    document.head.appendChild(s);
+  }
+  load(0);
+
+  function start() {
+    if (!window.THREE) return fail("A biblioteca 3D carregou vazia.");
+    var T = window.THREE, cv = $("c"), renderer;
+    try { renderer = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: "high-performance" }); }
+    catch (e) { return fail("Este aparelho/navegador <b>não tem WebGL</b> (ou está desligado).<br>Nesse caso o Núcleo atual (2D) continua sendo o certo para ele."); }
+    window.__okStart = true;
+    var reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var dprMax = Math.min(2, window.devicePixelRatio || 1);
+    renderer.setPixelRatio(dprMax); renderer.setClearColor(0x04080f, 1);
+    var scene = new T.Scene(); scene.fog = new T.FogExp2(0x04080f, 0.055);
+    var cam = new T.PerspectiveCamera(50, 1, 0.1, 100); cam.position.set(0, 0.15, 9);
+    var root = new T.Group(); scene.add(root);
+
+    // ---------- texto 3D: camadas empilhadas de uma textura de canvas ----------
+    function mkTex(draw, w, h) {
+      var c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h);
+      var t = new T.CanvasTexture(c); t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.minFilter = T.LinearMipmapLinearFilter; return t;
+    }
+    function titleDraw(mode) { // mode: "layer" (branco, vira cor pelo material) | "front" (degradê quente) | "glow"
+      return function (g, w, h) {
+        g.clearRect(0, 0, w, h); g.textBaseline = "alphabetic";
+        var main = "BRUTE_MAN", small = "TV";
+        var fs = 300; g.font = "900 " + fs + 'px Orbitron, "Arial Black", sans-serif';
+        var w1 = g.measureText(main).width, gap = 40; g.font = "900 " + Math.round(fs * 0.42) + 'px Orbitron, "Arial Black", sans-serif';
+        var w2 = g.measureText(small).width, tot = w1 + gap + w2, k = Math.min(1, (w * 0.94) / tot);
+        var x0 = (w - tot * k) / 2, base = h * 0.7;
+        function run() {
+          g.font = "900 " + Math.round(fs * k) + 'px Orbitron, "Arial Black", sans-serif'; g.textAlign = "left"; g.fillText(main, x0, base);
+          g.font = "900 " + Math.round(fs * 0.42 * k) + 'px Orbitron, "Arial Black", sans-serif'; g.fillText(small, x0 + (w1 + gap) * k, base);
+        }
+        if (mode === "glow") { g.shadowColor = "rgba(251,146,60,1)"; g.shadowBlur = 60; g.fillStyle = "rgba(251,146,60,.9)"; run(); g.shadowBlur = 28; run(); return; }
+        if (mode === "layer") { g.fillStyle = "#fff"; run(); return; }
+        var gr = g.createLinearGradient(0, h * 0.28, 0, base); gr.addColorStop(0, "#fff4d6"); gr.addColorStop(0.45, "#ffc36b"); gr.addColorStop(1, "#fb7a1f");
+        g.fillStyle = gr; run(); g.lineWidth = 3; g.strokeStyle = "rgba(255,255,255,.75)";
+        g.font = "900 " + Math.round(fs * k) + 'px Orbitron, "Arial Black", sans-serif'; g.strokeText(main, x0, base);
+      };
+    }
+    function tagDraw(mode) {
+      return function (g, w, h) {
+        g.clearRect(0, 0, w, h); var s = "<ROD_OZ/CLAUDIA>", fs = 150;
+        g.font = fs + 'px "Share Tech Mono", ui-monospace, monospace'; var tw = g.measureText(s).width, k = Math.min(1, (w * 0.92) / tw);
+        g.font = Math.round(fs * k) + 'px "Share Tech Mono", ui-monospace, monospace'; g.textAlign = "center"; g.textBaseline = "middle";
+        if (mode === "glow") { g.shadowColor = "#22d3ee"; g.shadowBlur = 40; g.fillStyle = "#22d3ee"; g.fillText(s, w / 2, h / 2); g.fillText(s, w / 2, h / 2); return; }
+        g.fillStyle = mode === "layer" ? "#fff" : "#d9faff"; g.fillText(s, w / 2, h / 2);
+      };
+    }
+    var textGroup = new T.Group(); root.add(textGroup);
+    var TW = 8.2, TH = TW * 512 / 2048;
+    function plane(tex, w, h, color, op, z, add) {
+      var m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: tex, color: color, transparent: true, opacity: op, depthWrite: false, blending: add ? T.AdditiveBlending : T.NormalBlending }));
+      m.position.z = z; return m;
+    }
+    function buildText() {
+      while (textGroup.children.length) { var o = textGroup.children.pop(); if (o.material.map) o.material.map.dispose(); o.material.dispose(); o.geometry.dispose(); }
+      var tl = mkTex(titleDraw("layer"), 2048, 512), tf = mkTex(titleDraw("front"), 2048, 512), tg = mkTex(titleDraw("glow"), 2048, 512);
+      var N = 26, depth = 0.62, i;
+      textGroup.add(plane(tg, TW * 1.06, TH * 1.06, 0xffffff, 0.55, -depth - 0.05, true));
+      for (i = N; i >= 1; i--) { // do fundo (escuro) para a frente (quente)
+        var f = i / N, c = new T.Color().setRGB(0.28 + 0.5 * (1 - f), 0.1 + 0.2 * (1 - f), 0.03);
+        textGroup.add(plane(tl, TW, TH, c, 1, -depth * f, false));
+      }
+      textGroup.add(plane(tf, TW, TH, 0xffffff, 1, 0.02, false));
+      textGroup.add(plane(tg, TW * 1.02, TH * 1.02, 0xffffff, 0.22, 0.04, true));
+      textGroup.position.y = 0.55;
+      var tt = mkTex(tagDraw("front"), 2048, 256), tgl = mkTex(tagDraw("glow"), 2048, 256), tly = mkTex(tagDraw("layer"), 2048, 256);
+      var sw = TW * 0.78, sh = sw * 256 / 2048, tag = new T.Group(); tag.position.y = -1.55;
+      tag.add(plane(tgl, sw * 1.04, sh * 1.04, 0xffffff, 0.5, -0.12, true));
+      for (i = 6; i >= 1; i--) tag.add(plane(tly, sw, sh, new T.Color(0.02, 0.18 + 0.05 * (6 - i), 0.22 + 0.06 * (6 - i)), 1, -0.035 * i, false));
+      tag.add(plane(tt, sw, sh, 0xffffff, 1, 0.01, false)); textGroup.add(tag);
+    }
+
+    // ---------- cristal (wireframe) e núcleo ----------
+    var crystal = new T.Group(); crystal.position.set(0, 0.2, -3.2); crystal.scale.setScalar(2.1); root.add(crystal);
+    var ico = new T.LineSegments(new T.EdgesGeometry(new T.IcosahedronGeometry(1, 0)), new T.LineBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.85 }));
+    var oct = new T.LineSegments(new T.EdgesGeometry(new T.OctahedronGeometry(0.62, 0)), new T.LineBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.9 }));
+    var core = new T.Mesh(new T.SphereGeometry(0.1, 16, 16), new T.MeshBasicMaterial({ color: 0xfff1d6 }));
+    crystal.add(ico, oct, core);
+
+    // ---------- partículas ----------
+    var sp = mkTex(function (g, w, h) { var r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.35, "rgba(255,255,255,.55)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, w, h); }, 64, 64);
+    var NP = 1400, pos = new Float32Array(NP * 3), col = new Float32Array(NP * 3), seed = 11;
+    function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+    for (var p = 0; p < NP; p++) {
+      var r = 2.5 + rnd() * 9, th = rnd() * 6.2832, u = rnd() * 2 - 1, s = Math.sqrt(1 - u * u);
+      pos[p * 3] = r * s * Math.cos(th); pos[p * 3 + 1] = r * u * 0.62; pos[p * 3 + 2] = r * s * Math.sin(th) - 2;
+      var warm = rnd() < 0.62; col[p * 3] = warm ? 1 : 0.2; col[p * 3 + 1] = warm ? 0.6 : 0.85; col[p * 3 + 2] = warm ? 0.25 : 1;
+    }
+    var pg = new T.BufferGeometry(); pg.setAttribute("position", new T.BufferAttribute(pos, 3)); pg.setAttribute("color", new T.BufferAttribute(col, 3));
+    var pts = new T.Points(pg, new T.PointsMaterial({ size: 0.11, map: sp, vertexColors: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending, sizeAttenuation: true }));
+    scene.add(pts);
+
+    // ---------- chão de grade (profundidade) ----------
+    var grid = new T.GridHelper(40, 40, 0x1e3a5f, 0x0f2037); grid.position.y = -3.2; grid.material.transparent = true; grid.material.opacity = 0.55; scene.add(grid);
+
+    // ---------- tamanho / interação ----------
+    function resize() {
+      var w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h;
+      var vis = 2 * Math.tan(25 * Math.PI / 180) * cam.position.z * cam.aspect; root.scale.setScalar(Math.min(1.05, vis * 0.96 / TW));
+      cam.updateProjectionMatrix();
+    }
+    window.addEventListener("resize", resize); resize();
+    var yaw = 0, pitch = 0, vy = 0, dragging = false, lx = 0, ly = 0, paused = false;
+    cv.addEventListener("pointerdown", function (e) { dragging = true; lx = e.clientX; ly = e.clientY; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
+    cv.addEventListener("pointermove", function (e) { if (!dragging) return; var dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY; yaw += dx * 0.006; vy = dx * 0.0015; pitch = Math.max(-0.5, Math.min(0.5, pitch + dy * 0.004)); });
+    function up() { dragging = false; } cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+    var bp = $("bp"); bp.addEventListener("click", function () { paused = !paused; bp.textContent = paused ? "▶" : "⏸"; bp.setAttribute("aria-label", paused ? "Retomar o movimento" : "Pausar o movimento"); });
+    if (reduce) { paused = true; bp.textContent = "▶"; }
+
+    // ---------- laço ----------
+    var t = 0, last = 0, fr = 0, acc = 0, fps = 0, lowT = 0, dprNow = dprMax, tag = $("st"), hidden = false, raf = 0;
+    function info() { var gl = renderer.getContext(), ext = gl.getExtension("WEBGL_debug_renderer_info"); var gpu = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : "GPU"; return String(gpu).slice(0, 38); }
+    var gpu = info();
+    function loop(ms) {
+      raf = requestAnimationFrame(loop); if (hidden) return;
+      var dt = last ? Math.min(0.1, (ms - last) / 1000) : 0; last = ms;
+      if (!paused) t += dt;
+      if (!dragging) { yaw += vy; vy *= 0.94; }
+      var sway = reduce ? 0 : Math.sin(t * 0.55) * 0.32;
+      root.rotation.y += (yaw + sway - root.rotation.y) * 0.12; root.rotation.x += ((pitch + Math.sin(t * 0.4) * 0.05) - root.rotation.x) * 0.12;
+      ico.rotation.y = t * 0.5; ico.rotation.x = t * 0.21; oct.rotation.y = -t * 0.8; oct.rotation.z = t * 0.35;
+      core.scale.setScalar(1 + 0.25 * Math.sin(t * 5)); pts.rotation.y = t * 0.03;
+      textGroup.position.y = 0.55 + Math.sin(t * 0.9) * 0.04;
+      renderer.render(scene, cam);
+      fr++; acc += dt;
+      if (acc >= 0.5) {
+        fps = Math.round(fr / acc); fr = 0; acc = 0;
+        if (fps < 26 && !paused) { lowT += 0.5; if (lowT >= 3 && dprNow > 1) { dprNow = 1; renderer.setPixelRatio(1); resize(); lowT = 0; } } else lowT = 0;
+        tag.innerHTML = 'WebGL <span class="ok">OK</span> · <span class="' + (fps >= 45 ? "ok" : fps >= 26 ? "warn" : "") + '">' + fps + " FPS</span> · " + gpu;
+      }
+    }
+    document.addEventListener("visibilitychange", function () { hidden = document.hidden; last = 0; });
+    var go = function () { buildText(); raf = requestAnimationFrame(loop); };
+    if (document.fonts && document.fonts.load) {
+      Promise.all([document.fonts.load('900 120px Orbitron'), document.fonts.load('40px "Share Tech Mono"')]).then(go, go);
+      setTimeout(function () { if (!textGroup.children.length) go(); }, 3500);
+    } else go();
+  }
+})();
+</script>
+</body>
+</html>
