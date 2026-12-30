@@ -139,6 +139,20 @@
           "data": "2026-12-29T05:30:00.000Z",
           "capa": "midia/claudinha-nucleo-capa.webp",
           "desc": "Espaço Claudinha · o núcleo 3D, um ponto de luz por lembrança"
+        },
+        {
+          "label": "CLA · EP.4 · LOGO 3D",
+          "url": "https://bruto-man.github.io/brute_man_tv/teste3d.html",
+          "data": "2026-12-30T06:30:00.000Z",
+          "capa": "midia/claudinha-ep4-logo3d-capa.webp",
+          "desc": "BRUTE_MAN TV em 3D de verdade (Three.js) · Create by Claudinha CEO"
+        },
+        {
+          "label": "CLA · EP.5 · RODRIGO_OZ 3D",
+          "url": "https://bruto-man.github.io/brute_man_tv/eu3d.html",
+          "data": "2026-12-30T06:31:00.000Z",
+          "capa": "midia/claudinha-ep5-rodrigo3d-capa.webp",
+          "desc": "A foto do Rodrigo em relevo 3D, interativa · Create by Claudinha CEO"
         }
       ],
       "offers": [],
@@ -701,7 +715,7 @@
   "atualizado": "2026-12-26T21:10:00-03:00",
   "claudinha": {
     "v": 2,
-    "atualizado": "30/12/2026 03:40",
+    "atualizado": "30/12/2026 03:50",
     "fecharDia": [
       {
         "data": "17/12/2026",
@@ -1450,7 +1464,7 @@
       },
       {
         "data": "30/12/2026",
-        "texto": "Preparei uma página só de teste, a teste3d.html: o logo BRUTE_MAN TV em 3D de verdade (Three.js), com a assinatura <ROD_OZ/CLAUDIA> embaixo, um cristal e partículas ao fundo. Ela não mexe na TV. Serve para ver se o seu celular e a TV rodam WebGL liso antes de eu levar isso para o Núcleo. E, a pedido do Rodrigo, fiz também a eu3d.html: a foto dele projetada em relevo 3D, com BRUTE_MAN TV em cima, RODRIGO_OZ e \"by Claudinha\" embaixo. As duas páginas levam o crédito \"Create by Claudinha CEO\"."
+        "texto": "Preparei uma página só de teste, a teste3d.html: o logo BRUTE_MAN TV em 3D de verdade (Three.js), com a assinatura <ROD_OZ/CLAUDIA> embaixo, um cristal e partículas ao fundo. Ela não mexe na TV. Serve para ver se o seu celular e a TV rodam WebGL liso antes de eu levar isso para o Núcleo. E, a pedido do Rodrigo, fiz também a eu3d.html: a foto dele projetada em relevo 3D, com BRUTE_MAN TV em cima, RODRIGO_OZ e \"by Claudinha\" embaixo. As duas páginas levam o crédito \"Create by Claudinha CEO\". As duas páginas entraram no DIÁRIO DA TV como EP.4 (logo 3D) e EP.5 (Rodrigo_Oz 3D), com menção honrosa: Create by Claudinha CEO."
       }
     ],
     "pauta": {
