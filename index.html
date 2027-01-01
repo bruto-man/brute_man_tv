@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-<script>window.HB_VERSAO="TV v3.35 · 29/12/2026";try{console.info("[HB] "+window.HB_VERSAO);if(/[?&]versao/.test(location.search)){document.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.textContent=window.HB_VERSAO;d.style.cssText="position:fixed;left:6px;bottom:4px;z-index:99999;font:700 9px monospace;color:#67e8f9;opacity:.75;pointer-events:none";document.body.appendChild(d)})}}catch(e){}</script>
+<script>window.HB_VERSAO="TV v3.36 · 31/12/2026";try{console.info("[HB] "+window.HB_VERSAO);if(/[?&]versao/.test(location.search)){document.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.textContent=window.HB_VERSAO;d.style.cssText="position:fixed;left:6px;bottom:4px;z-index:99999;font:700 9px monospace;color:#67e8f9;opacity:.75;pointer-events:none";document.body.appendChild(d)})}}catch(e){}</script>
 <script src="dados-shim.js?v=3.27"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>BRUTE_MAN // SMARTBOX TV</title>
@@ -1690,7 +1690,7 @@
       if (hbActivePreviewStop === stopFn) hbActivePreviewStop = null;
     }
 
-    function VideoPreview({ it, thumbImg }) {
+    function VideoPreview({ it, thumbImg, big, rot }) {
       const boxRef = useRef(null);
       const [active, setActive] = useState(false);
       const [ready, setReady] = useState(false);
@@ -1752,6 +1752,7 @@
       const isMp4 = parsed.type === "VIDEO";
       const ytId = isYt ? extractYtId(it.url) : "";
       const canPlay = (isYt && !!ytId) || isMp4;
+      const bigMode = !!big && parsed.type !== "YOUTUBE_SHORTS"; // v3.36: visao GRANDE, video 16:9 dentro da janela 9:16 (pode girar 90 graus)
 
       const startPlay = () => {
         claimPreviewSlot(stopRef.current);
@@ -1789,6 +1790,34 @@
 
       return (
         <div ref={boxRef} style={{ position: "absolute", inset: 0, overflow: "hidden", background: "#050A14" }}>
+          {bigMode ? (
+            <>
+              {thumbImg ? <SafeImage src={thumbImg} alt="" className="w-full h-full object-cover" style={{ position: "absolute", inset: 0, filter: "blur(16px) brightness(0.55)", transform: "scale(1.25)" }} /> : null}
+              <div style={{ position: "absolute", top: "50%", left: "50%", width: "177.78%", aspectRatio: "16 / 9", background: "#000", overflow: "hidden",
+                transform: rot ? "translate(-50%, -50%) rotate(90deg) scale(1)" : "translate(-50%, -50%) scale(0.5625)", transition: "transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)" }}>
+                {thumbImg ? <SafeImage src={thumbImg} alt={it.label} className="w-full h-full object-cover" style={{ position: "absolute", inset: 0 }} /> : null}
+                {active && isYt && ytId ? (
+                  <iframe key={"b" + ytId} ref={ytRef}
+                    src={`https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&mute=0&controls=0&modestbranding=1&rel=0&playsinline=1&loop=1&playlist=${ytId}&disablekb=1&enablejsapi=1&start=${startRef.current}`}
+                    title={it.label || "Prévia"} tabIndex={-1} aria-hidden="true"
+                    onLoad={() => {
+                      try { if (ytRef.current && ytRef.current.contentWindow) ytRef.current.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); } catch (er) {}
+                      setTimeout(() => setReady(true), 350);
+                    }}
+                    allow="autoplay; encrypted-media"
+                    style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0, pointerEvents: "none", transform: "scale(1.08)", opacity: ready ? 1 : 0, transition: "opacity 0.3s ease" }} />
+                ) : null}
+                {active && isMp4 ? (
+                  <video ref={vidRef} src={parsed.cleanUrl} autoPlay muted={!soundOn} loop playsInline
+                    onLoadedData={() => {
+                      if (vidRef.current && startRef.current > 0) { try { vidRef.current.currentTime = startRef.current; } catch (er) {} }
+                      setReady(true);
+                    }}
+                    style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", pointerEvents: "none", opacity: ready ? 1 : 0, transition: "opacity 0.3s ease" }} />
+                ) : null}
+              </div>
+            </>
+          ) : (<>
           {thumbImg ? (
             <SafeImage src={thumbImg} alt={it.label} className="w-full h-full object-cover" />
           ) : (
@@ -1849,6 +1878,8 @@
               }}
             />
           ) : null}
+
+          </>)}
 
           {canPlay ? (
             <div style={{ position: "absolute", bottom: 8, left: 8, zIndex: 4, display: "flex", alignItems: "center", gap: 6 }}>
@@ -3270,8 +3301,10 @@ const HB_NUC_P = 12;
       const pendingRef = useRef(null);
       const [mixFilter, setMixFilter] = useState("all");
       // v3.4: visao do feed (1 = visao atual, 2 = duas colunas); lembrada neste aparelho
-      const [feedCols, setFeedCols] = useState(() => { try { return localStorage.getItem("BRUTE_FEED_VISTA") === "2" ? 2 : 1; } catch (e) { return 1; } });
+      const [feedCols, setFeedCols] = useState(() => { try { const v = localStorage.getItem("BRUTE_FEED_VISTA"); return v === "3" ? 3 : v === "2" ? 2 : 1; } catch (e) { return 1; } });
       const setCols = (n) => { setFeedCols(n); try { localStorage.setItem("BRUTE_FEED_VISTA", String(n)); } catch (e) {} };
+      const [rotMap, setRotMap] = useState({}); // v3.36: videos 16:9 girados (visao GRANDE), por item
+      const toggleRot = (k) => setRotMap((m) => Object.assign({}, m, { [k]: !m[k] }));
       const [chIdx, setChIdx] = useState(initDeep ? initDeep.ci : 0);
       const [itemIdx, setItemIdx] = useState(initDeep ? initDeep.ii : 0);
       const [filter, setFilter] = useState("all");
@@ -3590,11 +3623,12 @@ const HB_NUC_P = 12;
         try { const h = new URL(it.url).hostname.replace(/^www\./, ""); return BLOCKED_HOSTS.some((b) => h === b || h.endsWith("." + b)); } catch (e) { return false; }
       };
 
-      const thumbBox = (it, live) => {
+      const thumbBox = (it, live, big) => {
         const t = resolveGoogleImageUrl(it.capa) || itemThumb(it.url);
         const ty = parseOmniLink(it.url || "").type;
         const isVid = ty === "YOUTUBE" || ty === "YOUTUBE_SHORTS" || ty === "VIDEO";
-        if (live !== false && isVid) return <VideoPreview it={it} thumbImg={t} />;
+        if (live !== false && isVid) return <VideoPreview it={it} thumbImg={t} big={!!(big && big.on)} rot={!!(big && big.rot)} />;
+        if (big && big.on && t && !isVid) return (<><SafeImage src={t} alt="" className="w-full h-full object-cover" style={{ position: "absolute", inset: 0, filter: "blur(16px) brightness(0.55)", transform: "scale(1.25)" }} /><SafeImage src={t} alt={it.label} className="w-full h-full object-contain" style={{ position: "absolute", inset: 0 }} /></>);
         const ph = (<div className="w-full h-full flex flex-col items-center justify-center gap-1 bg-gradient-to-br from-slate-900 to-black" style={{ color: "#67E8F9", padding: 6, textAlign: "center" }}>
               <span style={{ fontSize: 30 }}>{typeIcon(ty)}</span>
               {ty !== "PDF" && (() => { try { return <span className="font-mono" style={{ fontSize: 9, color: "#94A3B8", wordBreak: "break-all" }}>{new URL(it.url).hostname.replace(/^www\./, "")}</span>; } catch (e) { return null; } })()}
@@ -3647,15 +3681,16 @@ const HB_NUC_P = 12;
 
       // v3.4c: no FEED, o lugar da aba OFERTAS vira o comutador de visao (OFERTAS passa para a linha de filtros, com icone e contador)
       const feedSwitch = (
-        <div role="group" aria-label="Visão do feed" style={{ flex: "1 1 0", maxWidth: 150, height: 30, display: "flex", borderRadius: 999, overflow: "hidden", border: "1px solid rgba(148,163,184,0.35)", background: "#0B1626" }}>
+        <div role="group" aria-label="Visão do feed" style={{ flex: "1.7 1 0", maxWidth: 210, height: 30, display: "flex", borderRadius: 999, overflow: "hidden", border: "1px solid rgba(148,163,184,0.35)", background: "#0B1626" }}>
           {[
             [1, "ATUAL", "Visão atual", <><rect x="4" y="4" width="16" height="7" rx="1.5"></rect><rect x="4" y="13" width="16" height="7" rx="1.5"></rect></>],
-            [2, "2 COL", "2 colunas", <><rect x="4" y="4" width="7" height="16" rx="1.5"></rect><rect x="13" y="4" width="7" height="16" rx="1.5"></rect></>]
+            [2, "2 COL", "2 colunas", <><rect x="4" y="4" width="7" height="16" rx="1.5"></rect><rect x="13" y="4" width="7" height="16" rx="1.5"></rect></>],
+            [3, "GRANDE", "Visão grande: um post por vez, em janela vertical", <><rect x="6" y="3" width="12" height="18" rx="2"></rect><line x1="9" y1="8" x2="15" y2="8"></line></>]
           ].map((o) => {
             const on = feedCols === o[0];
             return (
               <button key={o[0]} type="button" aria-pressed={on} aria-label={o[2]} title={o[2]} onClick={() => setCols(o[0])} className="font-mono"
-                style={{ flex: "1 1 0", minWidth: 0, height: "100%", padding: 0, border: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: 3, fontSize: 8.5, fontWeight: 800, letterSpacing: "0.03em", cursor: "pointer",
+                style={{ flex: "1 1 0", minWidth: 0, height: "100%", padding: 0, border: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: 2, fontSize: 8, fontWeight: 800, letterSpacing: "0.02em", cursor: "pointer",
                   background: on ? "rgba(34,211,238,0.22)" : "transparent", color: on ? "#A5F3FC" : "#94A3B8" }}>
                 <Ico size={12}>{o[3]}</Ico>{o[1]}
               </button>
@@ -3826,6 +3861,34 @@ const HB_NUC_P = 12;
             {capTitle(e.label, meta(e), e.desc, () => openItem(e.ci, e.ii, "mix"), () => shareSpecificItem(e.ci, e.ii, e.label, showToast))}
           </div>
         );
+        // v3.36: visao GRANDE. Todo post numa janela vertical 9:16 de largura total (o tamanho do anuncio-pagina). Video 16:9 ganha o botao girar (preenche a janela sem abrir tela cheia).
+        const bigCell = (e) => {
+          const key = e.ci + "-" + e.ii, isYtLong = e.kind === "video";
+          const portraitNow = typeof window === "undefined" || window.innerHeight >= window.innerWidth;
+          const rotOn = !!rotMap[key] && portraitNow;
+          return (
+            <div key={"g" + key}>
+              <div style={{ position: "relative" }}>
+                <button type="button" onClick={() => openItem(e.ci, e.ii, "mix")}
+                  style={{ position: "relative", display: "block", width: "100%", aspectRatio: "9 / 16", padding: 0, borderRadius: 14, overflow: "hidden", border: "1px solid rgba(34,211,238,0.45)", background: "#050A14", cursor: "pointer", textAlign: "left", boxShadow: "0 0 18px rgba(34,211,238,0.10)" }}>
+                  {thumbBox(e, undefined, { on: true, rot: rotOn })}
+                  {tag(e.kind === "video" ? "VÍDEO" : e.kind === "site" ? "SITE" : KIND_LABEL[e.kind])}
+                </button>
+                {isYtLong ? (
+                  <span role="button" tabIndex={0} aria-pressed={rotOn} aria-label={rotOn ? "Desgirar o vídeo" : "Girar o vídeo para ocupar a janela"} title={rotOn ? "Voltar ao normal" : "Girar para ocupar a janela"}
+                    onClick={(ev) => { ev.stopPropagation(); toggleRot(key); }}
+                    onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); ev.stopPropagation(); toggleRot(key); } }}
+                    className="font-mono"
+                    style={{ position: "absolute", top: 8, right: 8, zIndex: 6, height: 34, padding: "0 10px 0 8px", borderRadius: 10, display: "flex", alignItems: "center", gap: 5, cursor: "pointer", fontSize: 9, fontWeight: 800, letterSpacing: "0.06em",
+                      border: "1px solid " + (rotOn ? "#F97316" : "rgba(34,211,238,0.6)"), background: rotOn ? "#F97316" : "rgba(3,6,12,0.86)", color: rotOn ? "#1A0A00" : "#22D3EE", boxShadow: "0 0 12px rgba(0,0,0,0.5)" }}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ transition: "transform 0.4s", transform: rotOn ? "rotate(90deg)" : "none" }}><path d="M21 2v6h-6"></path><path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path></svg>GIRAR
+                  </span>
+                ) : null}
+              </div>
+              {capTitle(e.label, meta(e), e.desc, () => openItem(e.ci, e.ii, "mix"), () => shareSpecificItem(e.ci, e.ii, e.label, showToast))}
+            </div>
+          );
+        };
         const mixChipsBar = (
           <div style={{ padding: "8px 8px 8px", background: "#050A14", borderBottom: "1px solid rgba(34,211,238,0.16)" }}>
             <div className="hb-chiprow" style={{ display: "flex", overflowX: "auto" }}>
@@ -3880,7 +3943,11 @@ const HB_NUC_P = 12;
             {topHeader(mixChipsBar)}
             <div style={{ padding: "12px 12px 0" }}>
               <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-                {feedCols === 2 ? (
+                {feedCols === 3 ? (
+                  <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+                    {q.map((e) => e.ad ? (<div key={"gad" + e.ad.id}>{adCard(e.ad)}</div>) : bigCell(e))}
+                  </div>
+                ) : feedCols === 2 ? (
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12, alignItems: "stretch" }}>
                     {q.map((e) => e.ad ? (e.ad.page ? (<div key={"uf" + e.ad.id} style={{ gridColumn: "1 / -1" }}>{adCard(e.ad)}</div>) : uAd(e.ad)) : uItem(e))}
                   </div>
