@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-<script>window.HB_VERSAO="TV v3.36 · 31/12/2026";try{console.info("[HB] "+window.HB_VERSAO);if(/[?&]versao/.test(location.search)){document.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.textContent=window.HB_VERSAO;d.style.cssText="position:fixed;left:6px;bottom:4px;z-index:99999;font:700 9px monospace;color:#67e8f9;opacity:.75;pointer-events:none";document.body.appendChild(d)})}}catch(e){}</script>
+<script>window.HB_VERSAO="TV v3.36b · 01/01/2027";try{console.info("[HB] "+window.HB_VERSAO);if(/[?&]versao/.test(location.search)){document.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.textContent=window.HB_VERSAO;d.style.cssText="position:fixed;left:6px;bottom:4px;z-index:99999;font:700 9px monospace;color:#67e8f9;opacity:.75;pointer-events:none";document.body.appendChild(d)})}}catch(e){}</script>
 <script src="dados-shim.js?v=3.27"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>BRUTE_MAN // SMARTBOX TV</title>
@@ -3681,18 +3681,18 @@ const HB_NUC_P = 12;
 
       // v3.4c: no FEED, o lugar da aba OFERTAS vira o comutador de visao (OFERTAS passa para a linha de filtros, com icone e contador)
       const feedSwitch = (
-        <div role="group" aria-label="Visão do feed" style={{ flex: "1.7 1 0", maxWidth: 210, height: 30, display: "flex", borderRadius: 999, overflow: "hidden", border: "1px solid rgba(148,163,184,0.35)", background: "#0B1626" }}>
+        <div role="group" aria-label="Visão do feed" style={{ flex: "1.35 1 0", maxWidth: 190, height: 30, display: "flex", borderRadius: 999, overflow: "hidden", border: "1px solid rgba(148,163,184,0.35)", background: "#0B1626" }}>
           {[
-            [1, "ATUAL", "Visão atual", <><rect x="4" y="4" width="16" height="7" rx="1.5"></rect><rect x="4" y="13" width="16" height="7" rx="1.5"></rect></>],
-            [2, "2 COL", "2 colunas", <><rect x="4" y="4" width="7" height="16" rx="1.5"></rect><rect x="13" y="4" width="7" height="16" rx="1.5"></rect></>],
-            [3, "GRANDE", "Visão grande: um post por vez, em janela vertical", <><rect x="6" y="3" width="12" height="18" rx="2"></rect><line x1="9" y1="8" x2="15" y2="8"></line></>]
+            [1, "01", "Visão atual (01)", <><rect x="4" y="4" width="16" height="7" rx="1.5"></rect><rect x="4" y="13" width="16" height="7" rx="1.5"></rect></>],
+            [2, "02", "2 colunas (02)", <><rect x="4" y="4" width="7" height="16" rx="1.5"></rect><rect x="13" y="4" width="7" height="16" rx="1.5"></rect></>],
+            [3, "03", "Visão grande (03): um post por vez, em janela vertical", <><rect x="6" y="3" width="12" height="18" rx="2"></rect><line x1="9" y1="8" x2="15" y2="8"></line></>]
           ].map((o) => {
             const on = feedCols === o[0];
             return (
               <button key={o[0]} type="button" aria-pressed={on} aria-label={o[2]} title={o[2]} onClick={() => setCols(o[0])} className="font-mono"
-                style={{ flex: "1 1 0", minWidth: 0, height: "100%", padding: 0, border: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: 2, fontSize: 8, fontWeight: 800, letterSpacing: "0.02em", cursor: "pointer",
+                style={{ flex: "1 1 0", minWidth: 0, height: "100%", padding: 0, border: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: 4, fontSize: 10, fontWeight: 800, letterSpacing: "0.04em", cursor: "pointer",
                   background: on ? "rgba(34,211,238,0.22)" : "transparent", color: on ? "#A5F3FC" : "#94A3B8" }}>
-                <Ico size={12}>{o[3]}</Ico>{o[1]}
+                <Ico size={14}>{o[3]}</Ico>{o[1]}
               </button>
             );
           })}

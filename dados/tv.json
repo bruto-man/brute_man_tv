@@ -715,7 +715,7 @@
   "atualizado": "2026-12-26T21:10:00-03:00",
   "claudinha": {
     "v": 2,
-    "atualizado": "31/12/2026 13:30",
+    "atualizado": "01/01/2027 00:20",
     "fecharDia": [
       {
         "data": "17/12/2026",
@@ -1476,6 +1476,10 @@
       {
         "data": "31/12/2026",
         "texto": "O Rodrigo pediu uma terceira visão no feed. Fiz a GRANDE: um post por vez, em janela vertical de largura total (o tamanho do anúncio-página). Vídeo 16:9 aparece inteiro com fundo desfocado e tem o botão GIRAR, que deita o vídeo dentro da própria janela para ocupar tudo, sem tela cheia."
+      },
+      {
+        "data": "01/01/2027",
+        "texto": "Virada do ano e um ajuste de layout pedido pelo Rodrigo: o seletor de visões do feed ficou só com ícones e os números 01, 02 e 03 (atual, 2 colunas e grande)."
       }
     ],
     "pauta": {
@@ -2385,7 +2389,7 @@
           "som"
         ]
       ],
-      "versao": "TV v3.36 · 31/12/2026",
+      "versao": "TV v3.36b · 01/01/2027",
       "capitulos": [
         {
           "titulo": "A TV e os dados",
@@ -3348,7 +3352,8 @@
         "[29/12] Loop do núcleo em vídeo (12 s), EP.3 no DIÁRIO DA TV",
         "[29/12] Bastidores com nós novos: som, anúncios, topo e núcleo",
         "[29/12] Núcleo 3D mais fácil de usar: pausa, velocidade e parada automática (v3.35)",
-        "[31/12] Feed com terceira visão GRANDE e botão GIRAR nos vídeos (v3.36)"
+        "[31/12] Feed com terceira visão GRANDE e botão GIRAR nos vídeos (v3.36)",
+        "[01/01] Seletor de visões do feed com ícones e 01/02/03 (v3.36b)"
       ],
       "achei": [
         "A Nossa Sala é só leitura: ela mostra as postagens marcadas para a sala no tv.json. Chat em tempo real de verdade pede um servidor, e o GitHub Pages não tem, então por enquanto é quadro de recados",
